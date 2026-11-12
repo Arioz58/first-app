@@ -24,7 +24,7 @@ import Animated, {
 import * as Haptics from 'expo-haptics';
 import * as Clipboard from 'expo-clipboard';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../../components/Icon';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import * as Linking from 'expo-linking';
@@ -812,7 +812,7 @@ function MessageEnter({
           ]}
         >
           <View className="w-8 h-8 rounded-full bg-gray-200/90 dark:bg-zinc-700/90 items-center justify-center">
-            <Ionicons name="arrow-undo" size={16} color="#6B7280" />
+            <Icon name="arrow-undo" size={16} color="#6B7280" />
           </View>
         </Animated.View>
         <Animated.View style={dragStyle}>{bubble}</Animated.View>
@@ -930,7 +930,7 @@ function EphemeralBadge({ expiresAt, tone }: { expiresAt: string; tone: string }
   }, []);
   return (
     <View className="flex-row items-center gap-0.5">
-      <Ionicons name="timer-outline" size={11} color={tone} />
+      <Icon name="timer-outline" size={11} color={tone} />
       <Text style={{ color: tone }} className="text-[10px]">
         {ephemeralLeft(expiresAt, t)}
       </Text>
@@ -1043,14 +1043,14 @@ function StatusIcon({ status, tone }: { status: SendStatus; tone: string }) {
   return (
     <View style={{ width: STATUS_SLOT }} className="items-center">
       {status === 'failed' ? (
-        <Ionicons name="alert-circle" size={14} color="#EF4444" />
+        <Icon name="alert-circle" size={14} color="#EF4444" />
       ) : status === 'sending' ? (
-        <Ionicons name="time-outline" size={12} color={tone} />
+        <Icon name="time-outline" size={12} color={tone} />
       ) : status === 'sent' ? (
-        <Ionicons name="checkmark" size={13} color={tone} />
+        <Icon name="checkmark" size={13} color={tone} />
       ) : (
         // Reçu et vu partagent la double coche : seule la couleur les distingue.
-        <Ionicons name="checkmark-done" size={15} color={status === 'read' ? READ_BLUE : tone} />
+        <Icon name="checkmark-done" size={15} color={status === 'read' ? READ_BLUE : tone} />
       )}
     </View>
   );
@@ -1597,7 +1597,7 @@ const ChatRow = React.memo(
               }`}
             >
               {selected && (
-                <Ionicons name="checkmark" size={12} color="white" />
+                <Icon name="checkmark" size={12} color="white" />
               )}
             </View>
           </View>
@@ -1612,7 +1612,7 @@ const ChatRow = React.memo(
           <View
             className={`flex-row items-center gap-1 mb-0.5 px-1 ${isMe ? 'flex-row-reverse' : ''}`}
           >
-            <Ionicons name="arrow-redo" size={12} color="#9CA3AF" />
+            <Icon name="arrow-redo" size={12} color="#9CA3AF" />
             <Text className="text-xs italic text-gray-400 dark:text-zinc-500">
               {t('chat.forwarded')}
             </Text>
@@ -1622,8 +1622,8 @@ const ChatRow = React.memo(
           <View
             className={`flex-row items-center gap-1 mb-0.5 px-1 ${isMe ? 'flex-row-reverse' : ''}`}
           >
-            {isPinned && <Ionicons name="pin" size={12} color="#9CA3AF" />}
-            {isStarred && <Ionicons name="star" size={12} color="#F59E0B" />}
+            {isPinned && <Icon name="pin" size={12} color="#9CA3AF" />}
+            {isStarred && <Icon name="star" size={12} color="#F59E0B" />}
           </View>
         )}
         {/*
@@ -1639,7 +1639,7 @@ const ChatRow = React.memo(
               isMe ? 'bg-gray-200 dark:bg-zinc-800' : 'bg-white dark:bg-zinc-900'
             }`}
           >
-            <Ionicons name="ban-outline" size={15} color="#9CA3AF" />
+            <Icon name="ban-outline" size={15} color="#9CA3AF" />
             <Text className="text-base italic text-gray-400 dark:text-zinc-500 ml-1.5">
               {isMe ? t('chat.deleted_by_you') : t('chat.deleted_message')}
             </Text>
@@ -1737,7 +1737,7 @@ const ChatRow = React.memo(
             <View
               className={`flex-row items-center gap-1 mb-1 px-1 ${isMe ? 'flex-row-reverse' : ''}`}
             >
-              <Ionicons name="arrow-undo" size={13} color="#9CA3AF" />
+              <Icon name="arrow-undo" size={13} color="#9CA3AF" />
               <Text className="text-xs text-gray-400 dark:text-zinc-500">
                 {reaction
                   ? isMe
@@ -4701,7 +4701,7 @@ export default function ChatScreen() {
       <ChatHeaderShell variant={headerStyle} topInset={insets.top} height={HEADER_H} zIndex={10}>
       <View className="flex-row items-center px-3 flex-1">
         <TouchableOpacity onPress={() => router.back()} className="px-1 py-1">
-          <Ionicons name="arrow-back" size={24} color={NEXA} />
+          <Icon name="arrow-back" size={24} color={NEXA} />
         </TouchableOpacity>
 
         {/* Avatar + point de statut */}
@@ -4734,10 +4734,10 @@ export default function ChatScreen() {
               {displayName}
             </Text>
             {ephemeralDuration ? (
-              <Ionicons name="timer-outline" size={14} color="#6B7280" style={{ marginLeft: 6 }} />
+              <Icon name="timer-outline" size={14} color="#6B7280" style={{ marginLeft: 6 }} />
             ) : null}
             {isMuted ? (
-              <Ionicons
+              <Icon
                 name="notifications-off-outline"
                 size={14}
                 color="#6B7280"
@@ -4763,19 +4763,19 @@ export default function ChatScreen() {
               style={{ opacity: header?.canCall ? 1 : 0.4 }}
               onPress={() => placeCall('audio')}
             >
-              <Ionicons name="call" size={21} color={NEXA} />
+              <Icon name="call" size={21} color={NEXA} />
             </TouchableOpacity>
             <TouchableOpacity
               className="px-2 py-1"
               style={{ opacity: header?.canCall ? 1 : 0.4 }}
               onPress={() => placeCall('video')}
             >
-              <Ionicons name="videocam" size={21} color={NEXA} />
+              <Icon name="videocam" size={21} color={NEXA} />
             </TouchableOpacity>
           </>
         ) : null}
         <TouchableOpacity className="px-2 py-1" onPress={openMenu}>
-          <Ionicons name="ellipsis-vertical" size={20} color="#374151" />
+          <Icon name="ellipsis-vertical" size={20} color="#374151" />
         </TouchableOpacity>
       </View>
       </ChatHeaderShell>
@@ -4811,7 +4811,7 @@ export default function ChatScreen() {
           }
           activeOpacity={0.85}
         >
-          <Ionicons name="navigate" size={18} color={NEXA} />
+          <Icon name="navigate" size={18} color={NEXA} />
           <Text className="flex-1 ml-2.5 text-nexa dark:text-blue-300" numberOfLines={1}>
             {myLiveExpiry
               ? t('live.sharing_for', { time: remainingLabel(myLiveExpiry) })
@@ -4825,7 +4825,7 @@ export default function ChatScreen() {
               <Text className="text-white text-xs font-semibold">{t('live.stop')}</Text>
             </TouchableOpacity>
           ) : (
-            <Ionicons name="chevron-forward" size={16} color={NEXA} />
+            <Icon name="chevron-forward" size={16} color={NEXA} />
           )}
         </TouchableOpacity>
         </Animated.View>
@@ -4853,7 +4853,7 @@ export default function ChatScreen() {
         >
           <GlassSurface radius={RADIUS.inner} style={FLOATING_SHADOW}>
             <View className="flex-row items-center px-3 py-2">
-              <Ionicons name="pin" size={15} color={NEXA} />
+              <Icon name="pin" size={15} color={NEXA} />
               <View className="flex-1 ml-2.5">
                 <Text className="text-xs font-semibold text-nexa dark:text-blue-300">
                   {pinnedRows.length > 1
@@ -4877,10 +4877,10 @@ export default function ChatScreen() {
                   setPinIndex((i) => (i + 1) % pinnedRows.length);
                 }}
               >
-                <Ionicons name="arrow-forward" size={16} color="#9CA3AF" />
+                <Icon name="arrow-forward" size={16} color="#9CA3AF" />
               </Pressable>
               <Pressable hitSlop={8} className="pl-1" onPress={() => setPinBarHidden(true)}>
-                <Ionicons name="close" size={16} color="#9CA3AF" />
+                <Icon name="close" size={16} color="#9CA3AF" />
               </Pressable>
             </View>
           </GlassSurface>
@@ -4902,7 +4902,7 @@ export default function ChatScreen() {
         >
           <View className="flex-row items-center h-full px-2">
             <Pressable hitSlop={8} className="px-2 py-2" onPress={() => setSearch(null)}>
-              <Ionicons name="close" size={22} color={scheme === 'dark' ? '#e4e4e7' : '#111827'} />
+              <Icon name="close" size={22} color={scheme === 'dark' ? '#e4e4e7' : '#111827'} />
             </Pressable>
             <TextInput
               autoFocus
@@ -4931,7 +4931,7 @@ export default function ChatScreen() {
                   className="px-1.5 py-2"
                   onPress={() => stepSearch(1)}
                 >
-                  <Ionicons
+                  <Icon
                     name="chevron-up"
                     size={20}
                     color={search.results.length ? NEXA : '#D1D5DB'}
@@ -4943,7 +4943,7 @@ export default function ChatScreen() {
                   className="px-1.5 py-2"
                   onPress={() => stepSearch(-1)}
                 >
-                  <Ionicons
+                  <Icon
                     name="chevron-down"
                     size={20}
                     color={search.results.length ? NEXA : '#D1D5DB'}
@@ -4971,7 +4971,7 @@ export default function ChatScreen() {
         >
           <View className="flex-row items-center h-full px-2">
             <Pressable hitSlop={8} className="px-2 py-2" onPress={() => setSelection(null)}>
-              <Ionicons name="close" size={22} color={scheme === 'dark' ? '#e4e4e7' : '#111827'} />
+              <Icon name="close" size={22} color={scheme === 'dark' ? '#e4e4e7' : '#111827'} />
             </Pressable>
             <Text className="flex-1 ml-1 text-lg font-semibold text-gray-900 dark:text-zinc-100">
               {selection.length}
@@ -4995,7 +4995,7 @@ export default function ChatScreen() {
                 setForwarding(picked);
               }}
             >
-              <Ionicons name="arrow-redo" size={21} color={NEXA} />
+              <Icon name="arrow-redo" size={21} color={NEXA} />
             </Pressable>
             <Pressable
               hitSlop={6}
@@ -5013,7 +5013,7 @@ export default function ChatScreen() {
                 setSelection(null);
               }}
             >
-              <Ionicons name="copy-outline" size={20} color={NEXA} />
+              <Icon name="copy-outline" size={20} color={NEXA} />
             </Pressable>
             <Pressable
               hitSlop={6}
@@ -5043,7 +5043,7 @@ export default function ChatScreen() {
                 ]);
               }}
             >
-              <Ionicons name="trash-outline" size={20} color="#EF4444" />
+              <Icon name="trash-outline" size={20} color="#EF4444" />
             </Pressable>
           </View>
         </ChatHeaderShell>
@@ -5164,7 +5164,7 @@ export default function ChatScreen() {
             !historyLoaded ? null : (
             <View className="items-center px-10 pt-24">
               <View className="w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-900/30 items-center justify-center mb-4">
-                <Ionicons name="chatbubble-ellipses" size={30} color={NEXA} />
+                <Icon name="chatbubble-ellipses" size={30} color={NEXA} />
               </View>
               <Text className="text-lg font-semibold text-gray-900 dark:text-zinc-100 text-center">
                 {t('chat.say_hello', { name: displayName })}
@@ -5202,7 +5202,7 @@ export default function ChatScreen() {
                   style={[FLOATING_SHADOW, ROUND.bubble]}
                   className="self-center flex-row items-center gap-2 bg-nexa px-3.5 py-2"
                 >
-                  <Ionicons name="arrow-down" size={15} color="white" />
+                  <Icon name="arrow-down" size={15} color="white" />
                   <Text numberOfLines={1} className="text-white text-sm font-medium">
                     {missed.count > 1
                       ? t('chat.new_messages_other', { count: missed.count })
@@ -5218,7 +5218,7 @@ export default function ChatScreen() {
                   style={[FLOATING_SHADOW]}
                   className="self-end w-11 h-11 rounded-full bg-white dark:bg-zinc-800 items-center justify-center"
                 >
-                  <Ionicons
+                  <Icon
                     name="chevron-down"
                     size={22}
                     color={scheme === 'dark' ? '#3B82F6' : NEXA}
@@ -5269,7 +5269,7 @@ export default function ChatScreen() {
               >
                 <GlassSurface radius={RADIUS.inner} style={{ padding: 4 }}>
                   <View className="flex-row items-center px-2.5 py-1.5">
-                    <Ionicons name="create-outline" size={16} color={NEXA} />
+                    <Icon name="create-outline" size={16} color={NEXA} />
                     <Text className="flex-1 ml-2 text-sm font-semibold text-nexa dark:text-blue-300">
                       {t('chat.editing')}
                     </Text>
@@ -5281,7 +5281,7 @@ export default function ChatScreen() {
                         setEditing(null);
                       }}
                     >
-                      <Ionicons name="close" size={18} color="#9CA3AF" />
+                      <Icon name="close" size={18} color="#9CA3AF" />
                     </Pressable>
                   </View>
                 </GlassSurface>
@@ -5313,7 +5313,7 @@ export default function ChatScreen() {
                     className="w-full h-full items-center justify-center"
                     style={plusStyle}
                   >
-                    <Ionicons name="add" size={26} color={NEXA} />
+                    <Icon name="add" size={26} color={NEXA} />
                   </Animated.View>
                 </GlassSurface>
               </TouchableOpacity>
@@ -5342,7 +5342,7 @@ export default function ChatScreen() {
                   onPress={sendMessage}
                   style={FLOATING_SHADOW}
                 >
-                  <Ionicons name="send" size={20} color="white" />
+                  <Icon name="send" size={20} color="white" />
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity
@@ -5350,7 +5350,7 @@ export default function ChatScreen() {
                   onPress={startRecording}
                   style={FLOATING_SHADOW}
                 >
-                  <Ionicons name="mic" size={22} color="white" />
+                  <Icon name="mic" size={22} color="white" />
                 </TouchableOpacity>
               )}
             </View>

@@ -3473,3 +3473,8 @@ Son des notifications (21/10) :
   [ ] « Son du telephone » : la notification sonne avec le son regle dans l'iPhone.
   [ ] Android : le son choisi s'applique (canal), une seule entree « Messages (…) » en plus
       dans les reglages systeme.
+
+[A FAIRE avant la mise en store] CREDIT DES ICONES SOLAR. Le jeu d'icones retenu le 12/11 (Solar, `components/icons/solar.tsx`)
+  est sous licence CC BY 4.0 : l'auteur (480 Design) doit etre credite de facon visible.
+  → Ajouter une ligne « Icones : Solar Icons par 480 Design (CC BY 4.0) » dans Vous › A propos (tr/fr/en),
+    et la meme mention sur le site vitrine / la fiche des stores si une page de credits existe.

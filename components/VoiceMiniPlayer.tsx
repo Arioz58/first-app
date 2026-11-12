@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useRouter, useSegments } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -117,14 +117,14 @@ export function VoiceMiniPlayer() {
             onPress={() => (playing ? pauseVoice() : playVoice(track, playback.rate))}
             className="w-10 h-10 items-center justify-center"
           >
-            <Ionicons name={playing ? 'pause' : 'play'} size={20} color={NEXA} />
+            <Icon name={playing ? 'pause' : 'play'} size={20} color={NEXA} />
           </Pressable>
           <Pressable
             hitSlop={12}
             onPress={stopVoice}
             className="w-9 h-9 items-center justify-center"
           >
-            <Ionicons name="close" size={19} color="#9CA3AF" />
+            <Icon name="close" size={19} color="#9CA3AF" />
           </Pressable>
         </View>
 

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../../components/Icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -102,7 +102,7 @@ export default function LiveLocationScreen() {
     <SafeAreaView className="flex-1 bg-white dark:bg-zinc-950" edges={['top']}>
       <View className="flex-row items-center px-4 pt-2 pb-3">
         <TouchableOpacity onPress={() => router.back()} className="pr-3 py-1">
-          <Ionicons name="arrow-back" size={24} color={NEXA} />
+          <Icon name="arrow-back" size={24} color={NEXA} />
         </TouchableOpacity>
         <View className="flex-1">
           <Text className="text-xl font-bold text-nexa" numberOfLines={1}>
@@ -120,7 +120,7 @@ export default function LiveLocationScreen() {
         <ActivityIndicator className="mt-16" color={NEXA} />
       ) : !list.length ? (
         <View className="flex-1 items-center justify-center px-10">
-          <Ionicons name="navigate-outline" size={44} color="#D1D5DB" />
+          <Icon name="navigate-outline" size={44} color="#D1D5DB" />
           <Text className="text-gray-400 dark:text-zinc-500 text-center mt-3">
             {t('live.empty')}
           </Text>

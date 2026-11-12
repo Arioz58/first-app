@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Dimensions, FlatList, Pressable, Text, TextInput, View } from 'react-native';
@@ -130,7 +130,7 @@ export function ForwardSheet({
           style={ROUND.inner}
           className="flex-row items-center bg-gray-100 dark:bg-zinc-800 px-3 py-2"
         >
-          <Ionicons name="search" size={17} color={colors.faint} />
+          <Icon name="search" size={17} color={colors.faint} />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -163,7 +163,7 @@ export function ForwardSheet({
           }}
           ListEmptyComponent={
             <View className="items-center pt-10 px-6">
-              <Ionicons name="chatbubbles-outline" size={34} color={colors.faint} />
+              <Icon name="chatbubbles-outline" size={34} color={colors.faint} />
               <Text className="text-base text-gray-400 dark:text-zinc-500 mt-3 text-center">
                 {t('chat.no_conversations')}
               </Text>
@@ -193,7 +193,7 @@ export function ForwardSheet({
                     on ? 'bg-nexa border-nexa' : 'border-gray-300 dark:border-zinc-600'
                   }`}
                 >
-                  {on && <Ionicons name="checkmark" size={14} color="white" />}
+                  {on && <Icon name="checkmark" size={14} color="white" />}
                 </View>
               </Pressable>
             );
@@ -230,7 +230,7 @@ export function ForwardSheet({
             <Text className="text-white text-base font-semibold">
               {t('chat.forward_count', { count: picked.length })}
             </Text>
-            <Ionicons name="arrow-redo" size={17} color="white" style={{ marginLeft: 8 }} />
+            <Icon name="arrow-redo" size={17} color="white" style={{ marginLeft: 8 }} />
           </Pressable>
         </Animated.View>
       )}

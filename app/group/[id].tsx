@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '../../components/Icon';
 import { permissionDeniedAlert } from '../../lib/permissionAlert';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -342,7 +342,7 @@ export default function GroupDetailsScreen() {
     <SafeAreaView className="flex-1 bg-gray-50 dark:bg-zinc-950">
       <View className="flex-row items-center px-4 py-3 bg-white dark:bg-zinc-900 border-b border-gray-100 dark:border-zinc-800">
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <Ionicons name="arrow-back" size={24} color={NEXA} />
+          <Icon name="arrow-back" size={24} color={NEXA} />
         </TouchableOpacity>
         <Text className="text-lg font-semibold text-gray-900 dark:text-zinc-100 flex-1">{t('group.title')}</Text>
       </View>
@@ -361,7 +361,7 @@ export default function GroupDetailsScreen() {
                   {uploading ? (
                     <ActivityIndicator size="small" color="#fff" />
                   ) : (
-                    <Ionicons name="camera" size={16} color="#fff" />
+                    <Icon name="camera" size={16} color="#fff" />
                   )}
                 </View>
               )}
@@ -378,7 +378,7 @@ export default function GroupDetailsScreen() {
                     setEditOpen(true);
                   }}
                 >
-                  <Ionicons name="pencil" size={16} color={NEXA} />
+                  <Icon name="pencil" size={16} color={NEXA} />
                 </TouchableOpacity>
               )}
             </View>
@@ -424,7 +424,7 @@ export default function GroupDetailsScreen() {
               onPress={() => setMembersOpen(true)}
             >
               <View className="w-11 h-11 rounded-full bg-blue-50 dark:bg-blue-950 items-center justify-center">
-                <Ionicons name="chevron-down" size={20} color={NEXA} />
+                <Icon name="chevron-down" size={20} color={NEXA} />
               </View>
               <Text className="ml-3 font-semibold text-nexa">
                 {t('group.show_all', { count: members.length })}
@@ -452,7 +452,7 @@ export default function GroupDetailsScreen() {
                 onPress={() => openMedia(category, t(`details.${key}`))}
               >
                 <View style={ROUND.bubble} className="w-12 h-12 bg-blue-50 dark:bg-blue-950 items-center justify-center">
-                  <Ionicons name={icon} size={22} color={NEXA} />
+                  <Icon name={icon} size={22} color={NEXA} />
                 </View>
                 <Text className="text-gray-900 dark:text-zinc-100 font-semibold mt-1.5">{count}</Text>
                 <Text className="text-gray-400 dark:text-zinc-500 text-[11px]" numberOfLines={1}>
@@ -535,12 +535,12 @@ export default function GroupDetailsScreen() {
               setMemberQuery('');
             }}
           >
-            <Ionicons name="close" size={26} color="#6B7280" />
+            <Icon name="close" size={26} color="#6B7280" />
           </TouchableOpacity>
         </View>
 
         <View style={ROUND.inner} className="flex-row items-center bg-gray-100 dark:bg-zinc-800 px-3 mx-4 my-3">
-          <Ionicons name="search" size={18} color="#6B7280" />
+          <Icon name="search" size={18} color="#6B7280" />
           <TextInput
             className="flex-1 py-3 px-2 text-base text-gray-900 dark:text-zinc-100"
             placeholder={t('group.search_member')}
@@ -581,12 +581,12 @@ export default function GroupDetailsScreen() {
               setQuery('');
             }}
           >
-            <Ionicons name="close" size={26} color="#6B7280" />
+            <Icon name="close" size={26} color="#6B7280" />
           </TouchableOpacity>
         </View>
 
         <View style={ROUND.inner} className="flex-row items-center bg-gray-100 dark:bg-zinc-800 px-3 mx-4 my-3">
-          <Ionicons name="search" size={18} color="#6B7280" />
+          <Icon name="search" size={18} color="#6B7280" />
           <TextInput
             className="flex-1 py-3 px-2 text-base text-gray-900 dark:text-zinc-100"
             placeholder={t('user_search.placeholder')}
@@ -612,7 +612,7 @@ export default function GroupDetailsScreen() {
             >
               <UserAvatar photoUrl={item.photoUrl} name={item.name} size={44} />
               <Text className="flex-1 ml-3 font-semibold text-gray-900 dark:text-zinc-100">{item.name}</Text>
-              <Ionicons name="add-circle-outline" size={22} color={NEXA} />
+              <Icon name="add-circle-outline" size={22} color={NEXA} />
             </TouchableOpacity>
           )}
         />
@@ -627,7 +627,7 @@ function QuickAction({
   onPress,
   active,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   onPress: () => void;
   active?: boolean;
@@ -635,7 +635,7 @@ function QuickAction({
   return (
     <TouchableOpacity className="items-center" onPress={onPress}>
       <View style={ROUND.bubble} className={`w-12 h-12 items-center justify-center ${active ? 'bg-nexa' : 'bg-blue-50 dark:bg-blue-950'}`}>
-        <Ionicons name={icon} size={22} color={active ? 'white' : NEXA} />
+        <Icon name={icon} size={22} color={active ? 'white' : NEXA} />
       </View>
       <Text className="text-[11px] text-gray-600 dark:text-zinc-300 mt-1.5">{label}</Text>
     </TouchableOpacity>
@@ -660,7 +660,7 @@ function Row({
   onPress,
   danger,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   value?: string;
   onPress: () => void;
@@ -669,11 +669,11 @@ function Row({
   return (
     <TouchableOpacity className="flex-row items-center px-4 py-3 border-b border-gray-50 dark:border-zinc-800" onPress={onPress}>
       <View className={`w-9 h-9 rounded-full items-center justify-center ${danger ? 'bg-red-50' : 'bg-blue-50 dark:bg-blue-950'}`}>
-        <Ionicons name={icon} size={18} color={danger ? '#EF4444' : NEXA} />
+        <Icon name={icon} size={18} color={danger ? '#EF4444' : NEXA} />
       </View>
       <Text className={`flex-1 ml-3.5 ${danger ? 'text-red-500' : 'text-gray-800 dark:text-zinc-200'}`}>{label}</Text>
       {value ? <Text className="text-gray-400 dark:text-zinc-500 text-sm" numberOfLines={1}>{value}</Text> : null}
-      <Ionicons name="chevron-forward" size={16} color="#D1D5DB" style={{ marginLeft: 6 }} />
+      <Icon name="chevron-forward" size={16} color="#D1D5DB" style={{ marginLeft: 6 }} />
     </TouchableOpacity>
   );
 }

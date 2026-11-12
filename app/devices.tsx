@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '../components/Icon';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -27,7 +27,7 @@ type Session = {
   current: boolean;
 };
 
-const ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
+const ICONS: Record<string, IconName> = {
   ios: 'phone-portrait-outline',
   android: 'phone-portrait-outline',
   web: 'laptop-outline',
@@ -135,7 +135,7 @@ export default function DevicesScreen() {
     <SafeAreaView className="flex-1 bg-white dark:bg-zinc-950">
       <View className="flex-row items-center px-4 py-3 border-b border-gray-100 dark:border-zinc-800">
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <Ionicons name="arrow-back" size={24} color={c.nexa} />
+          <Icon name="arrow-back" size={24} color={c.nexa} />
         </TouchableOpacity>
         <Text className="text-xl font-semibold text-gray-900 dark:text-zinc-100">
           {t('devices.title')}
@@ -173,7 +173,7 @@ export default function DevicesScreen() {
               className="flex-row items-center px-4 py-3 border-b border-gray-50 dark:border-zinc-800"
             >
               <View className="w-12 h-12 rounded-full bg-blue-50 dark:bg-zinc-800 items-center justify-center">
-                <Ionicons
+                <Icon
                   name={ICONS[item.platform ?? ''] ?? 'hardware-chip-outline'}
                   size={24}
                   color={c.nexa}
@@ -192,7 +192,7 @@ export default function DevicesScreen() {
                   {t('devices.since', { date: formatDate(item.createdAt) })}
                 </Text>
               </View>
-              {!item.current && <Ionicons name="log-out-outline" size={22} color="#EF4444" />}
+              {!item.current && <Icon name="log-out-outline" size={22} color="#EF4444" />}
             </TouchableOpacity>
           )}
           ListFooterComponent={

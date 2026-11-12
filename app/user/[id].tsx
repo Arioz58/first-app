@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '../../components/Icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -174,14 +174,14 @@ export default function UserProfileScreen() {
     <SafeAreaView className="flex-1 bg-white dark:bg-zinc-950">
       <View className="flex-row items-center px-4 py-3 border-b border-gray-100 dark:border-zinc-800">
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <Ionicons name="arrow-back" size={24} color={NEXA} />
+          <Icon name="arrow-back" size={24} color={NEXA} />
         </TouchableOpacity>
         <Text className="text-xl font-semibold text-gray-900 dark:text-zinc-100 flex-1" numberOfLines={1}>
           {data?.name ?? ''}
         </Text>
         {data && !data.isSelf && (
           <TouchableOpacity onPress={openMenu} className="ml-2 p-1">
-            <Ionicons name="ellipsis-horizontal" size={22} color="#374151" />
+            <Icon name="ellipsis-horizontal" size={22} color="#374151" />
           </TouchableOpacity>
         )}
       </View>
@@ -190,7 +190,7 @@ export default function UserProfileScreen() {
         <ProfileSkeleton />
       ) : notFound || !data ? (
         <View className="flex-1 items-center justify-center px-10">
-          <Ionicons name="person-circle-outline" size={56} color="#D1D5DB" />
+          <Icon name="person-circle-outline" size={56} color="#D1D5DB" />
           <Text className="text-gray-400 dark:text-zinc-500 mt-3">{t('profile_view.not_found')}</Text>
         </View>
       ) : (
@@ -274,13 +274,13 @@ export default function UserProfileScreen() {
                   onPress={() => callUser('audio')}
                   className={`w-12 h-12 rounded-full items-center justify-center ${data.canCall ? 'bg-blue-50 dark:bg-blue-950' : 'bg-gray-100 dark:bg-zinc-800'}`}
                 >
-                  <Ionicons name="call" size={20} color={data.canCall ? NEXA : '#9CA3AF'} />
+                  <Icon name="call" size={20} color={data.canCall ? NEXA : '#9CA3AF'} />
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => callUser('video')}
                   className={`w-12 h-12 rounded-full items-center justify-center ${data.canCall ? 'bg-blue-50 dark:bg-blue-950' : 'bg-gray-100 dark:bg-zinc-800'}`}
                 >
-                  <Ionicons name="videocam" size={20} color={data.canCall ? NEXA : '#9CA3AF'} />
+                  <Icon name="videocam" size={20} color={data.canCall ? NEXA : '#9CA3AF'} />
                 </TouchableOpacity>
               </View>
               {!data.canMessage && (
@@ -325,7 +325,7 @@ function ActionButton({
   className = '',
 }: {
   label: string;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: IconName;
   onPress: () => void;
   disabled?: boolean;
   /** Action en cours SUR CE bouton : le seul à s'animer, les autres sont juste inactifs. */
@@ -344,7 +344,7 @@ function ActionButton({
           ne peut pas non plus figer une largeur, elle dépend du libellé traduit. */}
       <View className="flex-row items-center" style={{ opacity: busy ? 0 : 1 }}>
         {icon && (
-          <Ionicons
+          <Icon
             name={icon}
             size={18}
             color={primary ? 'white' : '#374151'}
@@ -369,13 +369,13 @@ function InfoRow({
   label,
   value,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label?: string;
   value: string;
 }) {
   return (
     <View className="flex-row items-center">
-      <Ionicons name={icon} size={20} color="#6B7280" />
+      <Icon name={icon} size={20} color="#6B7280" />
       <View className="ml-3">
         {label ? <Text className="text-gray-400 dark:text-zinc-500 text-sm">{label}</Text> : null}
         <Text className="text-gray-800 dark:text-zinc-200">{value}</Text>

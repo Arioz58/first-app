@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../../components/Icon';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -235,7 +235,7 @@ function ActivityTab({ onStoriesRefresh }: { onStoriesRefresh: () => void }) {
                 disabled={acting === s.id}
                 onPress={() => addFriend(s.id)}
               >
-                <Ionicons name="person-add" size={15} color={NEXA} />
+                <Icon name="person-add" size={15} color={NEXA} />
                 <Text className="text-nexa text-base font-semibold ml-1.5">{t('relation.add_friend')}</Text>
               </TouchableOpacity>
             </View>
@@ -257,7 +257,7 @@ function CommunityTab() {
           style={{ borderCurve: 'continuous' }}
           className="w-20 h-20 rounded-3xl bg-blue-50 dark:bg-blue-950 items-center justify-center"
         >
-          <Ionicons name="trophy" size={36} color={NEXA} />
+          <Icon name="trophy" size={36} color={NEXA} />
         </View>
         <Text className="text-xl font-bold text-gray-900 dark:text-zinc-100 mt-4 text-center">
           {t('community.title')}

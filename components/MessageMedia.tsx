@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -68,7 +68,7 @@ export function MessageMedia({
           justifyContent: 'center',
         }}
       >
-        <Ionicons name="play-circle" size={56} color="white" />
+        <Icon name="play-circle" size={56} color="white" />
       </TouchableOpacity>
     );
   }
@@ -124,7 +124,7 @@ function DocumentCard({
       style={{ minWidth: 200 }}
       activeOpacity={0.7}
     >
-      <Ionicons name="document-text" size={33} color={tint} />
+      <Icon name="document-text" size={33} color={tint} />
       <View className="ml-2 flex-1">
         <Text numberOfLines={1} className="text-base text-gray-900 dark:text-zinc-100 font-medium">
           {message.fileName || 'Document'}
@@ -136,7 +136,7 @@ function DocumentCard({
 
       {/* L'icône annonce ce qui va se passer : lecture intégrée ou enregistrement. */}
       <View className="ml-2 w-6 items-center">
-        <Ionicons name={viewable ? 'eye-outline' : 'download-outline'} size={19} color={tint} />
+        <Icon name={viewable ? 'eye-outline' : 'download-outline'} size={19} color={tint} />
       </View>
 
       {open && (

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 import BottomSheet from './BottomSheet';
@@ -66,7 +66,7 @@ export function MessageInfoSheet({
         </Text>
         {sentAt && (
           <View className="flex-row items-center mt-2">
-            <Ionicons name="checkmark" size={15} color="#9CA3AF" />
+            <Icon name="checkmark" size={15} color="#9CA3AF" />
             <Text className="text-sm text-gray-500 dark:text-zinc-400 ml-1.5">
               {t('chat.info_sent')} · {when(sentAt)}
             </Text>
@@ -90,7 +90,7 @@ export function MessageInfoSheet({
                       : t('chat.info_pending')}
                 </Text>
               </View>
-              <Ionicons
+              <Icon
                 name={read || delivered ? 'checkmark-done' : 'time-outline'}
                 size={18}
                 // Bleu pour « lu », gris pour le reste : la même convention que les coches

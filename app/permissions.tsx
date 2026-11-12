@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '../components/Icon';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -46,7 +46,7 @@ import { useThemeColors } from '../lib/theme';
  */
 
 type Row = {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   key: 'camera' | 'photos' | 'location' | 'contacts' | 'notif';
   /** Seule celle-ci déclenche une vraie demande, et c'est dit à l'utilisateur. */
   now?: boolean;
@@ -102,7 +102,7 @@ export default function PermissionsScreen() {
           {ROWS.map((r) => (
             <View key={r.key} className="flex-row mb-5">
               <View className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-950 items-center justify-center mr-4">
-                <Ionicons name={r.icon} size={22} color={colors.nexa} />
+                <Icon name={r.icon} size={22} color={colors.nexa} />
               </View>
               <View className="flex-1">
                 <Text className="text-lg font-semibold text-gray-900 dark:text-zinc-100">

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../../components/Icon';
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
@@ -55,13 +55,13 @@ export default function SearchScreen() {
                 onPress={openScan}
                 className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-950 items-center justify-center mr-2"
               >
-                <Ionicons name="scan-outline" size={22} color="#1E40AF" />
+                <Icon name="scan-outline" size={22} color="#1E40AF" />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setSheetOpen(true)}
                 className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-950 items-center justify-center"
               >
-                <Ionicons name="add" size={24} color="#1E40AF" />
+                <Icon name="add" size={24} color="#1E40AF" />
               </TouchableOpacity>
             </View>
           )}

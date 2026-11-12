@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { RecordingPresets, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 import { useEffect, useRef, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -117,7 +117,7 @@ export function VoiceRecorderBar({
       <TouchableOpacity onPress={cancel}>
         <GlassSurface radius={22} style={{ width: 44, height: 44 }}>
           <View className="w-full h-full items-center justify-center">
-            <Ionicons name="trash-outline" size={21} color="#EF4444" />
+            <Icon name="trash-outline" size={21} color="#EF4444" />
           </View>
         </GlassSurface>
       </TouchableOpacity>
@@ -144,7 +144,7 @@ export function VoiceRecorderBar({
           </View>
           {/* Pause logée dans la capsule : elle agit sur ce qu'elle contient. */}
           <TouchableOpacity onPress={togglePause} hitSlop={10}>
-            <Ionicons name={paused ? 'play' : 'pause'} size={19} color={NEXA} />
+            <Icon name={paused ? 'play' : 'pause'} size={19} color={NEXA} />
           </TouchableOpacity>
         </View>
       </GlassSurface>
@@ -154,7 +154,7 @@ export function VoiceRecorderBar({
         className="w-11 h-11 bg-nexa rounded-full items-center justify-center"
         style={FLOATING_SHADOW}
       >
-        <Ionicons name="send" size={20} color="white" />
+        <Icon name="send" size={20} color="white" />
       </TouchableOpacity>
     </View>
   );

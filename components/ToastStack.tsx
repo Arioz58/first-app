@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useRouter } from 'expo-router';
 import { AnimatePresence, MotiView } from 'moti';
 import { useEffect, useRef, useState } from 'react';
@@ -237,7 +237,7 @@ function ToastCard({
                       animate={{ rotate: expanded ? '180deg' : '0deg' }}
                       transition={{ type: 'timing', duration: 180 }}
                     >
-                      <Ionicons name="chevron-down" size={18} color={colors.muted} />
+                      <Icon name="chevron-down" size={18} color={colors.muted} />
                     </MotiView>
                   </View>
                 </GestureDetector>

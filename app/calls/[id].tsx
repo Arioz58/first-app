@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '../../components/Icon';
 import { useFocusEffect } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -146,7 +146,7 @@ export default function CallInfoScreen() {
 
   const actions: {
     key: string;
-    icon: keyof typeof Ionicons.glyphMap;
+    icon: IconName;
     label: string;
     enabled: boolean;
     onPress: () => void;
@@ -203,7 +203,7 @@ export default function CallInfoScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('calls.back')}
         >
-          <Ionicons name="chevron-back" size={26} color={c.nexa} />
+          <Icon name="chevron-back" size={26} color={c.nexa} />
         </TouchableOpacity>
         {showAll && (
           <Text className="text-lg font-semibold ml-1 flex-1" style={{ color: c.content }} numberOfLines={1}>
@@ -238,7 +238,7 @@ export default function CallInfoScreen() {
                 className="flex-1 items-center py-3 bg-white dark:bg-zinc-900"
                 style={[CARD_SHADOW, ROUND.bubble, { opacity: a.enabled ? 1 : 0.4 }]}
               >
-                <Ionicons name={a.icon} size={22} color={c.nexa} />
+                <Icon name={a.icon} size={22} color={c.nexa} />
                 <Text className="text-xs font-medium mt-1" style={{ color: c.nexa }}>
                   {a.label}
                 </Text>
@@ -272,13 +272,13 @@ export default function CallInfoScreen() {
                     <Text style={{ color: c.muted, fontSize: 15, width: 56 }}>
                       {formatTime(item.createdAt)}
                     </Text>
-                    <Ionicons
+                    <Icon
                       name={callIcon(item)}
                       size={14}
                       color={item.missed ? MISSED_COLOR : c.muted}
                     />
                     {isVideoCall(item) && (
-                      <Ionicons
+                      <Icon
                         name="videocam"
                         size={14}
                         color={item.missed ? MISSED_COLOR : c.muted}
@@ -320,7 +320,7 @@ export default function CallInfoScreen() {
             <Text className="text-base font-medium" style={{ color: c.nexa }}>
               {t('calls.show_all_history')}
             </Text>
-            <Ionicons name="chevron-forward" size={18} color={c.nexa} />
+            <Icon name="chevron-forward" size={18} color={c.nexa} />
           </TouchableOpacity>
         )}
       </ScrollView>

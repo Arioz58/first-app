@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from './Icon';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -12,7 +12,7 @@ import BottomSheet from './BottomSheet';
 
 export type AttachAction = {
   key: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   color: string;
   label: string;
   onPress: () => void;
@@ -82,7 +82,7 @@ function AttachTile({
             borderCurve: 'continuous',
           }}
         >
-          <Ionicons name={action.icon} size={29} color="white" />
+          <Icon name={action.icon} size={29} color="white" />
         </View>
         <Text className="text-sm text-gray-700 dark:text-zinc-300 mt-2">{action.label}</Text>
         {action.coming ? (

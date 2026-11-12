@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../components/Icon';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -232,7 +232,7 @@ export default function PrivacyScreen() {
             })
           : t(`privacy_settings.${privacy[field]}` as any)}
       </Text>
-      <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+      <Icon name="chevron-forward" size={18} color="#9CA3AF" />
     </TouchableOpacity>
     );
   };
@@ -241,7 +241,7 @@ export default function PrivacyScreen() {
     <SafeAreaView className="flex-1 bg-gray-50 dark:bg-zinc-950">
       <View className="flex-row items-center px-4 py-3 bg-white dark:bg-zinc-900 border-b border-gray-100 dark:border-zinc-800">
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <Ionicons name="arrow-back" size={24} color={NEXA} />
+          <Icon name="arrow-back" size={24} color={NEXA} />
         </TouchableOpacity>
         <Text className="text-xl font-semibold text-gray-900 dark:text-zinc-100">
           {t('privacy_settings.title')}
@@ -304,11 +304,11 @@ export default function PrivacyScreen() {
             className="flex-row items-center px-4 py-4"
             onPress={() => router.push('/blocked' as any)}
           >
-            <Ionicons name="ban-outline" size={20} color="#EF4444" />
+            <Icon name="ban-outline" size={20} color="#EF4444" />
             <Text className="flex-1 ml-3 text-lg text-gray-900 dark:text-zinc-100">
               {t('moderation.blocked_users')}
             </Text>
-            <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+            <Icon name="chevron-forward" size={18} color="#9CA3AF" />
           </TouchableOpacity>
         </View>
         <View className="h-8" />
@@ -350,7 +350,7 @@ export default function PrivacyScreen() {
               >
                 {t(`privacy_settings.${opt}` as any)}
               </Text>
-              {active && <Ionicons name="checkmark-circle" size={22} color={NEXA} />}
+              {active && <Icon name="checkmark-circle" size={22} color={NEXA} />}
             </TouchableOpacity>
           );
         })}
@@ -417,7 +417,7 @@ export default function PrivacyScreen() {
                   </Text>
                   {/* ⚠️ Une case à cocher et non une coche seule : la sélection doit se voir
                       AUSSI quand elle est vide, sinon rien ne dit que la ligne est cochable. */}
-                  <Ionicons
+                  <Icon
                     name={coche ? 'checkbox' : 'square-outline'}
                     size={24}
                     color={coche ? NEXA : '#9CA3AF'}

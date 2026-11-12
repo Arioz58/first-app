@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from './Icon';
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -12,7 +12,7 @@ const ACTION_W = 78;
 
 export type SwipeAction = {
   key: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   color: string;
   onPress: () => void;
@@ -57,7 +57,7 @@ function SwipeActions({
           style={{ width: ACTION_W, backgroundColor: action.color }}
           className="items-center justify-center"
         >
-          <Ionicons name={action.icon} size={22} color="#fff" />
+          <Icon name={action.icon} size={22} color="#fff" />
           <Text className="text-white text-xs font-medium mt-1" numberOfLines={1}>
             {action.label}
           </Text>

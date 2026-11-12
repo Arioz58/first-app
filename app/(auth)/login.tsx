@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../components/Icon";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { MotiView } from "moti";
 import { useEffect, useRef, useState } from "react";
@@ -197,7 +197,7 @@ export default function LoginScreen() {
               router.back();
             }}
           >
-            <Ionicons name="arrow-back" size={28} color="#1E40AF" />
+            <Icon name="arrow-back" size={28} color="#1E40AF" />
           </TouchableOpacity>
           <Image
             source={require("../../assets/images/nexaLogo.png")}
@@ -312,7 +312,7 @@ export default function LoginScreen() {
               activeOpacity={0.7}
               onPress={() => setAccepted((v) => !v)}
             >
-              <Ionicons
+              <Icon
                 name={accepted ? "checkbox" : "square-outline"}
                 size={24}
                 color={accepted ? "#1E40AF" : "#9CA3AF"}

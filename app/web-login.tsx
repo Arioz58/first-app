@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../components/Icon';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -79,7 +79,7 @@ export default function WebLoginScreen() {
     <SafeAreaView className="flex-1 bg-white dark:bg-zinc-950">
       <View className="flex-row items-center px-4 py-3">
         <Pressable onPress={() => router.back()} hitSlop={10} className="pr-3 py-1">
-          <Ionicons name="chevron-back" size={26} color={colors.content} />
+          <Icon name="chevron-back" size={26} color={colors.content} />
         </Pressable>
         <Text className="text-xl font-semibold text-gray-900 dark:text-zinc-100">
           {t('web_login.title')}
@@ -88,7 +88,7 @@ export default function WebLoginScreen() {
 
       <View className="flex-1 items-center justify-center px-8">
         <View className="w-20 h-20 rounded-full bg-blue-50 dark:bg-blue-900/30 items-center justify-center mb-6">
-          <Ionicons name="laptop-outline" size={38} color={NEXA} />
+          <Icon name="laptop-outline" size={38} color={NEXA} />
         </View>
 
         {pending ? (
@@ -140,7 +140,7 @@ export default function WebLoginScreen() {
               {busy ? (
                 <ActivityIndicator size="small" color="white" style={{ marginRight: 8 }} />
               ) : (
-                <Ionicons name="qr-code-outline" size={18} color="white" style={{ marginRight: 8 }} />
+                <Icon name="qr-code-outline" size={18} color="white" style={{ marginRight: 8 }} />
               )}
               <Text className="text-white font-semibold text-base">{t('web_login.scan')}</Text>
             </Pressable>

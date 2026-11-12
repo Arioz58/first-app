@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
 import { ROUND } from '../lib/radius';
@@ -69,7 +69,7 @@ export function MediaGrid({
             {isVideo && !showExtra ? (
               <View className="absolute inset-0 items-center justify-center">
                 <View className="w-9 h-9 rounded-full bg-black/45 items-center justify-center">
-                  <Ionicons name="play" size={18} color="white" />
+                  <Icon name="play" size={18} color="white" />
                 </View>
               </View>
             ) : null}

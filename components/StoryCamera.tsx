@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Icon, type IconName } from "./Icon";
 import {
   CameraView,
   useCameraPermissions,
@@ -42,7 +42,7 @@ const LOCK_THRESHOLD = 90;
 const MAX_FACTOR = 6;
 const UW_ZOOM_AT_1X = 0.4;
 
-const flashIcon: Record<Flash, keyof typeof Ionicons.glyphMap> = {
+const flashIcon: Record<Flash, IconName> = {
   off: "flash-off",
   on: "flash",
   auto: "flash-outline",
@@ -364,7 +364,7 @@ export function StoryCamera({
         style={{ flex: 1, backgroundColor: "black" }}
         className="items-center justify-center px-8 gap-4"
       >
-        <Ionicons name="camera-outline" size={48} color="rgba(255,255,255,0.6)" />
+        <Icon name="camera-outline" size={48} color="rgba(255,255,255,0.6)" />
         <Text className="text-white text-center text-base">
           {t("camera.permission_text")}
         </Text>
@@ -423,7 +423,7 @@ export function StoryCamera({
         style={{ top: insets.top + 12 }}
       >
         <TouchableOpacity onPress={onClose} hitSlop={10}>
-          <Ionicons name="close" size={32} color="white" />
+          <Icon name="close" size={32} color="white" />
         </TouchableOpacity>
 
         {isRecording ? (
@@ -436,7 +436,7 @@ export function StoryCamera({
         )}
 
         <TouchableOpacity onPress={cycleFlash} hitSlop={10}>
-          <Ionicons name={flashIcon[flash]} size={26} color="white" />
+          <Icon name={flashIcon[flash]} size={26} color="white" />
         </TouchableOpacity>
       </View>
 
@@ -466,9 +466,9 @@ export function StoryCamera({
                 lockIconStyle,
               ]}
             >
-              <Ionicons name="lock-closed" size={20} color="white" />
+              <Icon name="lock-closed" size={20} color="white" />
             </Reanimated.View>
-            <Ionicons
+            <Icon
               name="chevron-up"
               size={18}
               color="rgba(255,255,255,0.7)"
@@ -526,7 +526,7 @@ export function StoryCamera({
             style={{ right: 36 }}
             hitSlop={8}
           >
-            <Ionicons name="camera-reverse-outline" size={26} color="white" />
+            <Icon name="camera-reverse-outline" size={26} color="white" />
           </TouchableOpacity>
         )}
       </View>

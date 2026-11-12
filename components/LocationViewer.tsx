@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -70,7 +70,7 @@ export function LocationViewer({
           className="absolute w-11 h-11 rounded-full bg-white dark:bg-zinc-800 items-center justify-center"
           style={{ top: insets.top + 8, left: 14, elevation: 5 }}
         >
-          <Ionicons name="close" size={24} color={NEXA} />
+          <Icon name="close" size={24} color={NEXA} />
         </TouchableOpacity>
 
         <View
@@ -86,7 +86,7 @@ export function LocationViewer({
             onPress={() => setChooser(true)}
             activeOpacity={0.85}
           >
-            <Ionicons name="navigate" size={18} color="#fff" />
+            <Icon name="navigate" size={18} color="#fff" />
             <Text className="text-white font-semibold text-base ml-2">
               {t('location.open_with')}
             </Text>
@@ -104,7 +104,7 @@ export function LocationViewer({
                   openMapApp(app);
                 }}
               >
-                <Ionicons name="map-outline" size={22} color={NEXA} />
+                <Icon name="map-outline" size={22} color={NEXA} />
                 <Text className="ml-4 text-gray-900 dark:text-zinc-100 text-base">
                   {app.label}
                 </Text>

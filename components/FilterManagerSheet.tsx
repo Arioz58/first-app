@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -58,7 +58,7 @@ export function FilterManagerSheet({
             activeOpacity={0.7}
           >
             <View className="w-9 h-9 rounded-full items-center justify-center" style={{ backgroundColor: f.color }}>
-              <Ionicons name="funnel" size={17} color="#fff" />
+              <Icon name="funnel" size={17} color="#fff" />
             </View>
             <View className="flex-1 ml-3">
               <Text
@@ -71,7 +71,7 @@ export function FilterManagerSheet({
                 {t('filters.people_count', { count: f.conversationIds.length })}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+            <Icon name="chevron-forward" size={18} color="#9CA3AF" />
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -85,7 +85,7 @@ export function FilterManagerSheet({
           style={ROUND.inner}
           className="flex-row items-center justify-center bg-nexa py-3.5"
         >
-          <Ionicons name="add" size={20} color="#fff" />
+          <Icon name="add" size={20} color="#fff" />
           <Text className="ml-2 text-lg font-semibold text-white">{t('filters.create')}</Text>
         </TouchableOpacity>
       </View>

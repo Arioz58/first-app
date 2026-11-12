@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -223,7 +223,7 @@ export default function QrScanner({
           </>
         ) : (
           <View className="flex-1 items-center justify-center px-6">
-            <Ionicons name="camera-outline" size={40} color="#9CA3AF" />
+            <Icon name="camera-outline" size={40} color="#9CA3AF" />
             <Text className="text-gray-300 text-center text-sm mt-3 mb-4">{t('scan.permission')}</Text>
             <TouchableOpacity
               className="bg-nexa rounded-full px-5 py-2"
@@ -240,7 +240,7 @@ export default function QrScanner({
         <View style={{ position: 'absolute', top: insets.top + 6, left: 16, right: 16 }} className="flex-row items-center">
           <Text className="text-white text-lg font-semibold flex-1">{t('scan.title')}</Text>
           <TouchableOpacity onPress={close} className="w-9 h-9 rounded-full items-center justify-center" style={{ backgroundColor: 'rgba(255,255,255,0.18)' }}>
-            <Ionicons name="close" size={22} color="#fff" />
+            <Icon name="close" size={22} color="#fff" />
           </TouchableOpacity>
         </View>
 
@@ -254,7 +254,7 @@ export default function QrScanner({
               className="w-14 h-14 rounded-full items-center justify-center"
               style={{ backgroundColor: torch ? '#fff' : 'rgba(255,255,255,0.18)' }}
             >
-              <Ionicons name={torch ? 'flashlight' : 'flashlight-outline'} size={24} color={torch ? '#111827' : '#fff'} />
+              <Icon name={torch ? 'flashlight' : 'flashlight-outline'} size={24} color={torch ? '#111827' : '#fff'} />
             </TouchableOpacity>
           )}
         </View>

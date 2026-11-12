@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../../components/Icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -75,7 +75,7 @@ export default function NewGroupScreen() {
       <DismissKeyboard>
       <View className="flex-row items-center px-4 py-3 border-b border-gray-100 dark:border-zinc-800">
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <Ionicons name="arrow-back" size={24} color="#1E40AF" />
+          <Icon name="arrow-back" size={24} color="#1E40AF" />
         </TouchableOpacity>
         <Text className="text-xl font-semibold text-gray-900 dark:text-zinc-100">
           {t('group.new_group')}
@@ -105,7 +105,7 @@ export default function NewGroupScreen() {
                 <Text className="text-nexa text-base font-medium ml-1.5 mr-1">
                   {m.name}
                 </Text>
-                <Ionicons name="close-circle" size={16} color="#1E40AF" />
+                <Icon name="close-circle" size={16} color="#1E40AF" />
               </TouchableOpacity>
             ))}
           </View>
@@ -115,7 +115,7 @@ export default function NewGroupScreen() {
           {t('group.add_members')}
         </Text>
         <View className="flex-row items-center bg-gray-100 dark:bg-zinc-800 rounded-full px-4">
-          <Ionicons name="search" size={18} color="#6B7280" />
+          <Icon name="search" size={18} color="#6B7280" />
           <TextInput
             className="flex-1 py-2.5 px-2 text-lg text-gray-900 dark:text-zinc-100"
             placeholder={t('user_search.placeholder')}
@@ -146,7 +146,7 @@ export default function NewGroupScreen() {
               <Text className="ml-3 flex-1 text-lg font-medium text-gray-900 dark:text-zinc-100">
                 {item.name}
               </Text>
-              <Ionicons
+              <Icon
                 name={isSelected ? 'checkmark-circle' : 'add-circle-outline'}
                 size={24}
                 color={isSelected ? '#1E40AF' : '#9CA3AF'}

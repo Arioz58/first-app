@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../../components/Icon';
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -112,9 +112,9 @@ export default function CallsScreen() {
             {group.count > 1 ? ` (${group.count})` : ''}
           </Text>
           <View className="flex-row items-center mt-0.5">
-            <Ionicons name={callIcon(item)} size={14} color={item.missed ? MISSED_COLOR : c.muted} />
+            <Icon name={callIcon(item)} size={14} color={item.missed ? MISSED_COLOR : c.muted} />
             {isVideoCall(item) && (
-              <Ionicons
+              <Icon
                 name="videocam"
                 size={14}
                 color={item.missed ? MISSED_COLOR : c.muted}
@@ -143,7 +143,7 @@ export default function CallsScreen() {
           accessibilityLabel={t('calls.info')}
           className="p-2 ml-1"
         >
-          <Ionicons name="information-circle-outline" size={26} color={c.nexa} />
+          <Icon name="information-circle-outline" size={26} color={c.nexa} />
         </TouchableOpacity>
       </TouchableOpacity>
     );
@@ -191,7 +191,7 @@ export default function CallsScreen() {
         </View>
       ) : groups.length === 0 ? (
         <View className="flex-1 items-center justify-center px-10">
-          <Ionicons name="call-outline" size={46} color={c.faint} />
+          <Icon name="call-outline" size={46} color={c.faint} />
           <Text style={{ color: c.muted, fontSize: 16, marginTop: 12, textAlign: 'center' }}>
             {calls.length === 0 ? t('calls.empty') : t('calls.empty_missed')}
           </Text>

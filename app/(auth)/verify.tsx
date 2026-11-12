@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../components/Icon";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { MotiView } from "moti";
 import { useEffect, useRef, useState } from "react";
@@ -230,7 +230,7 @@ export default function VerifyScreen() {
               router.back();
             }}
           >
-            <Ionicons name="arrow-back" size={28} color="#1E40AF" />
+            <Icon name="arrow-back" size={28} color="#1E40AF" />
           </TouchableOpacity>
           <Image
             source={require("../../assets/images/nexaLogo.png")}

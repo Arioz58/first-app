@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../components/Icon';
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -66,7 +66,7 @@ export default function ArchivedScreen() {
     <SafeAreaView className="flex-1 bg-white dark:bg-zinc-950" edges={['top']}>
       <View className="flex-row items-center px-4 pt-2 pb-3">
         <TouchableOpacity onPress={() => router.back()} className="pr-3 py-1">
-          <Ionicons name="arrow-back" size={24} color={NEXA} />
+          <Icon name="arrow-back" size={24} color={NEXA} />
         </TouchableOpacity>
         <Text className="text-2xl font-bold text-nexa">{t('archived.title')}</Text>
       </View>
@@ -79,7 +79,7 @@ export default function ArchivedScreen() {
           keyExtractor={(item) => item.id}
           ListEmptyComponent={
             <View className="items-center justify-center mt-24 px-10">
-              <Ionicons name="archive-outline" size={44} color="#D1D5DB" />
+              <Icon name="archive-outline" size={44} color="#D1D5DB" />
               <Text className="text-gray-400 dark:text-zinc-500 text-center mt-3">
                 {t('archived.empty')}
               </Text>

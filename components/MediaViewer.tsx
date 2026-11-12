@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect } from 'react';
@@ -26,7 +26,7 @@ export function MediaViewer({
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <Pressable className="flex-1 bg-black items-center justify-center" onPress={onClose}>
         <View className="absolute top-14 right-5 z-10">
-          <Ionicons name="close" size={30} color="white" />
+          <Icon name="close" size={30} color="white" />
         </View>
         {type === 'image' ? (
           <Image source={{ uri: url }} style={{ width: '100%', height: '85%' }} contentFit="contain" />

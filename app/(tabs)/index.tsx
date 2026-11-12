@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '../../components/Icon';
 import { apiRequest, clearConversation } from '../../lib/api';
 import { CACHE_CONVERSATIONS, readCache, writeCache } from '../../lib/cache';
 import { useConnectionOffline } from '../../lib/connection';
@@ -63,7 +63,7 @@ const FAB_SHADOW = {
 // Actions du FAB. Défini hors du composant : ne dépend que du router.
 const FAB_ACTIONS: {
   key: 'new_group' | 'new_chat' | 'add_contact';
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   run: (router: ReturnType<typeof useRouter>) => void;
 }[] = [
   { key: 'new_chat', icon: 'chatbubble-ellipses', run: (r) => r.push('/chat/new' as any) },
@@ -978,7 +978,7 @@ export default function ConversationsScreen() {
             activeOpacity={0.8}
             onPress={() => router.push('/capture' as any)}
           >
-            <Ionicons name="camera-outline" size={22} color={colors.nexa} />
+            <Icon name="camera-outline" size={22} color={colors.nexa} />
           </TouchableOpacity>
 
           {/* ⚠️ Ouvre la MÊME feuille que le FAB, et ne double pas ses actions : deux
@@ -990,7 +990,7 @@ export default function ConversationsScreen() {
             activeOpacity={0.8}
             onPress={() => setFabOpen(true)}
           >
-            <Ionicons name="add" size={24} color={colors.nexa} />
+            <Icon name="add" size={24} color={colors.nexa} />
           </TouchableOpacity>
         </View>
       </View>
@@ -998,7 +998,7 @@ export default function ConversationsScreen() {
       {/* Barre de recherche — toujours visible. */}
       <View className="px-4 pb-3">
         <View style={ROUND.inner} className="flex-row items-center bg-gray-100 dark:bg-zinc-800 px-3">
-          <Ionicons name="search" size={18} color="#6B7280" />
+          <Icon name="search" size={18} color="#6B7280" />
           <TextInput
             className="flex-1 py-2.5 px-2 text-lg text-gray-900 dark:text-zinc-100"
             placeholder={t('search.placeholder')}
@@ -1010,7 +1010,7 @@ export default function ConversationsScreen() {
           />
           {query.length > 0 && (
             <TouchableOpacity onPress={() => setQuery('')}>
-              <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+              <Icon name="close-circle" size={18} color="#9CA3AF" />
             </TouchableOpacity>
           )}
         </View>
@@ -1148,7 +1148,7 @@ export default function ConversationsScreen() {
             setFilterManagerOpen(true);
           }}
         >
-          <Ionicons name="add" size={20} color={colors.nexa} />
+          <Icon name="add" size={20} color={colors.nexa} />
         </TouchableOpacity>
       </ScrollView>
 
@@ -1182,7 +1182,7 @@ export default function ConversationsScreen() {
                 disabled={banner === 'back'}
                 onPress={() => fetchConversations()}
               >
-                <Ionicons
+                <Icon
                   name={banner === 'offline' ? 'cloud-offline-outline' : 'cloud-done-outline'}
                   size={16}
                   color={banner === 'offline' ? '#B91C1C' : '#15803D'}
@@ -1212,7 +1212,7 @@ export default function ConversationsScreen() {
                 onPress={() => router.push('/requests' as any)}
               >
                 <View className="w-14 h-14 rounded-full bg-blue-50 dark:bg-blue-950 items-center justify-center mr-3.5">
-                  <Ionicons name="mail-unread-outline" size={26} color={NEXA} />
+                  <Icon name="mail-unread-outline" size={26} color={NEXA} />
                 </View>
                 <Text className="flex-1 font-semibold text-gray-900 dark:text-zinc-100">
                   {t('message_requests.title')}
@@ -1233,7 +1233,7 @@ export default function ConversationsScreen() {
                 onPress={() => router.push('/archived' as any)}
               >
                 <View className="w-14 h-14 rounded-full bg-gray-100 dark:bg-zinc-800 items-center justify-center mr-3.5">
-                  <Ionicons name="archive" size={24} color="#6B7280" />
+                  <Icon name="archive" size={24} color="#6B7280" />
                 </View>
                 <Text className="flex-1 font-semibold text-gray-900 dark:text-zinc-100">
                   {t('archived.title')}
@@ -1243,7 +1243,7 @@ export default function ConversationsScreen() {
                 ) : (
                   <Text className="text-gray-400 dark:text-zinc-500 mr-1">{archived.length}</Text>
                 )}
-                <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+                <Icon name="chevron-forward" size={18} color="#9CA3AF" />
               </TouchableOpacity>
             )}
           </>
@@ -1326,7 +1326,7 @@ export default function ConversationsScreen() {
         activeOpacity={0.85}
         onPress={() => setFabOpen(true)}
       >
-        <Ionicons name="add" size={30} color="#fff" />
+        <Icon name="add" size={30} color="#fff" />
       </TouchableOpacity>
 
       <FilterManagerSheet
@@ -1437,7 +1437,7 @@ export default function ConversationsScreen() {
               }}
             >
               <View className="w-11 h-11 rounded-full bg-blue-50 dark:bg-blue-950 items-center justify-center mr-4">
-                <Ionicons name={icon} size={22} color={NEXA} />
+                <Icon name={icon} size={22} color={NEXA} />
               </View>
               <Text className="text-lg font-semibold text-gray-900 dark:text-zinc-100">{t(`fab.${key}`)}</Text>
             </TouchableOpacity>
@@ -1581,7 +1581,7 @@ function ConvAction({
   onPress,
   danger,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   onPress: () => void;
   /** Action destructrice (bloquer, supprimer) : rouge, comme partout ailleurs dans l'app. */
@@ -1594,7 +1594,7 @@ function ConvAction({
           danger ? 'bg-red-50 dark:bg-red-950' : 'bg-blue-50 dark:bg-blue-950'
         }`}
       >
-        <Ionicons name={icon} size={22} color={danger ? '#DC2626' : NEXA} />
+        <Icon name={icon} size={22} color={danger ? '#DC2626' : NEXA} />
       </View>
       <Text
         className={`text-lg font-semibold ${
@@ -1718,7 +1718,7 @@ function SearchResults({
               <Text className="flex-1 ml-3 font-semibold text-gray-900 dark:text-zinc-100" numberOfLines={1}>
                 {f.name}
               </Text>
-              <Ionicons name="chatbubble-ellipses-outline" size={20} color={NEXA} />
+              <Icon name="chatbubble-ellipses-outline" size={20} color={NEXA} />
             </TouchableOpacity>
           ))}
         </>
@@ -1731,7 +1731,7 @@ function SearchResults({
       ) : null}
       {!searching && nothing ? (
         <View className="items-center mt-16 px-10">
-          <Ionicons name="search-outline" size={44} color="#D1D5DB" />
+          <Icon name="search-outline" size={44} color="#D1D5DB" />
           <Text className="text-gray-400 dark:text-zinc-500 text-center mt-3">{t('search.no_results')}</Text>
         </View>
       ) : null}

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '../../components/Icon';
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import * as ExpoLinking from 'expo-linking';
@@ -114,7 +114,7 @@ function SettingRow({
   last,
   toggle,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   value?: string;
   onPress?: () => void;
@@ -137,7 +137,7 @@ function SettingRow({
       <View
         className={`w-9 h-9 rounded-full items-center justify-center ${danger ? 'bg-red-50 dark:bg-red-950' : 'bg-blue-50 dark:bg-blue-950'}`}
       >
-        <Ionicons name={icon} size={20} color={danger ? '#EF4444' : c.nexa} />
+        <Icon name={icon} size={20} color={danger ? '#EF4444' : c.nexa} />
       </View>
       <Text
         className={`ml-3.5 flex-1 text-lg ${danger ? 'text-red-500 font-semibold' : 'text-gray-900 dark:text-zinc-100'}`}
@@ -154,7 +154,7 @@ function SettingRow({
         <>
           {value ? <Text className="text-gray-400 dark:text-zinc-500 mr-1">{value}</Text> : null}
           {onPress && !danger ? (
-            <Ionicons name="chevron-forward" size={18} color={c.faint} />
+            <Icon name="chevron-forward" size={18} color={c.faint} />
           ) : null}
         </>
       )}
@@ -426,7 +426,7 @@ export default function ProfileScreen() {
   if (failed && !user) {
     return (
       <View className="flex-1 items-center justify-center gap-4 bg-white px-8 dark:bg-zinc-950">
-        <Ionicons name="cloud-offline-outline" size={44} color={c.muted} />
+        <Icon name="cloud-offline-outline" size={44} color={c.muted} />
         <Text className="text-center text-base text-gray-600 dark:text-gray-300">
           {t('profile_error.message')}
         </Text>
@@ -482,13 +482,13 @@ export default function ProfileScreen() {
                 className="w-9 h-9 rounded-full bg-white/20 items-center justify-center"
                 onPress={() => setQrVisible(true)}
               >
-                <Ionicons name="qr-code" size={18} color="#fff" />
+                <Icon name="qr-code" size={18} color="#fff" />
               </TouchableOpacity>
               <TouchableOpacity
                 className="w-9 h-9 rounded-full bg-white/20 items-center justify-center"
                 onPress={shareProfile}
               >
-                <Ionicons name="share-outline" size={18} color="#fff" />
+                <Icon name="share-outline" size={18} color="#fff" />
               </TouchableOpacity>
             </View>
           </LinearGradient>
@@ -515,14 +515,14 @@ export default function ProfileScreen() {
                 className="absolute bottom-1 right-1 w-8 h-8 rounded-full items-center justify-center border-2 border-white dark:border-zinc-900"
                 style={{ backgroundColor: c.nexa }}
               >
-                <Ionicons name="camera" size={15} color="white" />
+                <Icon name="camera" size={15} color="white" />
               </View>
             </TouchableOpacity>
 
             <View className="flex-row items-center mt-3">
               <Text className="text-2xl font-bold text-gray-900 dark:text-zinc-100">{user?.name}</Text>
               <TouchableOpacity className="ml-2 p-1" onPress={openEditModal}>
-                <Ionicons name="pencil" size={16} color={c.nexa} />
+                <Icon name="pencil" size={16} color={c.nexa} />
               </TouchableOpacity>
             </View>
             <Text className="text-gray-500 dark:text-zinc-400 mt-0.5">{user?.phone}</Text>
@@ -675,7 +675,7 @@ export default function ProfileScreen() {
               <Text className={`flex-1 text-lg ${active ? 'font-bold' : 'text-gray-900 dark:text-zinc-100'}`} style={active ? { color: c.nexa } : undefined}>
                 {l.label}
               </Text>
-              {active && <Ionicons name="checkmark-circle" size={22} color={c.nexa} />}
+              {active && <Icon name="checkmark-circle" size={22} color={c.nexa} />}
             </TouchableOpacity>
           );
         })}
@@ -695,11 +695,11 @@ export default function ProfileScreen() {
           const active = themePref === pref;
           return (
             <TouchableOpacity key={pref} className="flex-row items-center px-5 py-4" onPress={() => selectTheme(pref)}>
-              <Ionicons name={icon} size={22} color={active ? c.nexa : c.muted} style={{ marginRight: 12 }} />
+              <Icon name={icon} size={22} color={active ? c.nexa : c.muted} style={{ marginRight: 12 }} />
               <Text className={`flex-1 text-lg ${active ? 'font-bold' : 'text-gray-900 dark:text-zinc-100'}`} style={active ? { color: c.nexa } : undefined}>
                 {t(`theme.${pref}`)}
               </Text>
-              {active && <Ionicons name="checkmark-circle" size={22} color={c.nexa} />}
+              {active && <Icon name="checkmark-circle" size={22} color={c.nexa} />}
             </TouchableOpacity>
           );
         })}
@@ -721,7 +721,7 @@ export default function ProfileScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
               >
-                <Ionicons
+                <Icon
                   name="musical-note-outline"
                   size={22}
                   color={active ? c.nexa : c.muted}
@@ -734,7 +734,7 @@ export default function ProfileScreen() {
                   {notificationSoundName(snd.id)}
                   {snd.id === 'nexa' ? ` · ${t('notif_sound.default')}` : ''}
                 </Text>
-                {active && <Ionicons name="checkmark-circle" size={22} color={c.nexa} />}
+                {active && <Icon name="checkmark-circle" size={22} color={c.nexa} />}
               </TouchableOpacity>
             );
           })}
@@ -751,7 +751,7 @@ export default function ProfileScreen() {
           </View>
           <Text className="text-lg font-semibold text-gray-900 dark:text-zinc-100 mt-4">{user?.name}</Text>
           <TouchableOpacity className="flex-row items-center bg-nexa rounded-full px-5 py-2.5 mt-4" onPress={shareProfile}>
-            <Ionicons name="share-outline" size={18} color="#fff" />
+            <Icon name="share-outline" size={18} color="#fff" />
             <Text className="text-white font-semibold ml-2">{t('share.button')}</Text>
           </TouchableOpacity>
         </View>

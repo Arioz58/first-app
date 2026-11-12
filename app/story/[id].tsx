@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../components/Icon";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect, useRef, useState } from "react";
@@ -667,7 +667,7 @@ export default function StoryViewScreen() {
           <View className="flex-row gap-3 items-center">
             {currentIsVideo && (
               <TouchableOpacity onPress={toggleMute}>
-                <Ionicons
+                <Icon
                   name={muted ? "volume-mute" : "volume-high"}
                   size={24}
                   color="white"
@@ -676,11 +676,11 @@ export default function StoryViewScreen() {
             )}
             {isOwner && (
               <TouchableOpacity onPress={confirmDelete}>
-                <Ionicons name="trash-outline" size={26} color="white" />
+                <Icon name="trash-outline" size={26} color="white" />
               </TouchableOpacity>
             )}
             <TouchableOpacity onPress={() => router.back()}>
-              <Ionicons name="close" size={36} color="white" />
+              <Icon name="close" size={36} color="white" />
             </TouchableOpacity>
           </View>
         </View>
@@ -879,7 +879,7 @@ export default function StoryViewScreen() {
                       </View>
                     ))}
                     <View className="flex-row items-center gap-1.5 ml-2">
-                      <Ionicons name="eye-outline" size={18} color="white" />
+                      <Icon name="eye-outline" size={18} color="white" />
                       <Text className="text-white text-sm font-semibold">
                         {viewerCount}{" "}
                         {viewerCount > 1 ? t("stories.views") : t("stories.view")}
@@ -887,7 +887,7 @@ export default function StoryViewScreen() {
                     </View>
                   </View>
                   <Reanimated.View style={chevronStyle}>
-                    <Ionicons
+                    <Icon
                       name="chevron-up"
                       size={22}
                       color="rgba(255,255,255,0.6)"
@@ -948,7 +948,7 @@ export default function StoryViewScreen() {
             {sentFlash && (
               <View className="items-center mb-2">
                 <View className="flex-row items-center gap-1 bg-white/15 px-4 py-1.5 rounded-full">
-                  <Ionicons name="checkmark" size={14} color="white" />
+                  <Icon name="checkmark" size={14} color="white" />
                   <Text className="text-white text-xs">{t("stories.sent")}</Text>
                 </View>
               </View>
@@ -999,7 +999,7 @@ export default function StoryViewScreen() {
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   className="pl-2"
                 >
-                  <Ionicons
+                  <Icon
                     name={showReactions ? "happy" : "happy-outline"}
                     size={24}
                     color="rgba(255,255,255,0.85)"
@@ -1016,7 +1016,7 @@ export default function StoryViewScreen() {
                     disabled={sending}
                     className="w-10 h-10 rounded-full bg-nexa items-center justify-center"
                   >
-                    <Ionicons name="paper-plane" size={18} color="white" />
+                    <Icon name="paper-plane" size={18} color="white" />
                   </TouchableOpacity>
                 </Reanimated.View>
               )}

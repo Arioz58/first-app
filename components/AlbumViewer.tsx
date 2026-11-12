@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useRef, useState } from 'react';
@@ -75,7 +75,7 @@ export function AlbumViewer({
             {index + 1}/{items.length}
           </Text>
           <TouchableOpacity onPress={onClose} hitSlop={10}>
-            <Ionicons name="close" size={30} color="white" />
+            <Icon name="close" size={30} color="white" />
           </TouchableOpacity>
         </View>
 

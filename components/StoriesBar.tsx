@@ -6,7 +6,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { LinearGradient } from 'expo-linear-gradient';
 import { apiRequest } from '../lib/api';
 import { getUserId } from '../lib/storage';
@@ -142,7 +142,7 @@ const StoriesBar = forwardRef<StoriesBarHandle>((_props, ref) => {
           className="absolute w-6 h-6 rounded-full bg-nexa items-center justify-center border-2 border-white"
           style={{ bottom: 0, right: 0 }}
         >
-          <Ionicons name="add" size={14} color="white" />
+          <Icon name="add" size={14} color="white" />
         </TouchableOpacity>
       </View>
       <Text className="text-sm text-gray-600 dark:text-zinc-300 mt-1 text-center" style={{ width: RING }} numberOfLines={1}>

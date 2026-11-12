@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Modal, Text, TouchableOpacity, View } from 'react-native';
@@ -60,7 +60,7 @@ export function DocumentViewer({
       >
         <View className="flex-row items-center px-3 py-2 border-b border-gray-100 dark:border-zinc-800">
           <TouchableOpacity onPress={onClose} hitSlop={8} className="px-1">
-            <Ionicons name="close" size={26} color={NEXA} />
+            <Icon name="close" size={26} color={NEXA} />
           </TouchableOpacity>
           <View className="flex-1 ml-2">
             <Text
@@ -79,14 +79,14 @@ export function DocumentViewer({
             {busy ? (
               <ActivityIndicator size="small" color={NEXA} />
             ) : (
-              <Ionicons name="download-outline" size={24} color={NEXA} />
+              <Icon name="download-outline" size={24} color={NEXA} />
             )}
           </TouchableOpacity>
         </View>
 
         {failed ? (
           <View className="flex-1 items-center justify-center px-10">
-            <Ionicons name="document-text-outline" size={54} color="#9CA3AF" />
+            <Icon name="document-text-outline" size={54} color="#9CA3AF" />
             <Text className="text-base text-gray-500 dark:text-zinc-400 text-center mt-4 mb-6">
               {t('media.doc_preview_error')}
             </Text>
@@ -94,7 +94,7 @@ export function DocumentViewer({
               onPress={save}
               className="bg-nexa rounded-full px-6 py-3 flex-row items-center"
             >
-              <Ionicons name="download-outline" size={18} color="white" />
+              <Icon name="download-outline" size={18} color="white" />
               <Text className="text-white font-semibold ml-2">{t('media.download')}</Text>
             </TouchableOpacity>
           </View>

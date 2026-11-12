@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useEffect } from 'react';
 import { Dimensions, Text, TouchableOpacity, View } from 'react-native';
 import Animated, {
@@ -253,7 +253,7 @@ export default function FloatingSuggestions({
             <Text className="text-nexa font-semibold text-sm">
               {t('activity.see_all', { count: suggestions.length })}
             </Text>
-            <Ionicons name="chevron-forward" size={15} color="#1E40AF" style={{ marginLeft: 4 }} />
+            <Icon name="chevron-forward" size={15} color="#1E40AF" style={{ marginLeft: 4 }} />
           </View>
         </TouchableOpacity>
       )}

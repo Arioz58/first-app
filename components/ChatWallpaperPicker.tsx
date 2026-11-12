@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { permissionDeniedAlert } from '../lib/permissionAlert';
 import { Image } from 'expo-image';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -29,7 +29,7 @@ function Check() {
   return (
     <View className="absolute inset-0 items-center justify-center bg-black/15">
       <View className="w-7 h-7 rounded-full bg-nexa items-center justify-center">
-        <Ionicons name="checkmark" size={18} color="white" />
+        <Icon name="checkmark" size={18} color="white" />
       </View>
     </View>
   );
@@ -131,7 +131,7 @@ export default function ChatWallpaperPicker({ visible, current, onClose, onSelec
                 style={ROUND.bubble}
                 className={`${SWATCH} bg-gray-100 dark:bg-zinc-800 border border-dashed border-gray-300 dark:border-zinc-700`}
               >
-                <Ionicons name="image-outline" size={26} color="#1E40AF" />
+                <Icon name="image-outline" size={26} color="#1E40AF" />
               </View>
             )}
             <Text className="text-[11px] text-gray-500 dark:text-zinc-400 mt-1">{t('chat.wallpaper_gallery')}</Text>

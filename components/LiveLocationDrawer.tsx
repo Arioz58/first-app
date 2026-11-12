@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -102,7 +102,7 @@ export function LiveLocationDrawer({
         {myExpiry ? (
           <View className="flex-row items-center" style={{ height: ROW_H }}>
             <View className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-950 items-center justify-center">
-              <Ionicons name="navigate" size={18} color={NEXA} />
+              <Icon name="navigate" size={18} color={NEXA} />
             </View>
             <View className="flex-1 ml-3">
               <Text className="text-gray-900 dark:text-zinc-100 font-semibold">
@@ -150,7 +150,7 @@ export function LiveLocationDrawer({
                       : freshness(person.updatedAt, t)}
                   </Text>
                 </View>
-                <Ionicons name="locate" size={20} color={NEXA} />
+                <Icon name="locate" size={20} color={NEXA} />
               </TouchableOpacity>
             );
           })}

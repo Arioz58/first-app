@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../../components/Icon';
 import { permissionDeniedAlert } from '../../lib/permissionAlert';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
@@ -765,12 +765,12 @@ export default function CreateStoryScreen() {
     <SafeAreaView className="flex-1 bg-black">
       <View className="flex-row items-center px-4 py-3">
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <Ionicons name="arrow-back" size={24} color="white" />
+          <Icon name="arrow-back" size={24} color="white" />
         </TouchableOpacity>
         <Text className="text-white text-lg font-semibold flex-1">{t('stories.new_story')}</Text>
         {(media || bgId) && (
           <TouchableOpacity onPress={() => setShowEmojiPicker(true)} className="mr-4">
-            <Ionicons name="happy-outline" size={26} color="white" />
+            <Icon name="happy-outline" size={26} color="white" />
           </TouchableOpacity>
         )}
         {(media || bgId) && (
@@ -851,7 +851,7 @@ export default function CreateStoryScreen() {
           {texts.length > 0 && (
             <Reanimated.View style={[styles.trashWrapper, trashWrapperStyle]} pointerEvents="none">
               <Reanimated.View style={[styles.trashCircle, trashCircleStyle]}>
-                <Ionicons name="trash" size={26} color="white" />
+                <Icon name="trash" size={26} color="white" />
               </Reanimated.View>
               <Text style={styles.trashLabel}>Supprimer</Text>
             </Reanimated.View>
@@ -899,14 +899,14 @@ export default function CreateStoryScreen() {
           <View className="flex-row items-start justify-center gap-7">
             <TouchableOpacity className="items-center gap-2" onPress={() => setCameraMode(true)} activeOpacity={0.8}>
               <View className="w-20 h-20 rounded-full bg-white/10 items-center justify-center">
-                <Ionicons name="camera" size={34} color="white" />
+                <Icon name="camera" size={34} color="white" />
               </View>
               <Text className="text-white text-sm font-medium">{t('stories.camera')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity className="items-center gap-2" onPress={pickMedia} activeOpacity={0.8}>
               <View className="w-20 h-20 rounded-full bg-white/10 items-center justify-center">
-                <Ionicons name="images" size={32} color="white" />
+                <Icon name="images" size={32} color="white" />
               </View>
               <Text className="text-white text-sm font-medium">{t('stories.gallery')}</Text>
             </TouchableOpacity>

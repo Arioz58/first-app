@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../../components/Icon';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -70,7 +70,7 @@ export default function NewChatScreen() {
     <SafeAreaView className="flex-1 bg-white dark:bg-zinc-950">
       <View className="flex-row items-center px-4 py-3 border-b border-gray-100 dark:border-zinc-800">
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <Ionicons name="arrow-back" size={24} color={NEXA} />
+          <Icon name="arrow-back" size={24} color={NEXA} />
         </TouchableOpacity>
         <Text className="text-2xl font-bold text-nexa">{t('new_chat.title')}</Text>
       </View>
@@ -79,7 +79,7 @@ export default function NewChatScreen() {
       <DismissKeyboard style={{ flex: 0 }}>
         <View className="px-4 py-3">
           <View style={ROUND.inner} className="flex-row items-center bg-gray-100 dark:bg-zinc-800 px-3">
-            <Ionicons name="search" size={18} color="#6B7280" />
+            <Icon name="search" size={18} color="#6B7280" />
             <TextInput
               className="flex-1 py-2.5 px-2 text-lg text-gray-900 dark:text-zinc-100"
               placeholder={t('friends.search_friends')}

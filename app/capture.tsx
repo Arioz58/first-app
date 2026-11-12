@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../components/Icon';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useRouter } from 'expo-router';
@@ -133,7 +133,7 @@ export default function CaptureScreen() {
         style={{ top: insets.top + 8 }}
         className="absolute left-4 flex-row items-center rounded-full bg-black/50 px-4 py-2"
       >
-        <Ionicons name="camera-reverse" size={18} color="#fff" />
+        <Icon name="camera-reverse" size={18} color="#fff" />
         <Text className="ml-2 text-white font-medium">{t('capture.retake')}</Text>
       </TouchableOpacity>
 
@@ -146,7 +146,7 @@ export default function CaptureScreen() {
           onPress={goToStory}
           className="flex-1 flex-row items-center justify-center rounded-2xl bg-white/15 py-4"
         >
-          <Ionicons name="add-circle-outline" size={20} color="#fff" />
+          <Icon name="add-circle-outline" size={20} color="#fff" />
           <Text className="ml-2 text-white text-base font-semibold">{t('capture.my_story')}</Text>
         </TouchableOpacity>
 
@@ -159,7 +159,7 @@ export default function CaptureScreen() {
             <ActivityIndicator color="#fff" />
           ) : (
             <>
-              <Ionicons name="send" size={18} color="#fff" />
+              <Icon name="send" size={18} color="#fff" />
               <Text className="ml-2 text-white text-base font-semibold">
                 {t('capture.send_to')}
               </Text>

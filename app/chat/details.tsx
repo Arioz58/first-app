@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '../../components/Icon';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -435,7 +435,7 @@ export default function ConversationDetailsScreen() {
       {/* En-tête */}
       <View className="flex-row items-center px-4 py-3 bg-white dark:bg-zinc-900 border-b border-gray-100 dark:border-zinc-800">
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <Ionicons name="arrow-back" size={24} color={NEXA} />
+          <Icon name="arrow-back" size={24} color={NEXA} />
         </TouchableOpacity>
         <Text className="text-xl font-semibold text-gray-900 dark:text-zinc-100 flex-1">{t('details.title')}</Text>
       </View>
@@ -481,7 +481,7 @@ export default function ConversationDetailsScreen() {
               ) : null}
               {data?.phone ? (
                 <View className="flex-row items-center mt-2">
-                  <Ionicons name="call-outline" size={13} color="#9CA3AF" />
+                  <Icon name="call-outline" size={13} color="#9CA3AF" />
                   <Text className="text-gray-500 dark:text-zinc-400 ml-1.5">{data.phone}</Text>
                 </View>
               ) : null}
@@ -509,7 +509,7 @@ export default function ConversationDetailsScreen() {
                       ))}
                     </View>
                   ) : (
-                    <Ionicons name="people" size={13} color={NEXA} style={{ marginRight: 6 }} />
+                    <Icon name="people" size={13} color={NEXA} style={{ marginRight: 6 }} />
                   )}
                   <Text className="text-nexa text-sm font-medium">
                     {t(
@@ -519,7 +519,7 @@ export default function ConversationDetailsScreen() {
                       { count: data.mutualFriendsCount },
                     )}
                   </Text>
-                  <Ionicons name="chevron-forward" size={12} color={NEXA} style={{ marginLeft: 2 }} />
+                  <Icon name="chevron-forward" size={12} color={NEXA} style={{ marginLeft: 2 }} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -626,7 +626,7 @@ export default function ConversationDetailsScreen() {
                   activeOpacity={0.7}
                 >
                   <View style={ROUND.bubble} className="w-12 h-12 bg-blue-50 dark:bg-blue-950 items-center justify-center">
-                    <Ionicons name={icon} size={22} color={NEXA} />
+                    <Icon name={icon} size={22} color={NEXA} />
                   </View>
                   <Text className="text-gray-900 dark:text-zinc-100 font-semibold mt-1.5">{count}</Text>
                   <Text className="text-gray-400 dark:text-zinc-500 text-[11px]" numberOfLines={1}>
@@ -724,7 +724,7 @@ export default function ConversationDetailsScreen() {
                     borderColor: '#111827',
                   }}
                 >
-                  {active ? <Ionicons name="checkmark" size={20} color="white" /> : null}
+                  {active ? <Icon name="checkmark" size={20} color="white" /> : null}
                 </TouchableOpacity>
               );
             })}
@@ -781,7 +781,7 @@ export default function ConversationDetailsScreen() {
                 <Text className="ml-3 flex-1 text-lg font-medium text-gray-900 dark:text-zinc-100" numberOfLines={1}>
                   {f.name}
                 </Text>
-                <Ionicons name="chevron-forward" size={16} color="#D1D5DB" />
+                <Icon name="chevron-forward" size={16} color="#D1D5DB" />
               </TouchableOpacity>
             ))
           )}
@@ -820,7 +820,7 @@ export default function ConversationDetailsScreen() {
                 {addingTo === g.id ? (
                   <ActivityIndicator size="small" color={NEXA} />
                 ) : (
-                  <Ionicons name="add-circle-outline" size={22} color={NEXA} />
+                  <Icon name="add-circle-outline" size={22} color={NEXA} />
                 )}
               </TouchableOpacity>
             ))
@@ -874,7 +874,7 @@ function QuickAction({
   disabled,
   active,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   onPress: () => void;
   disabled?: boolean;
@@ -888,7 +888,7 @@ function QuickAction({
         style={ROUND.bubble}
         className={`w-12 h-12 items-center justify-center ${active ? 'bg-nexa' : 'bg-blue-50 dark:bg-blue-950'}`}
       >
-        <Ionicons name={icon} size={22} color={active ? 'white' : NEXA} />
+        <Icon name={icon} size={22} color={active ? 'white' : NEXA} />
       </View>
       <Text
         numberOfLines={1}
@@ -922,7 +922,7 @@ function Row({
   disabled,
   danger,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   value?: string;
   right?: React.ReactNode;
@@ -939,11 +939,11 @@ function Row({
       <View
         className={`w-9 h-9 rounded-full items-center justify-center ${danger ? 'bg-red-50' : 'bg-blue-50 dark:bg-blue-950'}`}
       >
-        <Ionicons name={icon} size={18} color={danger ? '#EF4444' : NEXA} />
+        <Icon name={icon} size={18} color={danger ? '#EF4444' : NEXA} />
       </View>
       <Text className={`flex-1 ml-3.5 ${danger ? 'text-red-500' : 'text-gray-800 dark:text-zinc-200'}`}>{label}</Text>
       {right ?? (value ? <Text className="text-gray-400 dark:text-zinc-500 text-base" numberOfLines={1}>{value}</Text> : null)}
-      <Ionicons name="chevron-forward" size={16} color="#D1D5DB" style={{ marginLeft: 6 }} />
+      <Icon name="chevron-forward" size={16} color="#D1D5DB" style={{ marginLeft: 6 }} />
     </TouchableOpacity>
   );
 }
@@ -956,7 +956,7 @@ function MessageRow({
   onRemove,
 }: {
   msg: PinnedMsg;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   iconColor?: string;
   onPress: () => void;
   onRemove: () => void;
@@ -964,7 +964,7 @@ function MessageRow({
   const preview = msg.content?.trim() || (msg.storyMediaUrl ? '📷' : '…');
   return (
     <View className="flex-row items-center px-4 py-3 border-b border-gray-50 dark:border-zinc-800">
-      <Ionicons name={icon} size={18} color={iconColor} />
+      <Icon name={icon} size={18} color={iconColor} />
       <TouchableOpacity className="flex-1 ml-3" onPress={onPress} activeOpacity={0.7}>
         <Text className="text-gray-800 dark:text-zinc-200" numberOfLines={1}>
           {preview}
@@ -972,7 +972,7 @@ function MessageRow({
         <Text className="text-gray-400 dark:text-zinc-500 text-sm mt-0.5">{msg.sender?.name}</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={onRemove} className="p-1 ml-2">
-        <Ionicons name="close" size={18} color="#9CA3AF" />
+        <Icon name="close" size={18} color="#9CA3AF" />
       </TouchableOpacity>
     </View>
   );

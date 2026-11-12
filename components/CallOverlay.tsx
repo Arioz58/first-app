@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from './Icon';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Keyboard, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { RenderModeType, RtcSurfaceView } from 'react-native-agora';
@@ -52,7 +52,7 @@ const CAN_RENDER_VIDEO = Device.isDevice;
 function SimulatorVideoFrame({ style }: { style: object }) {
   return (
     <View style={[style, { backgroundColor: '#111827', alignItems: 'center', justifyContent: 'center' }]}>
-      <Ionicons name="videocam-outline" size={22} color="rgba(255,255,255,0.35)" />
+      <Icon name="videocam-outline" size={22} color="rgba(255,255,255,0.35)" />
     </View>
   );
 }
@@ -344,7 +344,7 @@ export function CallOverlay() {
                   { backgroundColor: '#1F2937', alignItems: 'center', justifyContent: 'center' },
                 ]}
               >
-                {showRemote && <Ionicons name="videocam-off" size={26} color="#FFFFFF" />}
+                {showRemote && <Icon name="videocam-off" size={26} color="#FFFFFF" />}
               </View>
             )}
           </Animated.View>
@@ -358,7 +358,7 @@ export function CallOverlay() {
           accessibilityLabel={t('calls.minimize')}
           style={{ position: 'absolute', top: insets.top + 8, left: 16, padding: 8 }}
         >
-          <Ionicons name="chevron-down" size={28} color={fg} />
+          <Icon name="chevron-down" size={28} color={fg} />
         </Pressable>
       )}
       <View style={{ alignItems: 'center' }}>
@@ -536,7 +536,7 @@ function RoundButton({
   compact,
   onPress,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   active: boolean;
   onVideo?: boolean;
@@ -561,7 +561,7 @@ function RoundButton({
           backgroundColor: active ? '#FFFFFF' : 'rgba(255,255,255,0.18)',
         }}
       >
-        <Ionicons name={icon} size={24} color={active ? '#000000' : '#FFFFFF'} />
+        <Icon name={icon} size={24} color={active ? '#000000' : '#FFFFFF'} />
       </Pressable>
     );
   }
@@ -578,7 +578,7 @@ function RoundButton({
           backgroundColor: active ? c.content : c.surface,
         }}
       >
-        <Ionicons name={icon} size={26} color={active ? c.canvas : c.content} />
+        <Icon name={icon} size={26} color={active ? c.canvas : c.content} />
       </Pressable>
       <Text style={{ color: onVideo ? '#FFFFFF' : c.muted, fontSize: 13 }}>{label}</Text>
     </View>
@@ -595,7 +595,7 @@ function Action({
   onPress,
 }: {
   color: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   rotate?: boolean;
   onVideo?: boolean;
@@ -618,7 +618,7 @@ function Action({
           backgroundColor: color,
         }}
       >
-        <Ionicons
+        <Icon
           name={icon}
           size={24}
           color="#FFFFFF"
@@ -641,7 +641,7 @@ function Action({
         }}
       >
         {/* Le combiné renversé est le signe universel du raccroché — pas besoin de mot. */}
-        <Ionicons
+        <Icon
           name={icon}
           size={30}
           color="#FFFFFF"

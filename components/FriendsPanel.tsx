@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -149,7 +149,7 @@ export function FriendsPanel({
       {sub === 'friends' && (
         <View className="px-4 pt-2">
           <View className="flex-row items-center bg-gray-100 dark:bg-zinc-800 rounded-full px-4">
-            <Ionicons name="search" size={16} color="#6B7280" />
+            <Icon name="search" size={16} color="#6B7280" />
             <TextInput
               className="flex-1 py-2 px-2 text-lg text-gray-900 dark:text-zinc-100"
               placeholder={t('friends.search_friends')}
@@ -181,7 +181,7 @@ export function FriendsPanel({
                 {busyId === `remove:${item.id}` ? (
                   <ActivityIndicator size="small" color="#9CA3AF" />
                 ) : (
-                  <Ionicons name="person-remove-outline" size={20} color="#9CA3AF" />
+                  <Icon name="person-remove-outline" size={20} color="#9CA3AF" />
                 )}
               </TouchableOpacity>
             </Row>

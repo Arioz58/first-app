@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./Icon";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -52,7 +52,7 @@ export default function CountryPicker({ selected, onSelect }: Props) {
       >
         <Text className="text-xl mr-1">{selected.flag}</Text>
         <Text className="text-base text-gray-700 dark:text-zinc-300 mr-1">{selected.dialCode}</Text>
-        <Ionicons name="chevron-down" size={16} color="#6B7280" />
+        <Icon name="chevron-down" size={16} color="#6B7280" />
       </TouchableOpacity>
 
       <BottomSheet visible={visible} onClose={close} height={SHEET_HEIGHT}>
@@ -61,7 +61,7 @@ export default function CountryPicker({ selected, onSelect }: Props) {
             {t("country_picker.title")}
           </Text>
           <TouchableOpacity onPress={close}>
-            <Ionicons name="close" size={26} color="#6B7280" />
+            <Icon name="close" size={26} color="#6B7280" />
           </TouchableOpacity>
         </View>
 

@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ROUND } from '../lib/radius';
 import { useThemeColors } from '../lib/theme';
 import { ProgressiveBlur } from './ProgressiveBlur';
+import { Icon } from './Icon';
 
 const NEXA = '#1E40AF';
 // Fenêtre d'environ 500 m de côté : assez serré pour situer une rue, assez large pour se
@@ -112,14 +113,14 @@ export function LocationPicker({
           style={{ paddingTop: insets.top + 8 }}
         >
           <TouchableOpacity onPress={onClose} className="pr-3 py-1">
-            <Ionicons name="close" size={26} color={NEXA} />
+            <Icon name="close" size={26} color={NEXA} />
           </TouchableOpacity>
           <Text className="text-xl font-bold text-nexa">{t('location.send_title')}</Text>
         </View>
 
         {denied ? (
           <View className="flex-1 items-center justify-center px-10">
-            <Ionicons name="location-outline" size={44} color="#D1D5DB" />
+            <Icon name="location-outline" size={44} color="#D1D5DB" />
             <Text className="text-gray-500 dark:text-zinc-400 text-center mt-3">
               {t('location.denied')}
             </Text>
@@ -147,6 +148,8 @@ export function LocationPicker({
                 className="items-center justify-center"
                 pointerEvents="none"
               >
+                {/* Ionicons gardé exprès : PIN_LIFT est réglé sur la pointe de CE dessin
+                    (elle doit tomber sur le centre de la carte, le point envoyé). */}
                 <Ionicons
                   name="location"
                   size={PIN_SIZE}
@@ -252,7 +255,7 @@ export function LocationBubble({
               n'est ni clair ni sombre, il ne se détache pas assez. On reprend la couleur du
               texte principal, qui suit le thème. */}
           <View className="flex-row items-center mt-0.5">
-            <Ionicons name="open-outline" size={13} color={colors.content} />
+            <Icon name="open-outline" size={13} color={colors.content} />
             <Text className="text-gray-900 dark:text-zinc-100 text-sm ml-1">
               {t('location.open_maps')}
             </Text>

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useMemo } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View, useColorScheme } from 'react-native';
 import {
@@ -94,7 +94,7 @@ export function AudioMessage({
         {loading ? (
           <ActivityIndicator size="small" color={tint} />
         ) : (
-          <Ionicons name={playing ? 'pause-circle' : 'play-circle'} size={BUTTON} color={tint} />
+          <Icon name={playing ? 'pause-circle' : 'play-circle'} size={BUTTON} color={tint} />
         )}
       </TouchableOpacity>
 

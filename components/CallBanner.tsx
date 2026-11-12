@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -68,7 +68,7 @@ export function CallBanner() {
     >
       <StatusBar style="light" />
       <View className="flex-row items-center justify-center px-4" style={{ height: 36 }}>
-        <Ionicons name="call" size={15} color="#FFFFFF" />
+        <Icon name="call" size={15} color="#FFFFFF" />
         <Text numberOfLines={1} className="text-white font-semibold ml-2" style={{ flexShrink: 1 }}>
           {call.peer.name}
         </Text>

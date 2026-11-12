@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { Image } from 'expo-image';
 import * as VideoThumbnails from 'expo-video-thumbnails';
 import { useEffect, useState } from 'react';
@@ -85,13 +85,13 @@ function Thumb({ item, onRemove }: { item: PendingMedia; onRemove: (id: string) 
           <Image source={{ uri: preview }} style={{ width: THUMB, height: THUMB }} contentFit="cover" />
         ) : (
           <View className="flex-1 items-center justify-center">
-            <Ionicons name="videocam" size={22} color="#9CA3AF" />
+            <Icon name="videocam" size={22} color="#9CA3AF" />
           </View>
         )}
 
         {item.mediaType === 'video' ? (
           <View className="absolute bottom-0 left-0 right-0 flex-row items-center px-1 py-0.5 bg-black/45">
-            <Ionicons name="play" size={9} color="white" />
+            <Icon name="play" size={9} color="white" />
             {item.durationMs ? (
               <Text className="text-white text-[9px] ml-0.5">{fmtDuration(item.durationMs)}</Text>
             ) : null}
@@ -105,7 +105,7 @@ function Thumb({ item, onRemove }: { item: PendingMedia; onRemove: (id: string) 
         hitSlop={8}
         className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-black/75 items-center justify-center"
       >
-        <Ionicons name="close" size={13} color="white" />
+        <Icon name="close" size={13} color="white" />
       </TouchableOpacity>
       </Animated.View>
     </View>

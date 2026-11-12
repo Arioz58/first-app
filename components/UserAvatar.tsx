@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { Image, Text, View } from 'react-native';
 
 const NEXA = '#1E40AF';
@@ -26,7 +26,7 @@ export function UserAvatar({
       {photoUrl ? (
         <Image source={{ uri: photoUrl }} style={{ width: '100%', height: '100%' }} />
       ) : group ? (
-        <Ionicons name="people" size={size * 0.46} color={NEXA} />
+        <Icon name="people" size={size * 0.46} color={NEXA} />
       ) : (
         <Text className="text-nexa font-bold" style={{ fontSize: size * 0.4 }}>
           {(name?.[0] ?? '?').toUpperCase()}

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -169,7 +169,7 @@ export default function AddContactSheet({
                 <ActivityIndicator color="#1E40AF" size="small" />
               ) : phone.length > 0 ? (
                 <TouchableOpacity onPress={() => setPhone('')}>
-                  <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+                  <Icon name="close-circle" size={18} color="#9CA3AF" />
                 </TouchableOpacity>
               ) : null}
             </View>

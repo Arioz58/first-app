@@ -4,6 +4,19 @@ import { usePendingFriendRequests } from '../../lib/friendRequests';
 import { useUnreadMessages } from '../../lib/unreadMessages';
 import '../../lib/i18n';
 
+// Icônes Solar en style Bold (plein), exportées en images : la barre native
+// n'accepte que des SF Symbols ou des images, pas un composant. Noir sur
+// transparent — iOS les teinte lui-même (mode template), c'est donc la couleur
+// qui distingue l'onglet actif. Fichiers dans assets/images/tabs (@2x/@3x),
+// tirés de dialog, share-circle, users-group-rounded, phone et user-circle.
+const TAB_ICONS = {
+  chat: require('../../assets/images/tabs/chat.png'),
+  updates: require('../../assets/images/tabs/updates.png'),
+  contacts: require('../../assets/images/tabs/contacts.png'),
+  calls: require('../../assets/images/tabs/calls.png'),
+  profile: require('../../assets/images/tabs/profile.png'),
+};
+
 export default function TabLayout() {
   const { t } = useTranslation();
   const pendingRequests = usePendingFriendRequests();
@@ -13,7 +26,7 @@ export default function TabLayout() {
     <NativeTabs tintColor="#1E40AF">
       <NativeTabs.Trigger name="index">
         <Label>{t('tabs.messages')}</Label>
-        <Icon sf="message.fill" />
+        <Icon src={TAB_ICONS.chat} />
         {/* Même contrainte que le badge des demandes d'ami plus bas : le nombre, et
             l'élément n'est pas monté du tout tant qu'il n'y a rien à signaler. */}
         {unreadMessages > 0 && (
@@ -25,13 +38,13 @@ export default function TabLayout() {
           dans l'onglet Messages (comme l'onglet « Actus » de WhatsApp). */}
       <NativeTabs.Trigger name="updates">
         <Label>{t('tabs.updates')}</Label>
-        <Icon sf="sparkles" />
+        <Icon src={TAB_ICONS.updates} />
       </NativeTabs.Trigger>
 
       {/* La route reste `search` (fichier search.tsx) — seul le libellé change. */}
       <NativeTabs.Trigger name="search">
         <Label>{t('tabs.contacts')}</Label>
-        <Icon sf="person.2.fill" />
+        <Icon src={TAB_ICONS.contacts} />
         {/* iOS affiche le badge comme du texte : on met le nombre, pas un point muet.
             `hidden` n'est pas honoré ici (le badge s'affichait avec « 0 ») → on ne
             monte carrément pas l'élément tant qu'il n'y a aucune demande. */}
@@ -42,16 +55,16 @@ export default function TabLayout() {
 
       <NativeTabs.Trigger name="saved">
         <Label>{t('tabs.calls')}</Label>
-        <Icon sf="phone.fill" />
+        <Icon src={TAB_ICONS.calls} />
       </NativeTabs.Trigger>
 
       {/* Onglet « Vous ». La photo de profil réelle n'est pas possible en icône :
           la tab bar native iOS rend les images en mode template (teintées) →
-          une photo sortirait en silhouette unie. person.crop.circle.fill évoque
-          un avatar tout en restant natif. */}
+          une photo sortirait en silhouette unie. L'icône user-circle évoque
+          un avatar. */}
       <NativeTabs.Trigger name="profile">
         <Label>{t('tabs.profile')}</Label>
-        <Icon sf="person.crop.circle.fill" />
+        <Icon src={TAB_ICONS.profile} />
       </NativeTabs.Trigger>
 
     </NativeTabs>

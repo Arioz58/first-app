@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import * as SMS from 'expo-sms';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -81,7 +81,7 @@ export function DirectoryPanel({ onOpenProfile }: { onOpenProfile: (id: string) 
     return (
       <View className="flex-1 items-center justify-center px-10">
         <View className="w-20 h-20 rounded-full bg-blue-50 dark:bg-blue-950 items-center justify-center mb-6">
-          <Ionicons name="people" size={40} color={NEXA} />
+          <Icon name="people" size={40} color={NEXA} />
         </View>
         <Text className="text-xl font-bold text-gray-900 dark:text-zinc-100 text-center mb-3">
           {t('contacts_sync.intro_title')}
@@ -104,7 +104,7 @@ export function DirectoryPanel({ onOpenProfile }: { onOpenProfile: (id: string) 
   if (phase === 'denied') {
     return (
       <View className="flex-1 items-center justify-center px-10">
-        <Ionicons name="lock-closed-outline" size={48} color="#9CA3AF" />
+        <Icon name="lock-closed-outline" size={48} color="#9CA3AF" />
         <Text className="text-base text-gray-500 dark:text-zinc-400 text-center leading-6 mt-4 mb-6">
           {t('contacts_sync.denied_body')}
         </Text>
@@ -152,7 +152,7 @@ export function DirectoryPanel({ onOpenProfile }: { onOpenProfile: (id: string) 
       }
       ListEmptyComponent={
         <View className="items-center justify-center mt-20 px-10">
-          <Ionicons name="people-outline" size={40} color="#9CA3AF" />
+          <Icon name="people-outline" size={40} color="#9CA3AF" />
           <Text className="text-gray-400 dark:text-zinc-500 text-center mt-4">
             {t('contacts_sync.empty')}
           </Text>
@@ -183,7 +183,7 @@ export function DirectoryPanel({ onOpenProfile }: { onOpenProfile: (id: string) 
               )}
             </View>
             <View className="flex-row items-center bg-blue-50 dark:bg-blue-950 rounded-full px-4 py-1.5">
-              <Ionicons name="chatbubble" size={15} color={NEXA} />
+              <Icon name="chatbubble" size={15} color={NEXA} />
               <Text className="text-nexa font-semibold text-sm ml-1.5">
                 {t('contacts_sync.message')}
               </Text>
@@ -204,7 +204,7 @@ export function DirectoryPanel({ onOpenProfile }: { onOpenProfile: (id: string) 
               className="flex-row items-center border border-nexa rounded-full px-4 py-1.5"
               onPress={() => invite((item as OtherContact).phone)}
             >
-              <Ionicons name="paper-plane-outline" size={15} color={NEXA} />
+              <Icon name="paper-plane-outline" size={15} color={NEXA} />
               <Text className="text-nexa font-semibold text-sm ml-1.5">
                 {t('contacts_sync.invite_button')}
               </Text>

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -191,7 +191,7 @@ export function FilterEditorSheet({
                   className="w-9 h-9 rounded-full mr-2.5 mb-2.5 items-center justify-center"
                   style={{ backgroundColor: c }}
                 >
-                  {on && <Ionicons name="checkmark" size={20} color="#fff" />}
+                  {on && <Icon name="checkmark" size={20} color="#fff" />}
                 </TouchableOpacity>
               );
             })}
@@ -204,14 +204,14 @@ export function FilterEditorSheet({
             style={ROUND.inner}
             className="mt-2 flex-row items-center bg-gray-100 dark:bg-zinc-800 px-4 py-3.5"
           >
-            <Ionicons name="add-circle" size={22} color={colors.nexa} />
+            <Icon name="add-circle" size={22} color={colors.nexa} />
             <Text className="flex-1 ml-3 text-lg text-gray-900 dark:text-zinc-100">
               {t('filters.add_people')}
             </Text>
             {picked.length > 0 && (
               <Text className="text-base font-semibold text-nexa mr-1">{picked.length}</Text>
             )}
-            <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+            <Icon name="chevron-forward" size={18} color="#9CA3AF" />
           </TouchableOpacity>
 
           {/* Conversations retenues : sans cette liste, le compte seul n'apprend pas ce qu'on
@@ -241,7 +241,7 @@ export function FilterEditorSheet({
                     accessibilityLabel={`${t('filters.remove')} ${c.name}`}
                     className="p-1"
                   >
-                    <Ionicons name="close-circle" size={24} color="#DC2626" />
+                    <Icon name="close-circle" size={24} color="#DC2626" />
                   </TouchableOpacity>
                 </View>
               ))}
@@ -262,7 +262,7 @@ export function FilterEditorSheet({
             onPress={onDelete}
             className="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950 items-center justify-center"
           >
-            <Ionicons name="trash" size={20} color="#DC2626" />
+            <Icon name="trash" size={20} color="#DC2626" />
           </TouchableOpacity>
         )}
         <TouchableOpacity
@@ -294,7 +294,7 @@ export function FilterEditorSheet({
       >
         <View className="flex-row items-center px-3 pt-1 pb-2">
           <TouchableOpacity onPress={() => setPickerOpen(false)} className="p-2" hitSlop={8}>
-            <Ionicons name="arrow-back" size={22} color={colors.content} />
+            <Icon name="arrow-back" size={22} color={colors.content} />
           </TouchableOpacity>
           <Text className="flex-1 text-lg font-bold text-gray-900 dark:text-zinc-100">
             {t('filters.pick')}
@@ -309,7 +309,7 @@ export function FilterEditorSheet({
             style={ROUND.inner}
             className="flex-row items-center bg-gray-100 dark:bg-zinc-800 px-3"
           >
-            <Ionicons name="search" size={18} color="#6B7280" />
+            <Icon name="search" size={18} color="#6B7280" />
             <TextInput
               value={query}
               onChangeText={setQuery}
@@ -356,7 +356,7 @@ export function FilterEditorSheet({
                     on ? 'bg-nexa border-nexa' : 'border-gray-300 dark:border-zinc-600'
                   }`}
                 >
-                  {on && <Ionicons name="checkmark" size={15} color="#fff" />}
+                  {on && <Icon name="checkmark" size={15} color="#fff" />}
                 </View>
               </TouchableOpacity>
             );

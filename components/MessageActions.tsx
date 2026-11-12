@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from './Icon';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
@@ -56,7 +56,7 @@ export type MessageAction =
 type ActionDef = {
   key: MessageAction;
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   destructive?: boolean;
 };
 
@@ -216,7 +216,7 @@ export function MessageActions({
               hitSlop={4}
               className="w-9 h-9 items-center justify-center rounded-full bg-gray-100 dark:bg-zinc-800"
             >
-              <Ionicons name="add" size={20} color={colors.muted} />
+              <Icon name="add" size={20} color={colors.muted} />
             </Pressable>
           </View>
 
@@ -245,7 +245,7 @@ export function MessageActions({
                   >
                     {a.label}
                   </Text>
-                  <Ionicons
+                  <Icon
                     name={a.icon}
                     size={19}
                     color={a.destructive ? '#EF4444' : colors.muted}

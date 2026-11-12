@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '../../components/Icon';
 import { permissionDeniedAlert } from '../../lib/permissionAlert';
 import { Image } from 'expo-image';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -167,7 +167,7 @@ export default function MediaScreen() {
     <SafeAreaView className="flex-1 bg-white dark:bg-zinc-950">
       <View className="flex-row items-center px-4 py-3 border-b border-gray-100 dark:border-zinc-800">
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <Ionicons name="arrow-back" size={24} color={NEXA} />
+          <Icon name="arrow-back" size={24} color={NEXA} />
         </TouchableOpacity>
         <Text className="text-xl font-semibold text-gray-900 dark:text-zinc-100 flex-1">{title}</Text>
         {VISUAL_CATEGORIES.includes(category) && items.some((m) => m.mediaUrl) ? (
@@ -180,7 +180,7 @@ export default function MediaScreen() {
                 </Text>
               </>
             ) : (
-              <Ionicons name="download-outline" size={22} color={NEXA} />
+              <Icon name="download-outline" size={22} color={NEXA} />
             )}
           </TouchableOpacity>
         ) : null}
@@ -190,7 +190,7 @@ export default function MediaScreen() {
         <ActivityIndicator color={NEXA} className="mt-8" />
       ) : items.length === 0 ? (
         <View className="flex-1 items-center justify-center px-10">
-          <Ionicons name="folder-open-outline" size={40} color="#D1D5DB" />
+          <Icon name="folder-open-outline" size={40} color="#D1D5DB" />
           <Text className="text-gray-400 dark:text-zinc-500 mt-3">{t('details.empty_media')}</Text>
         </View>
       ) : (
@@ -226,7 +226,7 @@ export default function MediaScreen() {
                 />
                 {item.mediaType === 'video' ? (
                   <View className="absolute inset-0 items-center justify-center">
-                    <Ionicons name="play-circle" size={32} color="white" />
+                    <Icon name="play-circle" size={32} color="white" />
                   </View>
                 ) : null}
               </TouchableOpacity>
@@ -240,7 +240,7 @@ export default function MediaScreen() {
                 onPress={() => openItem(item)}
                 activeOpacity={0.7}
               >
-                <Ionicons
+                <Icon
                   name={category === 'links' ? 'link' : 'document-text'}
                   size={24}
                   color={NEXA}

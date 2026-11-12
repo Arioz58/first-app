@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { callFacts, callLabel, formatDuration, type CallInfo } from '../lib/callHistory';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -166,7 +166,7 @@ export function ConversationRow({
       <View className="flex-1 ml-3.5">
         <View className="flex-row items-center">
           {conv.pinnedAt && (
-            <Ionicons name="pin" size={15} color="#9CA3AF" style={{ marginRight: 4 }} />
+            <Icon name="pin" size={15} color="#9CA3AF" style={{ marginRight: 4 }} />
           )}
           <Text
             className="font-semibold text-gray-900 dark:text-zinc-100 flex-shrink"
@@ -175,7 +175,7 @@ export function ConversationRow({
             {getConvName(conv)}
           </Text>
           {conv.favoritedAt && (
-            <Ionicons name="star" size={15} color="#F59E0B" style={{ marginLeft: 4 }} />
+            <Icon name="star" size={15} color="#F59E0B" style={{ marginLeft: 4 }} />
           )}
           {/* Étiquettes des filtres : le NOM sur un fond de la couleur du filtre.
               ⚠️ Plafonnées à MAX_TAGS et tronquées à TAG_MAX_CHARS — elles partagent la ligne
@@ -195,7 +195,7 @@ export function ConversationRow({
             </View>
           ))}
           {isConversationMuted(conv) && (
-            <Ionicons
+            <Icon
               name="notifications-off"
               size={15}
               color="#9CA3AF"

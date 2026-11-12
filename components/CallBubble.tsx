@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import {
@@ -135,7 +135,7 @@ export function CallBubble({ call, currentUserId, time, t, onPress, onLongPress 
             justifyContent: 'center',
           }}
         >
-          <Ionicons
+          <Icon
             // Vidéo : la caméra dans tous les états — le côté de la bulle dit déjà qui a appelé.
             name={video ? 'videocam' : missed ? 'call' : live ? 'call' : isMe ? 'arrow-up' : 'arrow-down'}
             size={18}

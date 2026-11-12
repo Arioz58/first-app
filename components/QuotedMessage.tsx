@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from './Icon';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -51,7 +51,7 @@ export const shortQuoteName = (name: string): string =>
 export const quoteSummary = (
   q: Quote,
   t: (k: string, o?: any) => string,
-): { icon: keyof typeof Ionicons.glyphMap | null; label: string } => {
+): { icon: IconName | null; label: string } => {
   if (q.expired) return { icon: 'timer-outline', label: t('chat.quote_expired') };
   if (q.content) return { icon: null, label: q.content };
   switch (q.mediaType) {
@@ -128,7 +128,7 @@ export function QuotedMessage({
         </Text>
         <View className="flex-row items-center gap-1">
           {icon && (
-            <Ionicons
+            <Icon
               name={icon}
               size={12}
               color={onColored ? 'rgba(255,255,255,0.8)' : '#9CA3AF'}
@@ -153,7 +153,7 @@ export function QuotedMessage({
           hitSlop={10}
           className="px-2.5 self-stretch items-center justify-center"
         >
-          <Ionicons name="close" size={18} color="#9CA3AF" />
+          <Icon name="close" size={18} color="#9CA3AF" />
         </Pressable>
       )}
     </Pressable>

@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./Icon";
 import { useVideoPlayer, VideoView } from "expo-video";
 import * as VideoThumbnails from "expo-video-thumbnails";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -282,7 +282,7 @@ export function VideoTrimmer({
         style={{ paddingTop: insets.top + 8, paddingBottom: 8 }}
       >
         <TouchableOpacity onPress={onCancel} hitSlop={10} disabled={processing}>
-          <Ionicons name="close" size={30} color="white" />
+          <Icon name="close" size={30} color="white" />
         </TouchableOpacity>
         <Text className="text-white text-base font-semibold">Rogner</Text>
         <TouchableOpacity onPress={onValidate} disabled={processing || !ready}>
@@ -318,7 +318,7 @@ export function VideoTrimmer({
                 justifyContent: "center",
               }}
             >
-              <Ionicons name="play" size={34} color="white" style={{ marginLeft: 3 }} />
+              <Icon name="play" size={34} color="white" style={{ marginLeft: 3 }} />
             </View>
           )}
         </TouchableOpacity>
