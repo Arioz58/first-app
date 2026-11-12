@@ -12,7 +12,7 @@ Pouvoir fermer le clavier quand on cherche un numero a ajouter (enfaite pouvoir 
 
 [FAIT 25/07] Page Messages : Faire un prompte qui explique que je souhaite une page qui se mets a jour tout seule sans rafraichir, que la conv avec le message le plus recents soit le plus haut, qu'on puisse epingler une conversation, et des choses au quelle je n'ai peut etre pas penser
   → temps reel via conversation_updated (room user:) ; tri epingle puis dernier message ; non-lus via lastReadAt ; filtres Toutes/Non lues/Favoris/Groupes ; favoris de conversation ; avatars/horodatage/apercu media/icone muet. Fuite tel/token FCM dans GET /conversations corrigee.
-  → [A FAIRE] filtres personnalises facon WhatsApp : un bouton "+" a cote des filtres qui permet de creer ses propres filtres.
+  → [FAIT] filtres personnalises facon WhatsApp : bouton "+" a cote des filtres, editeur (nom, couleur, conversations en 2 etapes), routes /filters. Verifies par le test complet du 30/10.
 
 [FAIT 24/07] Dans les story affiché uniquement les story de ses amis.
 
@@ -784,6 +784,12 @@ morte. Mobile ET web.
   → Cote mobile, `fetchConversations` est repassee en `useCallback` au passage : la ref
     `fetchRef` qui la gardait hors des dependances n'existait que pour le reessai automatique,
     supprime le matin meme.
+
+[FAIT 30/10 - Mois 5, ANTI-SPAM] LIMITES DE DEBIT par compte et par action — backend uniquement, aucun build.
+  → `src/lib/rateLimit.ts` (`LIMITS`) : messages, appels, demandes d'ami, conversations, groupes, membres, reactions, televersements, stories, blocages, signalements, connexion web (par IP), evenements socket (frappe, ouverture de conversation, position) + filet general 300 req/min par compte.
+  ⚠️ Messages au-dela de la limite = PAS d'accuse (la file de l'app reessaie seule, rien n'est perdu ni marque en echec).
+  → Verifie le 30/10 sur instance separee : les 186 verifications du test complet passent toujours (aucune ligne [ratelimit]), et 14 verifications dediees (chaque seuil declenche au bon nombre, un autre compte n'est pas touche, 120 messages en base et pas un de plus).
+  A SURVEILLER apres deploiement : les lignes `[ratelimit]` dans les logs Railway (un vrai utilisateur limite = plafond a relever dans LIMITS).
 
 [FAIT 30/10 - Mois 5, SECURITE] VALIDATION DES ENTREES (zod) — backend uniquement, aucun build.
   → `src/lib/validate.ts` + un `<module>.schemas.ts` par module : corps, requete et identifiants du chemin de chaque route, ET chaque evenement socket. Refus = 400 `INVALID_INPUT`, journalise `[validate]` (noms de champs, jamais les valeurs).
