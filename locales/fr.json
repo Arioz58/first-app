@@ -547,7 +547,8 @@
     "stories": "Stories"
   },
   "about": {
-    "version": "Version"
+    "version": "Version",
+    "icons_credit": "Icônes Solar par 480 Design"
   },
   "share": {
     "message": "Ajoute-moi sur Nexa : {{name}} ({{phone}})",

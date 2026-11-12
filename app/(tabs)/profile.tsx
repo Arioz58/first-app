@@ -162,6 +162,9 @@ function SettingRow({
   );
 }
 
+// Texte de la licence des icônes Solar, ouvert depuis « À propos ».
+const ICONS_LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/';
+
 // Treize choix : la liste défile dans une feuille de hauteur fixe (comme `CountryPicker`).
 const SOUND_SHEET_HEIGHT = Math.round(Dimensions.get('window').height * 0.75);
 
@@ -189,6 +192,7 @@ export default function ProfileScreen() {
   const [soundVisible, setSoundVisible] = useState(false);
   const notifSound = useNotificationSound();
   const [qrVisible, setQrVisible] = useState(false);
+  const [aboutVisible, setAboutVisible] = useState(false);
   const [themePref, setThemePrefState] = useState<ThemePref>('system');
 
   /**
@@ -609,9 +613,14 @@ export default function ProfileScreen() {
           />
         </Section>
 
-        {/* À propos */}
-        <Section title={t('sections.about')}>
-          <SettingRow icon="information-circle-outline" label={t('about.version')} value={APP_VERSION} last />
+        {/* À propos : une seule ligne, la version et les crédits sont dans la feuille. */}
+        <Section>
+          <SettingRow
+            icon="information-circle"
+            label={t('sections.about')}
+            onPress={() => setAboutVisible(true)}
+            last
+          />
         </Section>
 
         {/* Déconnexion */}
@@ -755,6 +764,23 @@ export default function ProfileScreen() {
             <Text className="text-white font-semibold ml-2">{t('share.button')}</Text>
           </TouchableOpacity>
         </View>
+      </BottomSheet>
+
+      {/* À propos : version + crédits */}
+      <BottomSheet visible={aboutVisible} onClose={() => setAboutVisible(false)}>
+        <Text className="text-xl font-bold text-gray-900 dark:text-zinc-100 px-5 pt-1 pb-2">{t('sections.about')}</Text>
+        <SettingRow icon="pricetag" label={t('about.version')} value={APP_VERSION} />
+        {/* Crédit OBLIGATOIRE : les icônes Solar sont sous licence CC BY 4.0, qui
+            impose de citer l'auteur de façon visible. Ne pas retirer tant que
+            ce jeu d'icônes est utilisé (voir components/icons/solar.tsx). */}
+        <SettingRow
+          icon="color-palette"
+          label={t('about.icons_credit')}
+          value="CC BY 4.0"
+          onPress={() => Linking.openURL(ICONS_LICENSE_URL)}
+          last
+        />
+        <View className="h-6" />
       </BottomSheet>
     </SafeAreaView>
   );

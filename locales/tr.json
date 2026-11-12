@@ -547,7 +547,8 @@
     "stories": "Durumlar"
   },
   "about": {
-    "version": "Sürüm"
+    "version": "Sürüm",
+    "icons_credit": "Simgeler: Solar (480 Design)"
   },
   "share": {
     "message": "Beni Nexa'da ekle: {{name}} ({{phone}})",

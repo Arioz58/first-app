@@ -547,7 +547,8 @@
     "stories": "Stories"
   },
   "about": {
-    "version": "Version"
+    "version": "Version",
+    "icons_credit": "Solar icons by 480 Design"
   },
   "share": {
     "message": "Add me on Nexa: {{name}} ({{phone}})",

@@ -3474,7 +3474,7 @@ Son des notifications (21/10) :
   [ ] Android : le son choisi s'applique (canal), une seule entree « Messages (…) » en plus
       dans les reglages systeme.
 
-[A FAIRE avant la mise en store] CREDIT DES ICONES SOLAR. Le jeu d'icones retenu le 12/11 (Solar, `components/icons/solar.tsx`)
+[FAIT 12/11] CREDIT DES ICONES SOLAR. Le jeu d'icones retenu le 12/11 (Solar, `components/icons/solar.tsx`)
   est sous licence CC BY 4.0 : l'auteur (480 Design) doit etre credite de facon visible.
-  → Ajouter une ligne « Icones : Solar Icons par 480 Design (CC BY 4.0) » dans Vous › A propos (tr/fr/en),
-    et la meme mention sur le site vitrine / la fiche des stores si une page de credits existe.
+  → Ligne « Icones Solar par 480 Design — CC BY 4.0 » dans la feuille « A propos » du profil (ligne unique « A propos » → version + credit, tr/fr/en), l'appui sur le credit ouvre le texte de la licence.
+  A FAIRE avec le site vitrine : la meme mention s'il a une page de credits.
