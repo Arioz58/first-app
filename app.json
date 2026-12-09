@@ -136,7 +136,8 @@
       ],
       "@bacons/apple-targets",
       "@config-plugins/react-native-callkeep",
-      "./plugins/withVoipPush"
+      "./plugins/withVoipPush",
+      "./plugins/withXcode27DeploymentTarget"
     ],
     "experiments": {
       "typedRoutes": true,
