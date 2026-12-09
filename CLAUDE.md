@@ -803,6 +803,17 @@ Construction **par phases livrables**, toutes les règles de confidentialité **
 - **Backlog** : le fichier **`todo`** à la racine du repo mobile fait foi pour ce qui reste à faire (items barrés = livrés, avec un résumé de ce qui a été fait). Le tenir à jour en même temps que ce fichier.
 - **Android** : le fichier **`android.md`** à la racine recense tout ce qui n'a pas été vérifié sur Android ou y demande un travail à part (le dev se fait sur iOS). À compléter dès qu'une livraison laisse un écart entre les deux plateformes.
 
+## Nexa Points et classement (Mois 5, 9 déc. 2026)
+
+Règles validées avec Hakan et Berke (mémoire `points-classement-decisions`) : connexion du jour **15**, profil complet **20** (photo + bio + ville, une seule fois), parrainage **50 au parrain et 50 au filleul**, **plafond 100 / jour** tous gains confondus, jour et mois en **heure de Paris** pour tout le monde. Pas de points pour les messages.
+
+- **Backend** `src/modules/points/` : tout est décidé là — l'app affiche, ne calcule rien, et **aucune route ne permet de se donner des points**. Journal `PointsEvent` (clé `dedupeKey` unique = ni doublon ni rejeu) ; verrou par utilisateur `pg_advisory_xact_lock` (sans lui, deux gains simultanés dépasseraient le plafond). La connexion du jour est enregistrée **même à 0 point** (plafond atteint) : elle compte les jours d'activité du filleul.
+- **Déclencheurs** : connexion du socket (`recordDailyLogin`, app ou site), `PATCH /users/me` et `/users/me/location` (`checkProfileComplete`), inscription (`attachAtSignup` dans `verifyOtp`, ⚠️ ne fait jamais échouer l'inscription).
+- **Parrainage** : numéro invité par SMS depuis le Répertoire (`POST /points/referrals/invite` — ce numéro seul, jamais le carnet, purgé à 60 j) **ou** code à 6 caractères (inscription, ou `POST /points/referrals/code` pendant le premier mois). Validé à **7 jours différents d'ouverture dans les 30 jours** — deux réglages en base (`AppSetting` : `referral_active_days`, `referral_window_days`), modifiables sans déploiement.
+- **Classement mensuel** (`LeaderboardEntry` par mois) : ville **géocodée côté serveur en anglais** (`geocodePlace` : Turquie = province, sinon commune) depuis un relevé GPS ponctuel, coordonnées non gardées ; **ville figée pour le mois** ; égalité = premier arrivé (`reachedAt`) ; top 100 + mon rang ; `optOut` (réglage de Confidentialité) ; comptes `frozen` exclus (anti-triche, jamais supprimés). Visible partout, récompenses **TR et FR** seulement.
+- **App** : segment Communauté de l'onglet Actus (`components/CommunityPanel.tsx`, `lib/points.ts`), code facultatif à l'inscription (`login.tsx` → `verify.tsx`), compteur « Points » au profil. Rien de natif.
+- Endpoints : `GET /points/me`, `GET /points/leaderboard?scope=city|country`, `POST /points/leaderboard/join` `{lat,lon}`, `PATCH /points/leaderboard/opt-out`, `POST /points/referrals/invite` `{phone}` (E.164), `POST /points/referrals/code` `{code}`. Tests : `~/tools/nexa-tests/points.js`.
+
 ## Mises à jour à distance (`expo-updates`, 29 oct. 2026)
 
 Le JS d'un build peut être remplacé **sans nouveau build ni validation Apple** : correction en quelques minutes au lieu d'un à deux jours.

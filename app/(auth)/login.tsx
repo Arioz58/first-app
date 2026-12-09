@@ -31,6 +31,7 @@ export default function LoginScreen() {
 
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
+  const [referralCode, setReferralCode] = useState(""); // Nexa Points, facultatif
   const [accepted, setAccepted] = useState(false); // consentement politique de confidentialité (inscription)
   const [loading, setLoading] = useState(false);
   /**
@@ -165,7 +166,12 @@ export default function LoginScreen() {
       });
       router.push({
         pathname: "/(auth)/verify" as any,
-        params: { phone: fullPhone, name, isNew: isNewUser ? "1" : "0" },
+        params: {
+          phone: fullPhone,
+          name,
+          isNew: isNewUser ? "1" : "0",
+          referralCode: isNewUser ? referralCode.trim().toUpperCase() : "",
+        },
       });
     } catch (e: any) {
       setServerError(
@@ -299,6 +305,22 @@ export default function LoginScreen() {
               </Text>
             ) : null}
           </View>
+
+          {isNewUser && (
+            <View className="mb-5 -mt-2">
+              <TextInput
+                style={ROUND.inner}
+                className="border border-gray-300 dark:border-zinc-700 px-4 py-3 text-lg text-gray-900 dark:text-zinc-100"
+                placeholder={t("auth.referral_placeholder")}
+                placeholderTextColor="#6B7280"
+                autoCapitalize="characters"
+                autoCorrect={false}
+                maxLength={16}
+                value={referralCode}
+                onChangeText={setReferralCode}
+              />
+            </View>
+          )}
 
           {serverError ? (
             <Text className="text-red-500 text-sm text-center mb-3">

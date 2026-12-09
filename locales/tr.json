@@ -86,7 +86,8 @@
     "code_valid_for": "Kod şu süre geçerli:",
     "confirm": "Onayla",
     "consent": "{{link}} kabul ediyorum",
-    "privacy_link": "gizlilik politikasını"
+    "privacy_link": "gizlilik politikasını",
+    "referral_placeholder": "Davet kodu (isteğe bağlı)"
   },
   "country_picker": {
     "title": "Ülke seçin",
@@ -343,7 +344,9 @@
     "except_title": "Bu kişilerden gizle",
     "except_hint": "Şunu görmeyecekler: {{field}}",
     "except_no_friends": "Henüz hariç tutabileceğin bir arkadaşın yok.",
-    "except_done": "Tamam"
+    "except_done": "Tamam",
+    "leaderboard": "Sıralamada görün",
+    "leaderboard_hint": "Kapalıyken puanların korunur ama kimse seni sıralamada göremez."
   },
   "friends": {
     "title": "Arkadaşlar",
@@ -510,9 +513,43 @@
     "no_suggestions": "Henüz öneri yok. Tanıyabileceğin kişileri keşfetmek için arkadaş ekle."
   },
   "community": {
-    "title": "Yakında: topluluğun",
-    "description": "Puanlar, sıralama ve yerel işletme haberleri çok yakında.",
-    "badge": "Geliştiriliyor"
+    "points_title": "Nexa Puanları",
+    "lifetime": "toplam kazanılan puan",
+    "today": "bugün",
+    "how_title": "Nasıl puan kazanılır",
+    "rule_login": "Uygulamayı aç (günde 1 kez)",
+    "rule_profile": "Profilini tamamla (fotoğraf, biyografi, şehir)",
+    "rule_referral": "{{days}} gün aktif olan bir arkadaşını davet et",
+    "cap_hint": "Günde en fazla {{cap}} puan.",
+    "referral_title": "Davet",
+    "referral_hint": "Arkadaşlarını kodunla davet et: Nexa’yı {{days}} farklı gün kullandığında ikiniz de {{points}} puan kazanırsınız.",
+    "referral_stats": "{{validated}} onaylandı · {{pending}} bekliyor",
+    "code_copied": "Kod kopyalandı",
+    "share_message": "Nexa’da bana katıl! Davet kodum: {{code}} {{link}}",
+    "have_code": "Bir arkadaşın sana kod mu verdi?",
+    "code_placeholder": "Davet kodu",
+    "code_apply": "Onayla",
+    "code_invalid": "Bu kod mevcut değil.",
+    "code_already": "Zaten bir davet edenin var.",
+    "code_too_late": "Kod yalnızca kayıttan sonraki ilk ay içinde girilebilir.",
+    "leaderboard_title": "Bu ayın sıralaması",
+    "join_hint": "Şehrinin ve ülkenin sıralamasına katıl. Konumun yalnızca şehrini bulmak için kullanılır, kaydedilmez.",
+    "join": "Sıralamaya katıl",
+    "join_failed": "Şu anda mümkün değil. Daha sonra tekrar dene.",
+    "location_denied": "Nexa’nın şehrini bulmak için konumuna ihtiyacı var.",
+    "open_settings": "Ayarları aç",
+    "city_not_found": "Bu konumda şehrin belirlenemedi.",
+    "city_next_month": "Yeni şehrin ({{city}}) gelecek aydan itibaren geçerli olacak.",
+    "scope_country": "Ülke",
+    "rewards_yes": "Ülkedeki ilk 50 kişi ay sonunda ödüllendirilir.",
+    "rewards_no": "Ödüller şimdilik yalnızca Türkiye ve Fransa’da geçerli.",
+    "my_rank": "Sıran: {{rank}}.",
+    "no_rank": "Görünmek için puan kazan",
+    "opted_out": "Sıralamada görünmüyorsun",
+    "opt_back_in": "Sıralamada tekrar görün",
+    "pts_one": "{{count}} puan",
+    "pts_other": "{{count}} puan",
+    "empty": "Bu ay henüz kimsenin puanı yok."
   },
   "system": {
     "member_added": "{{by}}, {{who}} kişisini ekledi",
@@ -544,7 +581,8 @@
   "profile_stats": {
     "friends": "Arkadaşlar",
     "groups": "Gruplar",
-    "stories": "Durumlar"
+    "stories": "Durumlar",
+    "points": "Puan"
   },
   "about": {
     "version": "Sürüm",

@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BottomSheet from '../components/BottomSheet';
 import { UserAvatar } from '../components/UserAvatar';
+import { fetchMyPoints, setLeaderboardOptOut } from '../lib/points';
 import { apiRequest } from '../lib/api';
 
 const NEXA = '#1E40AF';
@@ -75,6 +76,8 @@ export default function PrivacyScreen() {
   const { t } = useTranslation();
   const [privacy, setPrivacy] = useState<Privacy | null>(null);
   const [loading, setLoading] = useState(true);
+  /** Nexa Points : `null` = pas inscrit au classement (le réglage n'a alors pas de sens). */
+  const [boardOptOut, setBoardOptOut] = useState<boolean | null>(null);
   const [picker, setPicker] = useState<{ key: FieldKey; options: readonly string[] } | null>(
     null,
   );
@@ -122,6 +125,9 @@ export default function PrivacyScreen() {
      * ⚠️ Chargées d'emblée et non à l'ouverture d'une feuille : la LIGNE affiche déjà le
      * nombre d'exclus. Attendre le premier tap l'afficherait vide puis la corrigerait.
      */
+    fetchMyPoints()
+      .then((p) => setBoardOptOut(p.leaderboard ? p.leaderboard.optOut : null))
+      .catch(() => {});
     apiRequest<Record<string, Friend[]>>('/users/me/privacy/exceptions')
       .then(setExceptions)
       .catch(() => {});
@@ -287,6 +293,28 @@ export default function PrivacyScreen() {
               trackColor={{ true: NEXA }}
             />
           </View>
+
+          {/* Classement Nexa Points : n'apparaît qu'une fois inscrit. Se retirer garde les points. */}
+          {boardOptOut !== null && (
+            <View className="flex-row items-center px-4 py-4 border-t border-gray-50 dark:border-zinc-800">
+              <View className="flex-1 pr-3">
+                <Text className="text-lg text-gray-900 dark:text-zinc-100">
+                  {t('privacy_settings.leaderboard')}
+                </Text>
+                <Text className="text-sm text-gray-500 dark:text-zinc-400 mt-0.5">
+                  {t('privacy_settings.leaderboard_hint')}
+                </Text>
+              </View>
+              <Switch
+                value={!boardOptOut}
+                onValueChange={(v) => {
+                  setBoardOptOut(!v);
+                  setLeaderboardOptOut(!v).catch(() => setBoardOptOut(v));
+                }}
+                trackColor={{ true: NEXA }}
+              />
+            </View>
+          )}
         </View>
 
         <Text className="px-4 pt-5 pb-1 text-sm font-semibold uppercase text-gray-400 dark:text-zinc-500">

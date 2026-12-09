@@ -3466,6 +3466,14 @@ Appels fiabilises « comme WhatsApp » (28/10) — rebuild requis + backend depl
   [ ] Pendant un appel, ecran verrouille, un ami envoie un MESSAGE : la notification arrive.
   [ ] Appel de plus d'une heure (une fois) : il ne se coupe pas a la 60e minute.
   [ ] Android : tout ce qui precede.
+Nexa Points (09/12) :
+  [ ] Ouvrir l'app un nouveau jour (heure de Paris) → +15 dans Actus › Communaute, une seule fois.
+  [ ] Inviter un contact par SMS depuis le Repertoire, l'ami s'inscrit avec CE numero → il
+      apparait « en attente » chez le parrain ; valide apres 7 jours differents d'ouverture.
+  [ ] Inscription avec un code de parrainage saisi → rattache ; code faux → inscription normale.
+  [ ] Rejoindre le classement (permission de position) depuis Istanbul/Paris : bonne ville,
+      bon pays, drapeau ; se retirer dans Confidentialite → disparait, garde ses points.
+  [ ] Android : tout ce qui precede.
 Son des notifications (21/10) :
   [ ] Choisir un son dans le profil → une notification recue app FERMEE sonne avec ce son
       (le son ne se teste pas sur simulateur : pas de push).
@@ -3478,3 +3486,17 @@ Son des notifications (21/10) :
   est sous licence CC BY 4.0 : l'auteur (480 Design) doit etre credite de facon visible.
   → Ligne « Icones Solar par 480 Design — CC BY 4.0 » dans la feuille « A propos » du profil (ligne unique « A propos » → version + credit, tr/fr/en), l'appui sur le credit ouvre le texte de la licence.
   A FAIRE avec le site vitrine : la meme mention s'il a une page de credits.
+
+[EN COURS 09/12] NEXA POINTS ET CLASSEMENT (Mois 5, regles : Reponses_Hakan_Points_B2B_Dashboard.md
+  et memoire « points-classement-decisions »).
+  → Backend (commit 0eccf8b, PAS ENCORE POUSSE) : module `src/modules/points/` — connexion du jour 15,
+    profil complet 20 (une fois), parrainage 50+50 apres 7 jours d'activite sur 30 (reglages
+    AppSetting), plafond 100/jour, heure de Paris ; classement mensuel ville/pays (ville geocodee
+    cote serveur, figee pour le mois), top 100 + mon rang, retrait possible, comptes geles exclus.
+    Teste : points.js 56/56, e2e 186/186, limits 14/14.
+  → App : segment Communaute de l'onglet Actus (`components/CommunityPanel.tsx`, `lib/points.ts`),
+    code facultatif a l'inscription, numero invite note a l'envoi du SMS (Repertoire), reglage
+    « Apparaitre dans le classement » (Confidentialite), compteur Points au profil.
+  A FAIRE : pousser le backend (migration appliquee au demarrage) AVANT toute mise a jour de l'app ;
+    controle en direct sur telephone ; tableau de bord (gel des comptes, reglages, export payout).
+  ⚠️ Rien de natif : livrable par `eas update` sur le build 33.

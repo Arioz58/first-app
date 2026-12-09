@@ -38,10 +38,11 @@ function formatTime(seconds: number) {
 export default function VerifyScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { phone, name, isNew } = useLocalSearchParams<{
+  const { phone, name, isNew, referralCode } = useLocalSearchParams<{
     phone: string;
     name: string;
     isNew: string;
+    referralCode?: string;
   }>();
   const [digits, setDigits] = useState(["", "", "", "", "", ""]);
   const [loading, setLoading] = useState(false);
@@ -156,7 +157,14 @@ export default function VerifyScreen() {
         user: { id: string };
       }>("/auth/verify-code", {
         method: "POST",
-        body: { phone, code, name: name || "", device: deviceInfo() },
+        body: {
+          phone,
+          code,
+          name: name || "",
+          device: deviceInfo(),
+          // Nexa Points : code invalide = ignoré par le serveur, jamais un refus d'inscription.
+          ...(isNew === "1" && referralCode ? { referralCode } : {}),
+        },
         auth: false,
       });
       await saveTokens(data.accessToken, data.refreshToken, data.user.id);

@@ -13,6 +13,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BottomSheet from '../../components/BottomSheet';
+import CommunityPanel from '../../components/CommunityPanel';
 import FloatingSuggestions from '../../components/FloatingSuggestions';
 import StoriesBar, { type StoriesBarHandle } from '../../components/StoriesBar';
 import { UserAvatar } from '../../components/UserAvatar';
@@ -71,7 +72,7 @@ export default function UpdatesScreen() {
       {seg === 'activity' ? (
         <ActivityTab onStoriesRefresh={() => storiesRef.current?.refresh()} />
       ) : (
-        <CommunityTab />
+        <CommunityPanel />
       )}
     </SafeAreaView>
   );
@@ -242,33 +243,6 @@ function ActivityTab({ onStoriesRefresh }: { onStoriesRefresh: () => void }) {
           ))}
         </View>
       </BottomSheet>
-    </ScrollView>
-  );
-}
-
-// Coquille assumée : la gamification (points/classement) et le B2B arrivent au Mois 5.
-function CommunityTab() {
-  const { t } = useTranslation();
-  return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-      <View className="flex-1 items-center justify-center px-10 mt-16">
-        {/* Rayon laissé à 24 : sur un carré de 80, l'agrandir tirerait vers le cercle. */}
-        <View
-          style={{ borderCurve: 'continuous' }}
-          className="w-20 h-20 rounded-3xl bg-blue-50 dark:bg-blue-950 items-center justify-center"
-        >
-          <Icon name="trophy" size={36} color={NEXA} />
-        </View>
-        <Text className="text-xl font-bold text-gray-900 dark:text-zinc-100 mt-4 text-center">
-          {t('community.title')}
-        </Text>
-        <Text className="text-gray-500 dark:text-zinc-400 text-center mt-2 leading-5">
-          {t('community.description')}
-        </Text>
-        <View className="bg-blue-50 dark:bg-blue-950 rounded-full px-4 py-1.5 mt-5">
-          <Text className="text-nexa text-sm font-semibold">{t('community.badge')}</Text>
-        </View>
-      </View>
     </ScrollView>
   );
 }

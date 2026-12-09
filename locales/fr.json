@@ -86,7 +86,8 @@
     "code_valid_for": "Code valide pendant",
     "confirm": "Confirmer",
     "consent": "J'accepte la {{link}}",
-    "privacy_link": "politique de confidentialité"
+    "privacy_link": "politique de confidentialité",
+    "referral_placeholder": "Code de parrainage (facultatif)"
   },
   "country_picker": {
     "title": "Choisir un pays",
@@ -343,7 +344,9 @@
     "except_title": "Masquer à ces personnes",
     "except_hint": "Elles ne verront pas : {{field}}",
     "except_no_friends": "Tu n'as encore aucun ami à écarter.",
-    "except_done": "Terminé"
+    "except_done": "Terminé",
+    "leaderboard": "Apparaître dans le classement",
+    "leaderboard_hint": "Désactivé, tu gardes tes points mais personne ne te voit dans le classement."
   },
   "friends": {
     "title": "Amis",
@@ -510,9 +513,43 @@
     "no_suggestions": "Aucune suggestion pour le moment. Ajoute des amis pour découvrir des personnes que tu connais peut-être."
   },
   "community": {
-    "title": "Bientôt : ta communauté",
-    "description": "Points, classement et actus des commerces locaux arriveront prochainement.",
-    "badge": "En cours de développement"
+    "points_title": "Nexa Points",
+    "lifetime": "points gagnés au total",
+    "today": "aujourd'hui",
+    "how_title": "Comment gagner des points",
+    "rule_login": "Ouvrir l'app (1 fois par jour)",
+    "rule_profile": "Compléter ton profil (photo, bio, ville)",
+    "rule_referral": "Parrainer un ami actif {{days}} jours",
+    "cap_hint": "Maximum {{cap}} points par jour.",
+    "referral_title": "Parrainage",
+    "referral_hint": "Invite tes amis avec ton code : vous gagnez chacun {{points}} points dès qu’il a utilisé Nexa {{days}} jours différents.",
+    "referral_stats": "{{validated}} validé(s) · {{pending}} en attente",
+    "code_copied": "Code copié",
+    "share_message": "Rejoins-moi sur Nexa ! Mon code de parrainage : {{code}} {{link}}",
+    "have_code": "Un ami t’a donné un code ?",
+    "code_placeholder": "Code de parrainage",
+    "code_apply": "Valider",
+    "code_invalid": "Ce code n’existe pas.",
+    "code_already": "Tu as déjà un parrain.",
+    "code_too_late": "Le code ne peut être saisi que pendant le premier mois après l’inscription.",
+    "leaderboard_title": "Classement du mois",
+    "join_hint": "Rejoins le classement de ta ville et de ton pays. Ta position sert seulement à trouver ta ville, elle n’est pas enregistrée.",
+    "join": "Rejoindre le classement",
+    "join_failed": "Impossible pour le moment. Réessaie plus tard.",
+    "location_denied": "Nexa a besoin de ta position pour trouver ta ville.",
+    "open_settings": "Ouvrir les réglages",
+    "city_not_found": "Impossible de déterminer ta ville à cet endroit.",
+    "city_next_month": "Ta nouvelle ville ({{city}}) comptera à partir du mois prochain.",
+    "scope_country": "Pays",
+    "rewards_yes": "Le top 50 du pays est récompensé à la fin du mois.",
+    "rewards_no": "Les récompenses concernent pour l’instant la Turquie et la France.",
+    "my_rank": "Ta place : {{rank}}ᵉ",
+    "no_rank": "Gagne des points pour apparaître",
+    "opted_out": "Tu n’apparais pas dans le classement",
+    "opt_back_in": "Réapparaître dans le classement",
+    "pts_one": "{{count}} pt",
+    "pts_other": "{{count}} pts",
+    "empty": "Personne n’a encore de points ce mois-ci."
   },
   "system": {
     "member_added": "{{by}} a ajouté {{who}}",
@@ -544,7 +581,8 @@
   "profile_stats": {
     "friends": "Amis",
     "groups": "Groupes",
-    "stories": "Stories"
+    "stories": "Stories",
+    "points": "Points"
   },
   "about": {
     "version": "Version",

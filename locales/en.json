@@ -86,7 +86,8 @@
     "code_valid_for": "Code valid for",
     "confirm": "Confirm",
     "consent": "I accept the {{link}}",
-    "privacy_link": "privacy policy"
+    "privacy_link": "privacy policy",
+    "referral_placeholder": "Referral code (optional)"
   },
   "country_picker": {
     "title": "Choose a country",
@@ -343,7 +344,9 @@
     "except_title": "Hide from these people",
     "except_hint": "They won't see: {{field}}",
     "except_no_friends": "You don't have any friends to exclude yet.",
-    "except_done": "Done"
+    "except_done": "Done",
+    "leaderboard": "Appear in the leaderboard",
+    "leaderboard_hint": "When off, you keep your points but nobody sees you in the leaderboard."
   },
   "friends": {
     "title": "Friends",
@@ -510,9 +513,43 @@
     "no_suggestions": "No suggestions yet. Add friends to discover people you may know."
   },
   "community": {
-    "title": "Coming soon: your community",
-    "description": "Points, leaderboard and local business news are on the way.",
-    "badge": "In development"
+    "points_title": "Nexa Points",
+    "lifetime": "points earned in total",
+    "today": "today",
+    "how_title": "How to earn points",
+    "rule_login": "Open the app (once a day)",
+    "rule_profile": "Complete your profile (photo, bio, city)",
+    "rule_referral": "Refer a friend active for {{days}} days",
+    "cap_hint": "Up to {{cap}} points per day.",
+    "referral_title": "Referrals",
+    "referral_hint": "Invite friends with your code: you each earn {{points}} points once they have used Nexa on {{days}} different days.",
+    "referral_stats": "{{validated}} confirmed · {{pending}} pending",
+    "code_copied": "Code copied",
+    "share_message": "Join me on Nexa! My referral code: {{code}} {{link}}",
+    "have_code": "Did a friend give you a code?",
+    "code_placeholder": "Referral code",
+    "code_apply": "Apply",
+    "code_invalid": "This code does not exist.",
+    "code_already": "You already have a referrer.",
+    "code_too_late": "A code can only be entered during your first month after signing up.",
+    "leaderboard_title": "This month’s leaderboard",
+    "join_hint": "Join the leaderboard of your city and country. Your location is only used to find your city and is not stored.",
+    "join": "Join the leaderboard",
+    "join_failed": "Not possible right now. Please try again later.",
+    "location_denied": "Nexa needs your location to find your city.",
+    "open_settings": "Open settings",
+    "city_not_found": "We could not determine your city here.",
+    "city_next_month": "Your new city ({{city}}) will count from next month.",
+    "scope_country": "Country",
+    "rewards_yes": "The national top 50 is rewarded at the end of the month.",
+    "rewards_no": "Rewards are currently available in Türkiye and France only.",
+    "my_rank": "Your rank: #{{rank}}",
+    "no_rank": "Earn points to appear",
+    "opted_out": "You are hidden from the leaderboard",
+    "opt_back_in": "Show me in the leaderboard again",
+    "pts_one": "{{count}} pt",
+    "pts_other": "{{count}} pts",
+    "empty": "Nobody has points yet this month."
   },
   "system": {
     "member_added": "{{by}} added {{who}}",
@@ -544,7 +581,8 @@
   "profile_stats": {
     "friends": "Friends",
     "groups": "Groups",
-    "stories": "Stories"
+    "stories": "Stories",
+    "points": "Points"
   },
   "about": {
     "version": "Version",

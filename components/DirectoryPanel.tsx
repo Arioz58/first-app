@@ -1,5 +1,6 @@
 import { Icon } from './Icon';
 import * as SMS from 'expo-sms';
+import { recordInvite } from '../lib/points';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -69,6 +70,8 @@ export function DirectoryPanel({ onOpenProfile }: { onOpenProfile: (id: string) 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const invite = async (phone: string) => {
+    // Nexa Points : le numéro invité (et lui seul) rattachera le filleul à son inscription.
+    recordInvite(phone);
     const message = t('contacts_sync.invite_message', { link: INVITE_URL });
     if (await SMS.isAvailableAsync()) {
       await SMS.sendSMSAsync([phone], message);

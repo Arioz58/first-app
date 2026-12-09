@@ -29,6 +29,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import BottomSheet from '../../components/BottomSheet';
 import QrCode from '../../components/QrCode';
 import { toUploadableImage } from '../../lib/upload';
+import { fetchMyPoints } from '../../lib/points';
 import { apiRequest } from '../../lib/api';
 import { signOut } from '../../lib/signOut';
 import { ROUND } from '../../lib/radius';
@@ -174,6 +175,7 @@ export default function ProfileScreen() {
   const c = useThemeColors();
   const [user, setUser] = useState<User | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
+  const [points, setPoints] = useState<number | null>(null); // Nexa Points, total à vie
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const soundsOn = useSoundsEnabled();
@@ -218,6 +220,7 @@ export default function ProfileScreen() {
       .catch(() => setFailed(true))
       .finally(() => setLoading(false));
     apiRequest<Stats>('/users/me/stats').then(setStats).catch(() => {});
+    fetchMyPoints().then((p) => setPoints(p.total)).catch(() => {});
   }, []);
 
   /**
@@ -550,6 +553,7 @@ export default function ProfileScreen() {
               />
               <StatItem value={stats?.groups ?? 0} label={t('profile_stats.groups')} onPress={() => router.navigate('/(tabs)' as any)} />
               <StatItem value={stats?.stories ?? 0} label={t('profile_stats.stories')} onPress={() => router.navigate('/(tabs)/updates' as any)} />
+              <StatItem value={points ?? 0} label={t('profile_stats.points')} onPress={() => router.navigate('/(tabs)/updates' as any)} />
             </View>
           </View>
         </View>
