@@ -3489,7 +3489,7 @@ Son des notifications (21/10) :
 
 [EN COURS 09/12] NEXA POINTS ET CLASSEMENT (Mois 5, regles : Reponses_Hakan_Points_B2B_Dashboard.md
   et memoire « points-classement-decisions »).
-  → Backend (commit 0eccf8b, PAS ENCORE POUSSE) : module `src/modules/points/` — connexion du jour 15,
+  → Backend (commit 0eccf8b, POUSSE ET DEPLOYE le 12/12) : module `src/modules/points/` — connexion du jour 15,
     profil complet 20 (une fois), parrainage 50+50 apres 7 jours d'activite sur 30 (reglages
     AppSetting), plafond 100/jour, heure de Paris ; classement mensuel ville/pays (ville geocodee
     cote serveur, figee pour le mois), top 100 + mon rang, retrait possible, comptes geles exclus.
@@ -3497,6 +3497,6 @@ Son des notifications (21/10) :
   → App : segment Communaute de l'onglet Actus (`components/CommunityPanel.tsx`, `lib/points.ts`),
     code facultatif a l'inscription, numero invite note a l'envoi du SMS (Repertoire), reglage
     « Apparaitre dans le classement » (Confidentialite), compteur Points au profil.
-  A FAIRE : pousser le backend (migration appliquee au demarrage) AVANT toute mise a jour de l'app ;
+  A FAIRE :
     controle en direct sur telephone ; tableau de bord (gel des comptes, reglages, export payout).
   ⚠️ Rien de natif : livrable par `eas update` sur le build 33.
