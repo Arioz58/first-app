@@ -39,7 +39,8 @@ type Suggestion = {
 
 export default function UpdatesScreen() {
   const { t } = useTranslation();
-  const [seg, setSeg] = useState<Segment>('activity');
+  // Classement d'abord (demande du 12/12) : chaque passage pour les stories montre sa place.
+  const [seg, setSeg] = useState<Segment>('community');
   const storiesRef = useRef<StoriesBarHandle>(null);
 
   return (
@@ -51,9 +52,9 @@ export default function UpdatesScreen() {
       {/* Stories — toujours en tête, hors du contenu qui défile. */}
       <StoriesBar ref={storiesRef} />
 
-      {/* Segments Activité / Communauté */}
+      {/* Segments Classement / Activité */}
       <View className="flex-row px-4 py-3">
-        {(['activity', 'community'] as const).map((s) => {
+        {(['community', 'activity'] as const).map((s) => {
           const active = seg === s;
           return (
             <TouchableOpacity

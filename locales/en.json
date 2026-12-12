@@ -503,7 +503,7 @@
   },
   "updates": {
     "activity": "Activity",
-    "community": "Community"
+    "community": "Leaderboard"
   },
   "activity": {
     "empty": "Nothing new right now.",
