@@ -3497,8 +3497,10 @@ Son des notifications (21/10) :
   → App : segment Communaute de l'onglet Actus (`components/CommunityPanel.tsx`, `lib/points.ts`),
     code facultatif a l'inscription, numero invite note a l'envoi du SMS (Repertoire), reglage
     « Apparaitre dans le classement » (Confidentialite), compteur Points au profil.
+  → PUBLIE le 12/12 par mise a jour a distance (canal preview, build 33, update 01a26bb1) apres
+    retouches de la page (Classement seul + tiroirs, podium or/argent/bronze, jauge du jour, top 10).
   A FAIRE :
-    controle en direct sur telephone ; tableau de bord (gel des comptes, reglages, export payout).
+    verifier que la mise a jour arrive sur le build 33 (identifiant a cote de la version, profil) ; tableau de bord (gel des comptes, reglages, export payout).
   ⚠️ Rien de natif : livrable par `eas update` sur le build 33.
 
 [A FAIRE avant le passage d'EAS a Xcode 27] UISCENE (iOS 27). Constate le 12/12 : une app compilee avec
