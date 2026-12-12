@@ -20,7 +20,7 @@ import {
 import { Icon } from './Icon';
 import { UserAvatar } from './UserAvatar';
 import { INVITE_URL } from '../lib/config';
-import { TAB_BAR_CLEARANCE } from '../lib/layout';
+import { TAB_BAR_CLEARANCE, underHeaderScroll } from '../lib/layout';
 import {
   applyReferralCode,
   fetchLeaderboard,
@@ -40,7 +40,7 @@ const PODIUM = ['#D97706', '#64748B', '#B45309'];
  * Segment « Communauté » de l'onglet Actus : Nexa Points, parrainage, classement du mois.
  * ⚠️ Tout vient du serveur (`GET /points/me`, `/points/leaderboard`) : rien n'est calculé ici.
  */
-export default function CommunityPanel() {
+export default function CommunityPanel({ topInset = 0 }: { topInset?: number }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const c = useThemeColors();
@@ -141,14 +141,14 @@ export default function CommunityPanel() {
 
   if (loading && !me) {
     return (
-      <View className="flex-1 items-center justify-center">
+      <View className="flex-1 items-center justify-center" style={{ paddingTop: topInset }}>
         <ActivityIndicator color={c.nexa} />
       </View>
     );
   }
   if (!me) {
     return (
-      <View className="flex-1 items-center justify-center px-10">
+      <View className="flex-1 items-center justify-center px-10" style={{ paddingTop: topInset }}>
         <Text className="text-gray-500 dark:text-zinc-400 text-center">{t('community.join_failed')}</Text>
       </View>
     );
@@ -162,9 +162,11 @@ export default function CommunityPanel() {
 
   return (
     <ScrollView
-      contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: TAB_BAR_CLEARANCE + 16 }}
+      {...underHeaderScroll(topInset, TAB_BAR_CLEARANCE + 16)}
+      style={{ paddingHorizontal: 16 }}
       refreshControl={
         <RefreshControl
+          progressViewOffset={topInset}
           refreshing={refreshing}
           onRefresh={() => {
             setRefreshing(true);

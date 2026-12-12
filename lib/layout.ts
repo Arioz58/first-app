@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 /**
  * Valeurs de mise en page partagées.
  *
@@ -25,3 +27,22 @@
  * en réserver trop peu rend un élément inatteignable.
  */
 export const TAB_BAR_CLEARANCE = 96;
+
+/**
+ * Défilement SOUS un en-tête flottant (en-tête en verre de l'onglet Actus, 12/12/2026).
+ *
+ * ⚠️ iOS : `contentInset` et non un `paddingTop` — le RefreshControl se place sous le retrait,
+ * donc SOUS l'en-tête ; avec un padding, la roue de rafraîchissement tournerait derrière lui.
+ * `contentOffset` ne s'applique qu'au MONTAGE : le défilant ne doit être monté qu'une fois la
+ * hauteur de l'en-tête mesurée. Android n'a pas `contentInset` : padding + `progressViewOffset`.
+ */
+export const underHeaderScroll = (top: number, bottom = 0) =>
+  Platform.OS === 'ios'
+    ? {
+        contentInset: { top },
+        contentOffset: { x: 0, y: -top },
+        scrollIndicatorInsets: { top },
+        automaticallyAdjustContentInsets: false,
+        contentContainerStyle: { paddingBottom: bottom },
+      }
+    : { contentContainerStyle: { paddingTop: top, paddingBottom: bottom } };

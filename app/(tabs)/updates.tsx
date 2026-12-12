@@ -11,7 +11,8 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GlassSurface } from '../../components/GlassSurface';
 import BottomSheet from '../../components/BottomSheet';
 import CommunityPanel from '../../components/CommunityPanel';
 import FloatingSuggestions from '../../components/FloatingSuggestions';
@@ -19,7 +20,7 @@ import StoriesBar, { type StoriesBarHandle } from '../../components/StoriesBar';
 import { UserAvatar } from '../../components/UserAvatar';
 import { apiRequest } from '../../lib/api';
 import { setPendingFriendRequests } from '../../lib/friendRequests';
-import { TAB_BAR_CLEARANCE } from '../../lib/layout';
+import { TAB_BAR_CLEARANCE, underHeaderScroll } from '../../lib/layout';
 
 const NEXA = '#1E40AF';
 
@@ -42,44 +43,59 @@ export default function UpdatesScreen() {
   // Classement d'abord (demande du 12/12) : chaque passage pour les stories montre sa place.
   const [seg, setSeg] = useState<Segment>('community');
   const storiesRef = useRef<StoriesBarHandle>(null);
+  const insets = useSafeAreaInsets();
+  const [headerH, setHeaderH] = useState(0); // hauteur de l'en-tête flottant
 
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-zinc-950" edges={['top']}>
-      <View className="px-4 pt-3 pb-2">
-        <Text className="text-4xl font-bold text-nexa">{t('tabs.updates')}</Text>
+    <View className="flex-1 bg-white dark:bg-zinc-950">
+      {/* Contenu : défile SOUS l'en-tête en verre. Monté une fois la hauteur de l'en-tête connue
+          (le décalage initial d'iOS ne s'applique qu'au montage, voir `underHeaderScroll`). */}
+      {headerH > 0 &&
+        (seg === 'activity' ? (
+          <ActivityTab topInset={headerH} onStoriesRefresh={() => storiesRef.current?.refresh()} />
+        ) : (
+          <CommunityPanel topInset={headerH} />
+        ))}
+
+      {/* Partie fixe (titre, stories, segments) en verre dépoli : le contenu transparaît, flouté,
+          en passant dessous (demande du 12/12). Même surface que la barre de saisie du chat. */}
+      <View
+        style={{ position: 'absolute', top: 0, left: 0, right: 0 }}
+        onLayout={(e) => setHeaderH(Math.round(e.nativeEvent.layout.height))}
+      >
+        <GlassSurface radius={0} bordered={false} style={{ paddingTop: insets.top }}>
+          <View className="px-4 pt-3 pb-2">
+            <Text className="text-4xl font-bold text-nexa">{t('tabs.updates')}</Text>
+          </View>
+
+          {/* Stories — toujours en tête, hors du contenu qui défile. */}
+          <StoriesBar ref={storiesRef} />
+
+          {/* Segments Classement / Activité */}
+          <View className="flex-row px-4 py-3">
+            {(['community', 'activity'] as const).map((s) => {
+              const active = seg === s;
+              return (
+                <TouchableOpacity
+                  key={s}
+                  className={`flex-1 items-center py-2 rounded-full mx-1 ${active ? 'bg-nexa' : 'bg-gray-100/80 dark:bg-zinc-800/80'}`}
+                  onPress={() => setSeg(s)}
+                >
+                  <Text className={`text-base font-semibold ${active ? 'text-white' : 'text-gray-600 dark:text-zinc-300'}`}>
+                    {t(`updates.${s}`)}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <View className="h-px bg-black/5 dark:bg-white/10" />
+        </GlassSurface>
       </View>
-
-      {/* Stories — toujours en tête, hors du contenu qui défile. */}
-      <StoriesBar ref={storiesRef} />
-
-      {/* Segments Classement / Activité */}
-      <View className="flex-row px-4 py-3">
-        {(['community', 'activity'] as const).map((s) => {
-          const active = seg === s;
-          return (
-            <TouchableOpacity
-              key={s}
-              className={`flex-1 items-center py-2 rounded-full mx-1 ${active ? 'bg-nexa' : 'bg-gray-100 dark:bg-zinc-800'}`}
-              onPress={() => setSeg(s)}
-            >
-              <Text className={`text-base font-semibold ${active ? 'text-white' : 'text-gray-600 dark:text-zinc-300'}`}>
-                {t(`updates.${s}`)}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-
-      {seg === 'activity' ? (
-        <ActivityTab onStoriesRefresh={() => storiesRef.current?.refresh()} />
-      ) : (
-        <CommunityPanel />
-      )}
-    </SafeAreaView>
+    </View>
   );
 }
 
-function ActivityTab({ onStoriesRefresh }: { onStoriesRefresh: () => void }) {
+function ActivityTab({ onStoriesRefresh, topInset }: { onStoriesRefresh: () => void; topInset: number }) {
   const { t } = useTranslation();
   const router = useRouter();
   const [received, setReceived] = useState<RequestItem[]>([]);
@@ -142,7 +158,7 @@ function ActivityTab({ onStoriesRefresh }: { onStoriesRefresh: () => void }) {
 
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center">
+      <View className="flex-1 items-center justify-center" style={{ paddingTop: topInset }}>
         <ActivityIndicator size="large" color={NEXA} />
       </View>
     );
@@ -151,9 +167,10 @@ function ActivityTab({ onStoriesRefresh }: { onStoriesRefresh: () => void }) {
 
   return (
     <ScrollView
-      contentContainerStyle={{ paddingBottom: TAB_BAR_CLEARANCE }}
+      {...underHeaderScroll(topInset, TAB_BAR_CLEARANCE)}
       refreshControl={
         <RefreshControl
+          progressViewOffset={topInset}
           refreshing={refreshing}
           onRefresh={() => {
             setRefreshing(true);
