@@ -3500,8 +3500,25 @@ Son des notifications (21/10) :
   → PUBLIE le 12/12 par mise a jour a distance (canal preview, build 33, update 01a26bb1) apres
     retouches de la page (Classement seul + tiroirs, podium or/argent/bronze, jauge du jour, top 10).
   A FAIRE :
-    verifier que la mise a jour arrive sur le build 33 (identifiant a cote de la version, profil) ; tableau de bord (gel des comptes, reglages, export payout).
+    verifier que la mise a jour arrive sur le build 33 (identifiant a cote de la version, profil) ; payout (demandes IBAN + export, bouton « Paye »).
   ⚠️ Rien de natif : livrable par `eas update` sur le build 33.
+
+[EN COURS 12/12] TABLEAU DE BORD D'ADMINISTRATION (Mois 5, section 7 des reponses de Hakan).
+  → Backend (commit 629d0da, LOCAL, PAS POUSSE) : routes `/admin/*` (`src/modules/admin/`) — connexion
+    e-mail + mot de passe + code 2FA (TOTP RFC 6238, secret chiffre par ADMIN_TOTP_KEY, anti-rejeu,
+    5 essais / 15 min), statistiques (inscriptions, actifs, pays, villes, appels, messages, points),
+    signalements (a traiter / traites, aucune sanction), classement complet + GEL (recopie de mois en
+    mois), recherche et fiche utilisateur, reglages du parrainage a chaud, journal des actions.
+    Migration `admin_dashboard` (additive). Comptes : `npm run admin:create -- <e-mail>` seulement.
+    Teste : admin.js 46/46, points.js 56/56 (non-regression), parcours complet dans Chrome.
+  → Interface : depot PRIVE `~/github/nexa-admin` (Next.js 16, commit 5b14229, local, pas encore sur
+    GitHub ni Vercel). Voir son README.
+  A FAIRE :
+    creer le depot prive GitHub + projet Vercel (NEXA_API_URL) + admin.<domaine> ;
+    Railway : ADMIN_TOTP_KEY (la garder !) puis pousser le backend, puis creer le compte de Hakan ;
+    accompagner Hakan a la premiere connexion (application d'authentification) ;
+    ensuite : pins sponsorises (creation + stats), payout (IBAN, bouton « Paye » qui efface l'IBAN),
+    detection automatique des comptes suspects (gains rapides, meme appareil, comptes en serie).
 
 [A FAIRE avant le passage d'EAS a Xcode 27] UISCENE (iOS 27). Constate le 12/12 : une app compilee avec
   Xcode 27 (SDK 27) qui n'a pas adopte UIScene PLANTE au lancement sur iOS 27

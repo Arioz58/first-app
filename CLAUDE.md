@@ -48,6 +48,7 @@ Client : Hakan. Budget : 28 000€ (V1) + 6 000€ (V2) + 1 000€/mois maintena
 ```
 first-app/           → ce repo — app mobile React Native (Expo)
 first-app-backend/   → backend Node.js + Express (repo séparé, même machine)
+nexa-admin/          → Next.js 16 — tableau de bord d'administration (12/12/2026), dépôt **PRIVÉ** (lui seul ; les deux autres clients sont publics). Parle aux routes `/admin/*` du backend depuis son serveur (cookie httpOnly), connexion e-mail + mot de passe + 2FA
 first-app-web/       → Next.js — client web (Mois 3). Connexion par **QR** (le mobile approuve), liste + fil temps réel. Backend partagé. ⚠️ Son adresse est dans la liste CORS du backend (`src/lib/cors.ts`) : la changer = mettre à jour `CORS_ORIGINS` sur Railway
 ```
 
@@ -813,6 +814,16 @@ Règles validées avec Hakan et Berke (mémoire `points-classement-decisions`) :
 - **Classement mensuel** (`LeaderboardEntry` par mois) : ville **géocodée côté serveur en anglais** (`geocodePlace` : Turquie = province, sinon commune) depuis un relevé GPS ponctuel, coordonnées non gardées ; **ville figée pour le mois** ; égalité = premier arrivé (`reachedAt`) ; top 100 + mon rang ; `optOut` (réglage de Confidentialité) ; comptes `frozen` exclus (anti-triche, jamais supprimés). Visible partout, récompenses **TR et FR** seulement.
 - **App** : segment **Classement** de l'onglet Actus, ouvert par défaut et placé avant Activité (`components/CommunityPanel.tsx`, `lib/points.ts` ; clé i18n historique `updates.community`), code facultatif à l'inscription (`login.tsx` → `verify.tsx`), compteur « Points » au profil. Rien de natif.
 - Endpoints : `GET /points/me`, `GET /points/leaderboard?scope=city|country`, `POST /points/leaderboard/join` `{lat,lon}`, `PATCH /points/leaderboard/opt-out`, `POST /points/referrals/invite` `{phone}` (E.164), `POST /points/referrals/code` `{code}`. Tests : `~/tools/nexa-tests/points.js`.
+
+## Tableau de bord d'administration (Mois 5, 12 déc. 2026)
+
+Dépôt privé `nexa-admin` (README) + module backend `src/modules/admin/`. En français ; décisions de Hakan : **aucune sanction** (ni avertissement, ni suspension, ni bannissement) — les signalements remontent seulement ; le seul levier est le **gel au classement**.
+
+- **Accès** : modèles `AdminUser` / `AdminSession` / `AdminLog`. Comptes créés **uniquement** par `npm run admin:create -- <e-mail>` (backend). Mot de passe bcrypt + TOTP (secret chiffré AES-256-GCM avec **`ADMIN_TOTP_KEY`**, variable d'env : la changer rend les secrets illisibles → recréer les comptes). Anti-rejeu (`lastTotpStep`), 5 essais / 15 min par compte, réponse d'échec unique. Jeton opaque (empreinte SHA-256 en base), 12 h.
+- **Gel** : `LeaderboardProfile.frozen` (mois suivants, recopié par `createMonthEntry`) **et** `LeaderboardEntry.frozen` (mois en cours).
+- **« Actifs »** = connexion du jour de Nexa Points (`PointsEvent` daily_login) : pas d'historique avant le 12/12/2026. **Pays** = indicatif du numéro (`libphonenumber-js`), **villes** = profil (déclaratif).
+- Routes : `POST /admin/auth/login|logout`, `GET /admin/me`, `GET /admin/stats?days=`, `GET /admin/stats/distribution`, `GET /admin/reports?status=`, `PATCH /admin/reports/:id`, `GET /admin/leaderboard?country=&month=`, `PATCH /admin/leaderboard/:userId/freeze`, `GET /admin/users?q=`, `GET /admin/users/:id`, `GET|PATCH /admin/settings`, `GET /admin/logs`. Tests : `~/tools/nexa-tests/admin.js`.
+- ⏳ À venir : pins sponsorisés, payout, détection automatique des comptes suspects.
 
 ## Mises à jour à distance (`expo-updates`, 29 oct. 2026)
 
