@@ -549,7 +549,17 @@
     "opt_back_in": "Show me in the leaderboard again",
     "pts_one": "{{count}} pt",
     "pts_other": "{{count}} pts",
-    "empty": "Nobody has points yet this month."
+    "empty": "Nobody has points yet this month.",
+    "my_place": "My rank",
+    "rank_value": "#{{rank}}",
+    "invite_banner": "Invite a friend: +{{points}} pts",
+    "this_month": "Your points this month",
+    "join_teaser": "Your points already count! Join your city’s leaderboard to aim for this month’s rewards.",
+    "location_note": "Your location is only used to find your city and is not stored.",
+    "you": "{{name}} (you)",
+    "show_full": "Show full leaderboard",
+    "today_gauge": "Today (daily max)",
+    "cap_reached": "Daily maximum reached, come back tomorrow!"
   },
   "system": {
     "member_added": "{{by}} added {{who}}",

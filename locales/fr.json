@@ -549,7 +549,17 @@
     "opt_back_in": "Réapparaître dans le classement",
     "pts_one": "{{count}} pt",
     "pts_other": "{{count}} pts",
-    "empty": "Personne n’a encore de points ce mois-ci."
+    "empty": "Personne n’a encore de points ce mois-ci.",
+    "my_place": "Ma place",
+    "rank_value": "{{rank}}ᵉ",
+    "invite_banner": "Invite un ami : +{{points}} pts",
+    "this_month": "Tes points ce mois-ci",
+    "join_teaser": "Tes points comptent déjà ! Rejoins le classement de ta ville pour viser les récompenses du mois.",
+    "location_note": "Ta position sert seulement à trouver ta ville, elle n’est pas enregistrée.",
+    "you": "{{name}} (toi)",
+    "show_full": "Afficher le classement complet",
+    "today_gauge": "Aujourd'hui (max par jour)",
+    "cap_reached": "Maximum du jour atteint, reviens demain !"
   },
   "system": {
     "member_added": "{{by}} a ajouté {{who}}",

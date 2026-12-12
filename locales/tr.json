@@ -549,7 +549,17 @@
     "opt_back_in": "Sıralamada tekrar görün",
     "pts_one": "{{count}} puan",
     "pts_other": "{{count}} puan",
-    "empty": "Bu ay henüz kimsenin puanı yok."
+    "empty": "Bu ay henüz kimsenin puanı yok.",
+    "my_place": "Sıram",
+    "rank_value": "{{rank}}.",
+    "invite_banner": "Bir arkadaşını davet et: +{{points}} puan",
+    "this_month": "Bu ayki puanların",
+    "join_teaser": "Puanların şimdiden sayılıyor! Ayın ödüllerine ulaşmak için şehrinin sıralamasına katıl.",
+    "location_note": "Konumun yalnızca şehrini bulmak için kullanılır, kaydedilmez.",
+    "you": "{{name}} (sen)",
+    "show_full": "Tüm sıralamayı göster",
+    "today_gauge": "Bugün (günlük en fazla)",
+    "cap_reached": "Günlük sınıra ulaştın, yarın tekrar gel!"
   },
   "system": {
     "member_added": "{{by}}, {{who}} kişisini ekledi",

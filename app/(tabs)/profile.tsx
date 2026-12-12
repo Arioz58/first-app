@@ -30,6 +30,7 @@ import BottomSheet from '../../components/BottomSheet';
 import QrCode from '../../components/QrCode';
 import { toUploadableImage } from '../../lib/upload';
 import { fetchMyPoints } from '../../lib/points';
+import { MyPointsSheet } from '../../components/PointsSheets';
 import { apiRequest } from '../../lib/api';
 import { signOut } from '../../lib/signOut';
 import { ROUND } from '../../lib/radius';
@@ -176,6 +177,7 @@ export default function ProfileScreen() {
   const [user, setUser] = useState<User | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [points, setPoints] = useState<number | null>(null); // Nexa Points, total à vie
+  const [pointsOpen, setPointsOpen] = useState(false); // tiroir « Mes points »
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const soundsOn = useSoundsEnabled();
@@ -553,7 +555,7 @@ export default function ProfileScreen() {
               />
               <StatItem value={stats?.groups ?? 0} label={t('profile_stats.groups')} onPress={() => router.navigate('/(tabs)' as any)} />
               <StatItem value={stats?.stories ?? 0} label={t('profile_stats.stories')} onPress={() => router.navigate('/(tabs)/updates' as any)} />
-              <StatItem value={points ?? 0} label={t('profile_stats.points')} onPress={() => router.navigate('/(tabs)/updates' as any)} />
+              <StatItem value={points ?? 0} label={t('profile_stats.points')} onPress={() => setPointsOpen(true)} />
             </View>
           </View>
         </View>
@@ -786,6 +788,15 @@ export default function ProfileScreen() {
         />
         <View className="h-6" />
       </BottomSheet>
+
+      {/* Nexa Points : total, gain du jour, barème, parrainage (compteur « Points » ci-dessus). */}
+      <MyPointsSheet
+        visible={pointsOpen}
+        onClose={() => {
+          setPointsOpen(false);
+          fetchMyPoints().then((p) => setPoints(p.total)).catch(() => {});
+        }}
+      />
     </SafeAreaView>
   );
 }

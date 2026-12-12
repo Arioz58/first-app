@@ -13,6 +13,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
+import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import { claimRecede, releaseRecede, sheetRecede } from "../lib/sheetRecede";
 
 // Ressort partagé de tous les drawers de l'app (identique au « Vu par » des stories).
@@ -41,6 +42,11 @@ type Props = {
    * qui laisse un modal fantôme qui capte les touches et fige l'app.
    */
   onClosed?: () => void;
+  /**
+   * La feuille remonte au-dessus du clavier (champ de saisie dedans). Opt-in : les feuilles
+   * existantes ne bougent pas. Position du clavier lue nativement image par image, comme le chat.
+   */
+  avoidKeyboard?: boolean;
   children: ReactNode;
 };
 
@@ -55,8 +61,10 @@ export default function BottomSheet({
   height,
   backdropOpacity = 0.55,
   onClosed,
+  avoidKeyboard = false,
   children,
 }: Props) {
+  const keyboard = useReanimatedKeyboardAnimation();
   const [rendered, setRendered] = useState(false);
   const renderedRef = useRef(false);
   const opened = useRef(false);
@@ -161,7 +169,8 @@ export default function BottomSheet({
   };
 
   const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: sheetY.value }],
+    // `keyboard.height` est NÉGATIF clavier ouvert : la feuille monte d'autant.
+    transform: [{ translateY: sheetY.value + (avoidKeyboard ? keyboard.height.value : 0) }],
   }));
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: Math.max(0, 1 - sheetY.value / sheetH.value) * backdropOpacity,
