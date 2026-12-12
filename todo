@@ -3500,3 +3500,19 @@ Son des notifications (21/10) :
   A FAIRE :
     controle en direct sur telephone ; tableau de bord (gel des comptes, reglages, export payout).
   ⚠️ Rien de natif : livrable par `eas update` sur le build 33.
+
+[A FAIRE avant le passage d'EAS a Xcode 27] UISCENE (iOS 27). Constate le 12/12 : une app compilee avec
+  Xcode 27 (SDK 27) qui n'a pas adopte UIScene PLANTE au lancement sur iOS 27
+  (`UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`, EXC_BREAKPOINT). Le build 33 (EAS,
+  Xcode 26.0) n'est PAS concerne ; seules les compilations locales (Xcode 27.2) le sont.
+  → Correctif LOCAL en place dans `ios/` (gitignore, efface par `prebuild --clean`) :
+    `UIApplicationSceneManifest` dans Info.plist + `SceneDelegate` en fin d'AppDelegate.swift qui
+    ACCUEILLE la fenetre deja creee (React Native reste demarre dans didFinishLaunching : appel
+    decroche ecran verrouille = aucune scene connectee).
+  A FAIRE : en faire un config plugin (`plugins/withSceneLifecycle.js`). ⚠️ Change l'empreinte native
+    → nouveau build obligatoire, la mise a jour a distance n'atteindra plus les builds precedents.
+    A tester alors : lien `nexa://` app fermee (peut arriver avant que le JS l'ecoute), notification
+    app tuee, appel decroche ecran verrouille, retour au premier plan (AppState).
+  Autre bug local lie : `npx expo run:ios --device` (Expo CLI 54.0.23 + Xcode 27.2) compile mais
+    echoue a l'installation (« Cannot convert object to primitive value ») → installer avec
+    `xcrun devicectl device install app --device <UDID> <Nexa.app>`.
