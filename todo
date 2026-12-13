@@ -3546,8 +3546,9 @@ Son des notifications (21/10) :
     (`app/points-past.tsx`, podium anime `components/PastMonth.tsx`) ; page « Mes points »
     (`app/points-history.tsx`) ; formulaire de demande (`components/RewardClaim.tsx`).
     Verifie sur simulateur avec un mois de novembre fictif (60 comptes, serveur sous horloge decalee).
-  A FAIRE : Railway → PAYOUT_KEY et ADMIN_TOTP_KEY (NE PLUS LES CHANGER ensuite) ; publier l'app par
-    mise a jour a distance APRES le deploiement du backend ; Hakan : repartition definitive TR / FR
+  → Backend POUSSE et DEPLOYE le 13/12 (c91643f) ; app PUBLIEE le 13/12 par mise a jour a distance
+    (canal preview, iOS, update 01a26fb1).
+  A FAIRE : Railway → PAYOUT_KEY et ADMIN_TOTP_KEY (NE PLUS LES CHANGER ensuite) ; Hakan : repartition definitive TR / FR
     et adresse e-mail pour les demandes de paiement ; liste « A TESTER SUR TESTFLIGHT » ci-dessus.
 
 [A FAIRE avant le passage d'EAS a Xcode 27] UISCENE (iOS 27). Constate le 12/12 : une app compilee avec
