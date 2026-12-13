@@ -44,6 +44,8 @@ export type Leaderboard =
       cityName: string;
       countryCode: string;
       rewardsEligible: boolean;
+      /** Taille du top récompensé (réglage serveur). Absent d'un serveur plus ancien. */
+      rewardWinners?: number;
       optOut: boolean;
       top: LeaderboardRow[];
       me: { points: number; rank: number | null };
@@ -103,3 +105,107 @@ export const joinLeaderboard = async (): Promise<JoinOutcome> => {
 /** Drapeau emoji d'un code pays ISO (« TR » → 🇹🇷). */
 export const flagOf = (cc: string) =>
   /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : '';
+
+// ─── Récompenses du classement (13/12/2026) ────────────────────────────────────────────────
+// Désignées par le serveur à la clôture du mois ; demande du 1er au 10 du mois suivant.
+
+export type MyReward = {
+  id: string;
+  month: string;
+  countryCode: string;
+  rank: number;
+  amountCents: number;
+  currency: string;
+  status: 'available' | 'requested' | 'paid';
+  deadline: string; // « 2027-01-10 », dernier jour inclus (heure de Paris)
+  /** Jours restants pour demander, aujourd'hui compris (1 = dernier jour). Absent d'un serveur ancien. */
+  daysLeft?: number;
+  requestedAt: string | null;
+  paidAt: string | null;
+};
+
+/** ⚠️ Jamais bloquant : un serveur qui ne connaît pas encore la route = pas de récompense. */
+export const fetchMyReward = () =>
+  apiRequest<{ reward: MyReward | null }>('/points/rewards/me')
+    .then((r) => r.reward ?? null)
+    .catch(() => null);
+
+export const requestReward = (
+  id: string,
+  body: { firstName: string; lastName: string; iban: string; residenceCountry: string },
+) => apiRequest<{ ok: true }>(`/points/rewards/${id}/request`, { method: 'POST', body });
+
+/** Contrôle local de l'IBAN (clé modulo 97), pour prévenir AVANT l'envoi. Le serveur revérifie. */
+export const isValidIban = (raw: string) => {
+  const iban = raw.replace(/[\s-]/g, '').toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) return false;
+  let rest = 0;
+  for (const ch of iban.slice(4) + iban.slice(0, 4)) {
+    const v = ch >= 'A' ? String(ch.charCodeAt(0) - 55) : ch;
+    for (const d of v) rest = (rest * 10 + Number(d)) % 97;
+  }
+  return rest === 1;
+};
+
+/** « FR7630006000… » → « FR76 3000 6000 … » (groupes de 4, comme sur un RIB). */
+export const formatIban = (raw: string) =>
+  raw
+    .replace(/[^A-Za-z0-9]/g, '')
+    .toUpperCase()
+    .replace(/(.{4})/g, '$1 ')
+    .trim();
+
+// ─── Mois en cours / mois écoulé (13/12/2026) ──────────────────────────────────────────────
+// But : que personne ne confonde le mois qui se joue et celui qui vient de finir.
+
+/** « 2026-12 » → « décembre 2026 » (milieu de phrase) ou « Décembre 2026 » (titre). */
+export const monthName = (key: string, lang: string, title = false) => {
+  const s = new Date(`${key}-15T12:00:00`).toLocaleDateString(lang, { month: 'long', year: 'numeric' });
+  return title ? s.charAt(0).toLocaleUpperCase(lang) + s.slice(1) : s;
+};
+
+export type FinalBoard =
+  | { open: false; month: string }
+  | { open: true; month: string; enrolled: false }
+  | {
+      open: true;
+      month: string;
+      enrolled: true;
+      countryCode: string;
+      rewardWinners: number;
+      top: LeaderboardRow[];
+      me: { points: number; rank: number | null };
+    };
+
+/** Classement final du mois écoulé (du 1er au 10). Serveur ancien ou erreur = pas d'onglet. */
+export const fetchFinalBoard = () =>
+  apiRequest<FinalBoard>('/points/leaderboard/final').catch(() => null);
+
+export type PointsItem = {
+  id: string;
+  action: 'daily_login' | 'profile_complete' | 'referral_sponsor' | 'referral_referee' | string;
+  points: number;
+  full: number;
+  status: 'earned' | 'partial' | 'refused';
+  reason: 'daily_cap' | 'referral_expired' | null;
+  at: string;
+  peer: string | null;
+  progress: { done: number; needed: number } | null;
+};
+export type PointsPending = {
+  id: string;
+  role: 'sponsor' | 'referee';
+  peer: string;
+  points: number;
+  progress: { done: number; needed: number };
+  until: string;
+};
+export type PointsHistory = {
+  month: string;
+  total: number;
+  dailyCap: number;
+  items: PointsItem[];
+  pending: PointsPending[];
+};
+
+export const fetchPointsHistory = () => apiRequest<PointsHistory>('/points/history');

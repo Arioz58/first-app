@@ -825,6 +825,14 @@ Dépôt privé `nexa-admin` (README) + module backend `src/modules/admin/`. En f
 - Routes : `POST /admin/auth/login|logout`, `GET /admin/me`, `GET /admin/stats?days=`, `GET /admin/stats/distribution`, `GET /admin/reports?status=`, `PATCH /admin/reports/:id`, `GET /admin/leaderboard?country=&month=`, `PATCH /admin/leaderboard/:userId/freeze`, `GET /admin/users?q=`, `GET /admin/users/:id`, `GET|PATCH /admin/settings`, `GET /admin/logs`. Tests : `~/tools/nexa-tests/admin.js`.
 - ⏳ À venir : pins sponsorisés, payout, détection automatique des comptes suspects.
 
+## Récompenses du classement et mois écoulé (Mois 5, 13 déc. 2026)
+
+- **Backend** `src/modules/points/rewards.service.ts` : à la clôture du mois (tâche horaire `runRewardsHousekeeping`, et à la lecture), le top N de chaque pays récompensé reçoit une `Reward` selon l'`AppSetting` `reward_config` (défaut **25 + 25 à 20 €**, TR et FR, réglable dans le tableau de bord). Marque `rewards_closed:<mois>` sous `pg_advisory_xact_lock` : une clôture par mois. Demande **du 1er au 10** du mois suivant (heure de Paris) : nom, prénom, IBAN (clé modulo 97) **chiffré par `PAYOUT_KEY`** et effacé au clic « Payé ». Gel au classement = récompense annulée (le dégel ne la rétablit pas).
+- ⚠️ `PAYOUT_KEY` et `ADMIN_TOTP_KEY` ne doivent **plus jamais changer** une fois en production : IBAN et secrets 2FA deviendraient illisibles. Absentes, la demande répond 503 et la connexion admin échoue ; le serveur démarre quand même.
+- **Routes app** : `GET /points/rewards/me` (récompense du mois écoulé + `daysLeft`, calculé serveur), `POST /points/rewards/:id/request`, `GET /points/leaderboard/final` (classement final par pays, **du 1er au 10 seulement**, sinon `{ open: false }` ; même ordre que la clôture), `GET /points/history` (mes points du mois : obtenus, réduits ou refusés par le plafond, parrainages en cours ou expirés — le gel n'y apparaît jamais).
+- **App** (segment Classement, une seule colonne — les onglets de mois ont été essayés puis abandonnés : trop d'onglets) : du 1er au 10, « **Résultat : <mois>** » (carte dorée + badge « X jours restants ! », ou ligne simple) **au-dessus** de « **En cours : <mois>** ». Toujours le mois **et** l'année (`monthName`), pour ne pas confondre les deux mois. Appui → `app/points-past.tsx` (podium animé `components/PastMonth.tsx`, places 4-10 en grand) ; carte du mois → `app/points-history.tsx`. Notification `data.type = 'reward'` → onglet Actus.
+- Tests : `~/tools/nexa-tests/rewards.js` (horloge décalée `fakeclock.js`). ⚠️ `cleanup.js` supprime **tous** les comptes `+3369999…` : ne pas créer de comptes de démo sous ce préfixe s'ils doivent survivre aux tests.
+
 ## Mises à jour à distance (`expo-updates`, 29 oct. 2026)
 
 Le JS d'un build peut être remplacé **sans nouveau build ni validation Apple** : correction en quelques minutes au lieu d'un à deux jours.

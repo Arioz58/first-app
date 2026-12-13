@@ -3474,6 +3474,17 @@ Nexa Points (09/12) :
   [ ] Rejoindre le classement (permission de position) depuis Istanbul/Paris : bonne ville,
       bon pays, drapeau ; se retirer dans Confidentialite → disparait, garde ses points.
   [ ] Android : tout ce qui precede.
+Recompenses et mois ecoule (13/12) — a tester du 1er au 10 janvier (cloture de decembre) :
+  [ ] Gagnant : en tete du Classement, « Resultat : Decembre 2026 », carte doree avec le badge
+      « X jours restants ! » ; « Recevoir ma recompense » → formulaire (IBAN) → « Demande envoyee ».
+  [ ] Non gagnant : ligne grise « Tu as fini Ne… » ; appui → page du mois ecoule.
+  [ ] Page du mois ecoule : le podium monte du sol (3e, 2e, 1er), points qui defilent, vibration
+      legere a l'arrivee du 1er ; appui sur une place = leger rebond puis profil (photo masquee
+      si la personne l'a reglee ainsi).
+  [ ] « Voir le detail » de la carte du mois en cours → Mes points : obtenus, en cours (parrainage
+      X / 7 jours), refuses (plafond du jour, parrainage expire), du plus ancien au plus recent.
+  [ ] Notification « recompense » recue → ouvre l'onglet Actus.
+  [ ] Android : tout ce qui precede (badge rouge qui deborde du bord de la carte, vibration).
 Son des notifications (21/10) :
   [ ] Choisir un son dans le profil → une notification recue app FERMEE sonne avec ce son
       (le son ne se teste pas sur simulateur : pas de push).
@@ -3519,6 +3530,25 @@ Son des notifications (21/10) :
     accompagner Hakan a la premiere connexion (application d'authentification) ;
     ensuite : pins sponsorises (creation + stats), payout (IBAN, bouton « Paye » qui efface l'IBAN),
     detection automatique des comptes suspects (gains rapides, meme appareil, comptes en serie).
+
+[EN COURS 13/12] RECOMPENSES DU CLASSEMENT + MOIS ECOULE / MOIS EN COURS (Mois 5).
+  → Backend : modele `Reward` (migration `rewards`), cloture du mois precedent (tache horaire, top N
+    par pays selon le reglage `reward_config` : 25 + 25 a 20 EUR, TR et FR), demande du 1er au 10
+    du mois suivant (IBAN verifie modulo 97, chiffre par PAYOUT_KEY, efface au paiement), gel =
+    recompense annulee, notification push aux gagnants. Routes app : `GET /points/rewards/me`
+    (+ `daysLeft`), `POST /points/rewards/:id/request`, `GET /points/leaderboard/final` (classement
+    final du mois ecoule, du 1er au 10 seulement), `GET /points/history` (detail du mois : obtenus,
+    en cours, refuses). Tableau de bord : page Recompenses (IBAN masque / en clair journalise, export
+    CSV, Paye / Annuler / Retablir) + reglage du nombre de gagnants et du montant par pays.
+    Teste : rewards.js 47/47 (horloge decalee `fakeclock.js`), points.js 56/56, admin.js 46/46.
+  → App : en tete du Classement, du 1er au 10, « Resultat : <mois> » (carte doree + badge « X jours
+    restants ! », ou ligne simple) au-dessus de « En cours : <mois> » ; page du mois ecoule
+    (`app/points-past.tsx`, podium anime `components/PastMonth.tsx`) ; page « Mes points »
+    (`app/points-history.tsx`) ; formulaire de demande (`components/RewardClaim.tsx`).
+    Verifie sur simulateur avec un mois de novembre fictif (60 comptes, serveur sous horloge decalee).
+  A FAIRE : Railway → PAYOUT_KEY et ADMIN_TOTP_KEY (NE PLUS LES CHANGER ensuite) ; publier l'app par
+    mise a jour a distance APRES le deploiement du backend ; Hakan : repartition definitive TR / FR
+    et adresse e-mail pour les demandes de paiement ; liste « A TESTER SUR TESTFLIGHT » ci-dessus.
 
 [A FAIRE avant le passage d'EAS a Xcode 27] UISCENE (iOS 27). Constate le 12/12 : une app compilee avec
   Xcode 27 (SDK 27) qui n'a pas adopte UIScene PLANTE au lancement sur iOS 27

@@ -340,6 +340,9 @@ export default function RootLayout() {
   const checkedRef = useRef(false);
   // Conversation à ouvrir dès que le navigateur existe (voir `open` ci-dessous).
   const pendingChat = useRef<Record<string, string> | null>(null);
+  // Notification de récompense (13/12) : ouvre l'onglet Actus, dont le segment par défaut est
+  // le Classement, où se trouve la carte de la récompense. Même mise de côté au lancement à froid.
+  const pendingRewards = useRef(false);
   /**
    * « Suis-je déjà dans le parcours de connexion ? », lisible depuis le handler de session
    * expirée — lui est posé une fois pour toutes et ne verrait jamais changer une valeur
@@ -354,6 +357,11 @@ export default function RootLayout() {
   // se contentait de lancer l'app sur son dernier écran, sans mener à la conversation.
   useEffect(() => {
     const open = (data?: Record<string, unknown>) => {
+      if (data?.type === "reward") {
+        if (!checkedRef.current) pendingRewards.current = true;
+        else router.navigate("/(tabs)/updates" as any);
+        return;
+      }
       const conversationId = data?.conversationId;
       if (typeof conversationId !== "string") return;
       // La notification porte deja le nom et la photo affiches (`displayName` /
@@ -416,6 +424,10 @@ export default function RootLayout() {
   // Ouverture différée : le navigateur vient d'être monté, la conversation mise de côté
   // pendant le lancement peut enfin s'ouvrir.
   useEffect(() => {
+    if (checked && pendingRewards.current) {
+      pendingRewards.current = false;
+      router.navigate("/(tabs)/updates" as any);
+    }
     if (!checked || !pendingChat.current) return;
     const params = pendingChat.current;
     pendingChat.current = null;
@@ -654,6 +666,14 @@ export default function RootLayout() {
         options={{ headerShown: false, animation: "slide_from_right" }}
       />
       <Stack.Screen name="requests" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="points-past"
+        options={{ headerShown: false, animation: "slide_from_right" }}
+      />
+      <Stack.Screen
+        name="points-history"
+        options={{ headerShown: false, animation: "slide_from_right" }}
+      />
       <Stack.Screen
         name="archived"
         options={{ headerShown: false, animation: "slide_from_right" }}
