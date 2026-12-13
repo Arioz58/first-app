@@ -3524,9 +3524,10 @@ Son des notifications (21/10) :
     Teste : admin.js 46/46, points.js 56/56 (non-regression), parcours complet dans Chrome.
   → Interface : depot PRIVE `~/github/nexa-admin` (Next.js 16, commit 5b14229, local, pas encore sur
     GitHub ni Vercel). Voir son README.
+  → EN SERVICE le 13/12 : backend deploye (ADMIN_TOTP_KEY et PAYOUT_KEY sur Railway), depot prive
+    GitHub + projet Vercel (adresse dans le README de nexa-admin), compte de Berke cree, connexion OK.
   A FAIRE :
-    creer le depot prive GitHub + projet Vercel (NEXA_API_URL) + admin.<domaine> ;
-    Railway : ADMIN_TOTP_KEY (la garder !) puis pousser le backend, puis creer le compte de Hakan ;
+    admin.<domaine> le jour du nom de domaine ; creer le compte de Hakan (attend son e-mail) ;
     accompagner Hakan a la premiere connexion (application d'authentification) ;
     ensuite : pins sponsorises (creation + stats), payout (IBAN, bouton « Paye » qui efface l'IBAN),
     detection automatique des comptes suspects (gains rapides, meme appareil, comptes en serie).
