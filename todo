@@ -3549,8 +3549,15 @@ Son des notifications (21/10) :
     Verifie sur simulateur avec un mois de novembre fictif (60 comptes, serveur sous horloge decalee).
   → Backend POUSSE et DEPLOYE le 13/12 (c91643f) ; app PUBLIEE le 13/12 par mise a jour a distance
     (canal preview, iOS, update 01a26fb1).
-  A FAIRE : Railway → PAYOUT_KEY et ADMIN_TOTP_KEY (NE PLUS LES CHANGER ensuite) ; Hakan : repartition definitive TR / FR
-    et adresse e-mail pour les demandes de paiement ; liste « A TESTER SUR TESTFLIGHT » ci-dessus.
+  → 14/12, onglet Recompenses du tableau de bord : fichier de virements SEPA (France ; Turquie hors
+    SEPA = virement manuel), « Marquer comme payees » en lot, fenetres de confirmation, annulation
+    avec motif, menu des mois, echeance « Plus que N jours », rappel push automatique le 8, IBAN
+    revele ligne par ligne, CSV protege contre les formules, historique sur la fiche utilisateur.
+    Teste en local dans Chrome (serveur sous horloge decalee) ; fichier SEPA valide par le XSD officiel.
+    NON TESTE : reception du rappel sur un vrai telephone ; import du fichier dans la banque de Hakan.
+  A FAIRE : Railway → PAYOUT_KEY et ADMIN_TOTP_KEY (NE PLUS LES CHANGER ensuite) ; Hakan : repartition definitive TR / FR,
+    compte de paiement (titulaire, IBAN, BIC) a saisir dans Reglages, et adresse e-mail pour les demandes
+    de paiement (pas d'e-mail envoye tant qu'il n'y a ni adresse ni service d'envoi) ; liste « A TESTER SUR TESTFLIGHT » ci-dessus.
 
 [A FAIRE avant le passage d'EAS a Xcode 27] UISCENE (iOS 27). Constate le 12/12 : une app compilee avec
   Xcode 27 (SDK 27) qui n'a pas adopte UIScene PLANTE au lancement sur iOS 27
