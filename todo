@@ -3526,9 +3526,18 @@ Son des notifications (21/10) :
     GitHub ni Vercel). Voir son README.
   → EN SERVICE le 13/12 : backend deploye (ADMIN_TOTP_KEY et PAYOUT_KEY sur Railway), depot prive
     GitHub + projet Vercel (adresse dans le README de nexa-admin), compte de Berke cree, connexion OK.
+  → 14-15/12 : barre laterale retractable d'apres la maquette Figma (repliee par defaut, ⌘B, icones
+    Solar pleines, avatar illustre + menu du compte), choix du theme Systeme / Clair / Sombre (garde
+    par navigateur, applique avant l'affichage), onglet Recompenses en GLOBE par defaut (d3-geo,
+    pastilles par pays, panneau de detail ; Liste sur demande).
+  → 15/12 : compte de Hakan cree. Double authentification DESACTIVABLE par compte (`AdminUser.totpEnabled`,
+    migration `admin_totp_optional`) : sans elle, session ouverte des le mot de passe. Desactivee pour
+    les deux comptes a la demande de Berke (Hakan bloquait sur le code). Reactivable par chacun dans
+    Reglages › Securite de mon compte (QR code, activee seulement apres un code valide ; desactiver =
+    mot de passe + code). Teste en local dans Chrome.
   A FAIRE :
-    admin.<domaine> le jour du nom de domaine ; creer le compte de Hakan (attend son e-mail) ;
-    accompagner Hakan a la premiere connexion (application d'authentification) ;
+    admin.<domaine> le jour du nom de domaine ; convaincre Hakan de REACTIVER la double authentification
+    (le tableau de bord donne acces aux IBAN) ;
     ensuite : pins sponsorises (creation + stats), payout (IBAN, bouton « Paye » qui efface l'IBAN),
     detection automatique des comptes suspects (gains rapides, meme appareil, comptes en serie).
 
@@ -3555,6 +3564,14 @@ Son des notifications (21/10) :
     revele ligne par ligne, CSV protege contre les formules, historique sur la fiche utilisateur.
     Teste en local dans Chrome (serveur sous horloge decalee) ; fichier SEPA valide par le XSD officiel.
     NON TESTE : reception du rappel sur un vrai telephone ; import du fichier dans la banque de Hakan.
+  → 15/12, DEMO POUR HAKAN EN PRODUCTION : ~360 comptes fictifs (classements de novembre et decembre,
+    recompenses de novembre, parrainages, gels, signalements), Hakan gagnant de novembre. Retrait en une
+    commande (script et fichier de suivi hors depot, voir la memoire « demo-prod-hakan »).
+    + MODE DEMONSTRATION (backend e918023) : reglage `demo_window` { users, day, until } — pour ces
+    comptes seulement, la fenetre du 1er au 10 est vue OUVERTE (resultat du mois ecoule, carte de
+    gagnant, demande de recompense). Actif pour Hakan et Berke jusqu'au 31/12.
+    ⚠️ RETIRER LA DEMO AVANT LE STORE, et avant de payer quoi que ce soit en janvier : la cloture du
+    1er janvier designera surtout des comptes fictifs.
   A FAIRE : Railway → PAYOUT_KEY et ADMIN_TOTP_KEY (NE PLUS LES CHANGER ensuite) ; Hakan : repartition definitive TR / FR,
     compte de paiement (titulaire, IBAN, BIC) a saisir dans Reglages, et adresse e-mail pour les demandes
     de paiement (pas d'e-mail envoye tant qu'il n'y a ni adresse ni service d'envoi) ; liste « A TESTER SUR TESTFLIGHT » ci-dessus.
