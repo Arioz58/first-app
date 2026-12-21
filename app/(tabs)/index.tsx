@@ -1085,8 +1085,11 @@ export default function ConversationsScreen() {
          * en HAUTEUR. La liste en dessous n'ayant pas de `flex`, il récupérait tout le reste :
          * une bande vide sous les puces, d'autant plus grande que la liste était courte — le
          * gap grandissait donc en passant sur un filtre qui montre moins de conversations.
+         * ⚠️ `flexShrink: 0` aussi (21/12) : un `ScrollView` RÉTRÉCIT aussi par défaut. Quand la
+         * liste dessous déborde de l'écran (la ligne du pin sponsorisé suffisait à la faire
+         * déborder), la colonne reprenait sa place sur les deux, et les puces s'écrasaient.
          */
-        style={{ flexGrow: 0 }}
+        style={{ flexGrow: 0, flexShrink: 0 }}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, alignItems: 'center' }}
       >
         {FILTERS.map((f) => {
