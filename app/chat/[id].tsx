@@ -22,6 +22,7 @@ import Animated, {
   withTiming,
   withDelay,
   useReducedMotion,
+  Easing,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import * as Clipboard from 'expo-clipboard';
@@ -385,16 +386,9 @@ const sameGroup = (a?: Message, b?: Message) =>
   new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() < GROUP_WINDOW_MS;
 
 
-// Deux ressorts par bulle plutôt qu'un : le déplacement et l'échelle n'arrivent pas au même
-// rythme, ce qui donne de la matière à l'entrée — un ressort unique produit un mouvement
-// plat, tout part et s'arrête ensemble.
-// ⚠️ ÉCHELLE SANS REBOND (21/12, règle « pas d'overshoot ») : son amortissement est au-dessus
-// du seuil critique (2·√(raideur·masse) ≈ 27 et 24), elle se pose sans dépasser 100 %.
-// Elle avait un « petit pop » (amortissement 12-13) : ne pas y revenir.
-const SPRING_MINE = {
-  pos: { damping: 16, stiffness: 260, mass: 0.6 }, // envoi : vif, il doit se sentir
-  scale: { damping: 28, stiffness: 300, mass: 0.6 },
-};
+// Réception : deux ressorts (déplacement et échelle) qui n'arrivent pas au même rythme.
+// ⚠️ ÉCHELLE SANS REBOND (21/12, règle « pas d'overshoot ») : amortissement au-dessus du seuil
+// critique (2·√(raideur·masse) ≈ 24). L'envoi, lui, n'utilise plus de ressort (voir `MessageEnter`).
 const SPRING_THEIRS = {
   pos: { damping: 17, stiffness: 200, mass: 0.7 }, // réception : plus posée, jamais brusque
   scale: { damping: 26, stiffness: 210, mass: 0.7 },
@@ -558,16 +552,25 @@ function MessageEnter({
     }
     pos.value = 0;
     sc.value = 0;
-    const spring = isMe ? SPRING_MINE : SPRING_THEIRS;
-    pos.value = withSpring(1, spring.pos);
-    sc.value = withSpring(1, spring.scale);
+    /**
+     * Envoi (21/12, demande de Berke) : arrivée SIMPLE — la bulle monte de quelques pixels en
+     * apparaissant, en durée fixe, sans ressort ni changement de taille. Un « vol » façon
+     * iMessage depuis la zone de saisie a été essayé et abandonné le même jour (trop fragile).
+     */
+    if (isMe) {
+      pos.value = withTiming(1, { duration: 240, easing: Easing.out(Easing.cubic) });
+      sc.value = 1;
+      return;
+    }
+    pos.value = withSpring(1, SPRING_THEIRS.pos);
+    sc.value = withSpring(1, SPRING_THEIRS.scale);
   }, [messageId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const anim = useAnimatedStyle(() => ({
     // Fade plus rapide que le déplacement : la bulle est lisible avant d'être posée.
     opacity: Math.min(1, pos.value * 2.4),
     transform: isMe
-      ? [{ translateY: 16 * (1 - pos.value) }, { scale: (0.86 + 0.14 * sc.value) * press.value }]
+      ? [{ translateY: 12 * (1 - pos.value) }, { scale: press.value }]
       : [
           // Reçue : arrive en diagonale depuis son coin d'ancrage, pas d'un simple côté.
           { translateX: -10 * (1 - pos.value) },

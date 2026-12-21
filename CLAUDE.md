@@ -600,6 +600,7 @@ Le défilement était piloté par **9 refs** lues et écrites depuis **16 endroi
 - **Bulle « en train d'écrire »** en bas du fil (`components/TypingBubble.tsx`, dans le `ListFooterComponent`) : complète le sous-titre de l'en-tête, nomme qui écrit en groupe (`typingUserId`, effacé aussi à l'arrivée de son message). Démo locale : `node ~/tools/nexa-tests/typing-demo.js` (UserB écrit à UserA pendant 60 s).
 - **Appui sur une bulle** : elle s'enfonce à 97 % après 90 ms (`press` dans `MessageEnter`, géré par le `LongPress` RNGH — jamais un `Pressable`). Le délai évite qu'un défilement fasse tressaillir la bulle touchée.
 - **Bouton envoi / micro** (`components/SendMicButton.tsx`) : icônes croisées (fondu + échelle), bouton qui s'enfonce à l'envoi. Durées fixes.
+- **Arrivée d'un message envoyé** : simple montée de 12 px en fondu, 240 ms, sans ressort ni échelle. Un vol façon iMessage depuis la zone de saisie a été essayé puis abandonné (trop fragile : texte recoupé, double bulle).
 - **Échelle d'entrée des bulles sans rebond** : amortissement au-dessus du seuil critique (`SPRING_MINE`/`SPRING_THEIRS`).
 - **« Réduire les animations »** (`useReducedMotion`) respecté par ces animations et l'entrée des bulles.
 - **Liste des discussions** : surlignage à l'appui (`Pressable`, `unstable_pressDelay` 90 ms), libellé lecteur d'écran (`conv_a11y.*`). Cascade d'apparition des lignes essayée puis retirée (demande de Berke).
