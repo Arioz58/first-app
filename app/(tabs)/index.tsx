@@ -35,6 +35,8 @@ import { UserAvatar } from '../../components/UserAvatar';
 import { ConversationRow } from '../../components/ConversationRow';
 import { isMissedCall, type CallInfo } from '../../lib/callHistory';
 import { ConversationSwipe } from '../../components/ConversationSwipe';
+import { SponsoredCarousel } from '../../components/SponsoredCarousel';
+import { loadPins, type SponsoredPin } from '../../lib/sponsored';
 
 const NEXA = '#1E40AF';
 
@@ -124,6 +126,14 @@ type Message = {
   call?: CallInfo | null;
 };
 type Member = { userId: string; user: { id: string; name: string; photoUrl: string | null } };
+/**
+ * Pins sponsorisés (21/12) : la rangée prend place APRÈS les `SPONSORED_SLOT` premières
+ * conversations (comme sur la maquette validée par Hakan), sur le filtre « Toutes » seulement.
+ */
+const SPONSORED_SLOT = 2;
+const SPONSORED_ROW = { id: '__sponsored__', sponsored: true as const };
+type SponsoredRow = typeof SPONSORED_ROW;
+
 type Conversation = {
   id: string;
   type: 'direct' | 'group';
@@ -174,6 +184,12 @@ export default function ConversationsScreen() {
    */
   const cachedConversations = readCache<Conversation[]>(CACHE_CONVERSATIONS);
   const [conversations, setConversations] = useState<Conversation[]>(cachedConversations ?? []);
+  const [pins, setPins] = useState<SponsoredPin[]>([]);
+  // La rangée sponsorisée est-elle à l'écran ? (un affichage ne compte que si elle l'est)
+  const [pinsOnScreen, setPinsOnScreen] = useState(false);
+  const onListViewable = useRef(({ viewableItems }: { viewableItems: { item: unknown }[] }) => {
+    setPinsOnScreen(viewableItems.some((v) => (v.item as SponsoredRow).id === SPONSORED_ROW.id));
+  }).current;
   const [loading, setLoading] = useState(cachedConversations === null);
   const [refreshing, setRefreshing] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -425,6 +441,7 @@ export default function ConversationsScreen() {
         currentUserIdRef.current = id;
       });
       fetchConversations();
+      loadPins('list').then(setPins);
       // ⚠️ Rechargés au focus comme la liste : un filtre créé depuis un autre appareil doit
       // apparaître ici. Échec silencieux — sans filtres, la barre garde ses quatre puces
       // intégrées et l'écran reste utilisable.
@@ -677,6 +694,11 @@ export default function ConversationsScreen() {
     if (filter === 'groups') return conv.type === 'group';
     return true;
   });
+
+  const rows: (Conversation | SponsoredRow)[] =
+    filter === 'all' && pins.length > 0 && visible.length > 0
+      ? [...visible.slice(0, SPONSORED_SLOT), SPONSORED_ROW, ...visible.slice(SPONSORED_SLOT)]
+      : visible;
 
   // --- Recherche ---
   const trimmed = query.trim();
@@ -1152,9 +1174,11 @@ export default function ConversationsScreen() {
         </TouchableOpacity>
       </ScrollView>
 
-      <FlatList
-        data={visible}
+      <FlatList<Conversation | SponsoredRow>
+        data={rows}
         keyExtractor={(item) => item.id}
+        viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
+        onViewableItemsChanged={onListViewable}
         // ⚠️ Sans ce retrait, la dernière conversation se glisse sous la pilule flottante.
         contentContainerStyle={{ paddingBottom: TAB_BAR_CLEARANCE }}
         ListHeaderComponent={
@@ -1255,6 +1279,7 @@ export default function ConversationsScreen() {
             onRefresh={() => {
               setRefreshing(true);
               fetchConversations();
+              loadPins('list', true).then(setPins);
             }}
           />
         }
@@ -1265,7 +1290,10 @@ export default function ConversationsScreen() {
             </Text>
           </View>
         }
-        renderItem={({ item }) => (
+        renderItem={({ item }) =>
+          'sponsored' in item ? (
+            <SponsoredCarousel pins={pins} onScreen={pinsOnScreen} />
+          ) : (
           <ConversationSwipe
             // Glissé vers la droite : ce qui touche à l'état de lecture et au rangement en tête.
             left={[
@@ -1314,7 +1342,8 @@ export default function ConversationsScreen() {
               onLongPress={() => openActions(item)}
             />
           </ConversationSwipe>
-        )}
+          )
+        }
       />
       </>
       )}

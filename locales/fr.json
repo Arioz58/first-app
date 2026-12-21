@@ -874,5 +874,11 @@
     "status_pending": "En cours",
     "refused_cap": "Refusé · plafond du jour atteint",
     "refused_referral": "Refusé · {{done}} / {{needed}} jours d’activité dans le délai"
+  },
+  "sponsored": {
+    "label": "Sponsorisé",
+    "cta_default": "En savoir plus",
+    "chat_unavailable": "Impossible d’ouvrir une conversation avec cette entreprise pour le moment.",
+    "close": "Fermer"
   }
 }

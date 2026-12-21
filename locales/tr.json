@@ -874,5 +874,11 @@
     "status_pending": "Devam ediyor",
     "refused_cap": "Reddedildi · günlük sınıra ulaşıldı",
     "refused_referral": "Reddedildi · süre içinde {{done}} / {{needed}} aktif gün"
+  },
+  "sponsored": {
+    "label": "Sponsorlu",
+    "cta_default": "Daha fazla bilgi",
+    "chat_unavailable": "Şu anda bu işletmeyle sohbet başlatılamıyor.",
+    "close": "Kapat"
   }
 }

@@ -874,5 +874,11 @@
     "status_pending": "In progress",
     "refused_cap": "Refused · daily cap reached",
     "refused_referral": "Refused · {{done}} / {{needed}} active days in time"
+  },
+  "sponsored": {
+    "label": "Sponsored",
+    "cta_default": "Learn more",
+    "chat_unavailable": "You can’t start a conversation with this business right now.",
+    "close": "Close"
   }
 }

@@ -3604,3 +3604,19 @@ Son des notifications (21/10) :
   ⚠️ `~/tools/nexa-tests/points.js` echoue en local tant que la DEMO LOCALE (~1 300 comptes a Paris)
     est en base : il suppose un classement de Paris a 2 lignes (deja vrai avant ce correctif).
   A FAIRE : pousser le backend (Railway) ; `eas update --channel preview --platform ios` pour l'app.
+
+[CODE 21/12, PAS ENCORE DEPLOYE] PINS SPONSORISES (Mois 5, 3e etape de l'ordre valide avec Hakan).
+  → Backend (`src/modules/sponsored/`, migration `sponsored_pins` additive) : creation par le tableau
+    de bord, periode, pause, ciblage pays / ville, statistiques par jour (affichage = 1 fois par
+    personne, emplacement et jour), image envoyee par le serveur du tableau de bord vers S3.
+    Teste : sponsored.js 64/64 (ciblage, refus, statistiques, pause, suppression, journal).
+  → Tableau de bord (nexa-admin) : page « Pins sponsorises » (liste + taux de clic), creation /
+    modification avec APERCU de la carte et de la story, fiche avec graphiques par jour.
+    Pages chargees en local (session reelle) ; formulaire (envoi d'image, enregistrement) PAS teste
+    dans un navigateur (extension Chrome deconnectee).
+  → App : rangee de pins apres les 2 premieres conversations (filtre « Toutes »), stories
+    sponsorisees dans la barre (onglet Actus), ecran plein ecran de 7 s. Carte verifiee sur
+    simulateur ; story et barre des stories PAS encore verifiees a l'ecran.
+  A FAIRE : verifier l'ecran story + la barre ; pousser backend (Railway) puis nexa-admin (Vercel),
+    puis `eas update` ; montrer a Hakan (visuel « au-dessus de Ahmet Yilmaz » = emplacement apres
+    la 2e conversation) ; le compte Nexa d'une entreprise doit accepter les messages de tout le monde.

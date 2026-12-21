@@ -689,6 +689,11 @@ export default function RootLayout() {
         }}
       />
       <Stack.Screen name="story/create" options={{ headerShown: false }} />
+      {/* Story sponsorisée (21/12), présentée comme une story. */}
+      <Stack.Screen
+        name="sponsored/[id]"
+        options={{ headerShown: false, presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+      />
       {/* Dernière étape de l'inscription : ce que l'app demandera, et pourquoi.
           ⚠️ Pas de retour en arrière (`gestureEnabled: false`) — le compte est créé, revenir
           à la saisie du code n'aurait aucun sens. */}
