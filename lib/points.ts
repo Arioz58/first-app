@@ -33,7 +33,11 @@ export type LeaderboardScope = 'city' | 'country';
 export type LeaderboardRow = {
   rank: number;
   points: number;
-  user: { id: string; name: string; photoUrl: string | null };
+  /**
+   * `id` = vrai identifiant pour moi et mes amis seulement ; `anon-<rang>` pour un inconnu (le
+   * classement ne sert pas à contacter des inconnus). `friend` absent = serveur d'avant le 21/12.
+   */
+  user: { id: string; name: string; photoUrl: string | null; friend?: boolean };
 };
 export type Leaderboard =
   | { enrolled: false; month: string }

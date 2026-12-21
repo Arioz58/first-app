@@ -38,6 +38,16 @@ const CUP_SMALL = require("../assets/images/cup.png");
 type OpenFinal = Extract<FinalBoard, { open: true }>;
 
 /**
+ * Où mène l'appui sur une ligne du classement (21/12, retour de Hakan : « on n'est pas un site
+ * de rencontre »). Ma ligne → mon profil, un AMI → son profil, un inconnu → nulle part : le
+ * classement montre des gens de sa ville qu'on ne connaît pas, il ne doit pas servir à les
+ * ajouter, leur écrire ou les appeler. Le serveur ne rend d'ailleurs plus leur identifiant
+ * (`anon-<rang>`, `rankedRows` côté backend) : ce test n'est que l'affichage.
+ */
+const profileHref = (row: LeaderboardRow, mine: boolean) =>
+  mine ? "/(tabs)/profile" : row.user.friend ? `/user/${row.user.id}` : null;
+
+/**
  * Lignes d'un classement (mois en cours ou final du mois écoulé) : top 10, puis les 100.
  * Ma ligne est surlignée en bleu (12/12) : dans un top 100, on se retrouve d'un coup d'œil.
  */
@@ -61,11 +71,11 @@ export function RankList({
             key={row.user.id}
             className={`flex-row items-center py-2.5 -mx-2 px-2 rounded-2xl ${mine ? "bg-nexa dark:bg-blue-700" : ""}`}
             style={{ borderCurve: "continuous" }}
-            onPress={() =>
-              router.push(
-                (mine ? "/(tabs)/profile" : `/user/${row.user.id}`) as any,
-              )
-            }
+            disabled={!profileHref(row, mine)}
+            onPress={() => {
+              const href = profileHref(row, mine);
+              if (href) router.push(href as any);
+            }}
           >
             <Text
               className="w-9 text-center text-base font-bold"
@@ -385,12 +395,14 @@ function PodiumColumn({ row, mine }: { row: LeaderboardRow; mine: boolean }) {
   const pressStyle = useAnimatedStyle(() => ({
     transform: [{ scale: press.value }],
   }));
-  const openProfile = () =>
-    router.push((mine ? "/(tabs)/profile" : `/user/${row.user.id}`) as any);
+  const href = profileHref(row, mine);
 
   return (
     <Pressable
-      onPress={openProfile}
+      disabled={!href}
+      onPress={() => {
+        if (href) router.push(href as any);
+      }}
       onPressIn={() => {
         press.value = withTiming(0.95, { duration: 110, easing: EASE });
         Haptics.selectionAsync().catch(() => {});
@@ -503,9 +515,11 @@ function BoardRow({
     <TouchableOpacity
       className={`flex-row items-center -mx-2 px-2 rounded-2xl ${big ? "py-3" : "py-2"} ${mine ? "bg-nexa dark:bg-blue-700" : ""}`}
       style={{ borderCurve: "continuous" }}
-      onPress={() =>
-        router.push((mine ? "/(tabs)/profile" : `/user/${row.user.id}`) as any)
-      }
+      disabled={!profileHref(row, mine)}
+      onPress={() => {
+        const href = profileHref(row, mine);
+        if (href) router.push(href as any);
+      }}
     >
       <Text
         className={`${big ? "w-10 text-xl" : "w-9 text-base"} text-center font-bold`}

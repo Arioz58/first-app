@@ -3591,3 +3591,16 @@ Son des notifications (21/10) :
   Autre bug local lie : `npx expo run:ios --device` (Expo CLI 54.0.23 + Xcode 27.2) compile mais
     echoue a l'installation (« Cannot convert object to primitive value ») → installer avec
     `xcrun devicectl device install app --device <UDID> <Nexa.app>`.
+
+[FAIT 21/12] RETOUR DE HAKAN : depuis le Classement (onglet Actus), on pouvait ouvrir le profil d'un
+  INCONNU et l'ajouter en ami, lui ecrire, l'appeler (« on n'est pas un site de rencontre »).
+  → Backend (`rankedRows`, points.service.ts) : `GET /points/leaderboard` et `/leaderboard/final`
+    ne rendent le vrai identifiant que pour SOI et ses AMIS ; un inconnu = `anon-<rang>` (+ champ
+    `user.friend`). Protege aussi les builds DEJA INSTALLES : l'appui ouvre `/user/anon-3` →
+    « utilisateur introuvable ». Teste en local : 15/15 (profil 404, demande d'ami, conversation,
+    appel refuses ; ami visible ; amitie retiree = de nouveau masque) + rewards.js 47/47.
+  → App (`components/PastMonth.tsx`, `profileHref`) : ligne d'un inconnu NON cliquable (ni haptique
+    ni animation) ; ma ligne → mon profil, un ami → son profil.
+  ⚠️ `~/tools/nexa-tests/points.js` echoue en local tant que la DEMO LOCALE (~1 300 comptes a Paris)
+    est en base : il suppose un classement de Paris a 2 lignes (deja vrai avant ce correctif).
+  A FAIRE : pousser le backend (Railway) ; `eas update --channel preview --platform ios` pour l'app.
