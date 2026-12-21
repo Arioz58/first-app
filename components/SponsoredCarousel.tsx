@@ -18,7 +18,7 @@ import { openPinCta, recordPinEvent, type SponsoredPin } from '../lib/sponsored'
 /**
  * Rangée de pins sponsorisés dans la liste des discussions (Mois 5, 21/12/2026).
  * Une ligne PLEINE LARGEUR, sans cadre, de la hauteur d'une conversation (demande de Berke :
- * ne pas repousser les contacts plus bas) : vignette carrée, titre + étiquette « Sponsorisé »,
+ * ne pas repousser les contacts plus bas) : vignette carrée, étiquette « Sponsorisé » au-dessus du titre,
  * entreprise · texte, bouton à droite. Plusieurs pins = pages qui défilent à l'horizontale,
  * points posés dans la marge basse.
  * ⚠️ L'aperçu du tableau de bord (`nexa-admin/src/components/PinPreview.tsx`) reproduit cette
@@ -111,14 +111,12 @@ function PinRow({ pin, width }: { pin: SponsoredPin; width: number }) {
         <Image source={{ uri: pin.imageUrl }} style={{ flex: 1, borderRadius: 11.5 }} className="bg-gray-100 dark:bg-zinc-800" />
       </LinearGradient>
       <View className="flex-1 ml-3.5">
-        <View className="flex-row items-center">
-          <Text className="font-bold text-nexa dark:text-blue-300 flex-shrink" numberOfLines={1}>
-            {pin.title}
-          </Text>
-          <View className="shrink-0 rounded px-1.5 py-0.5 bg-nexa" style={{ marginLeft: 6 }}>
-            <Text className="text-xs font-semibold text-white">{t('sponsored.label')}</Text>
-          </View>
+        <View className="self-start rounded px-1.5 bg-nexa mb-0.5">
+          <Text className="font-semibold text-white" style={{ fontSize: 11, lineHeight: 15 }}>{t('sponsored.label')}</Text>
         </View>
+        <Text className="font-bold text-nexa dark:text-blue-300" numberOfLines={1}>
+          {pin.title}
+        </Text>
         <Text className="text-base text-gray-600 dark:text-zinc-300" numberOfLines={1}>
           {pin.body ? `${pin.sponsorName} · ${pin.body}` : pin.sponsorName}
         </Text>
