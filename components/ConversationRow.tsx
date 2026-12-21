@@ -1,7 +1,7 @@
 import { Icon } from './Icon';
 import { callFacts, callLabel, formatDuration, type CallInfo } from '../lib/callHistory';
 import { useTranslation } from 'react-i18next';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, Text, View, useColorScheme } from 'react-native';
 import { UserAvatar } from './UserAvatar';
 
 /**
@@ -148,15 +148,44 @@ export function ConversationRow({
   const { getConvName, getLastMessage, formatDate } = useConversationLabels(currentUserId);
   const other = otherMemberOf(conv, currentUserId);
   const unread = isConversationUnread(conv);
+  const { t } = useTranslation();
+  const dark = useColorScheme() === 'dark';
+  // Lu par VoiceOver / TalkBack d'une traite : nom, état de lecture, dernier message, date.
+  const a11y = [
+    getConvName(conv),
+    conv.unreadCount > 0
+      ? t('conv_a11y.unread', { count: conv.unreadCount })
+      : conv.manualUnread
+        ? t('conv_a11y.marked_unread')
+        : null,
+    getLastMessage(conv),
+    formatDate(conv.lastMessageAt),
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
-    <TouchableOpacity
-      // Fond opaque obligatoire : il masque les actions de glissement qui vivent dessous.
-      className="flex-row items-center px-4 py-3.5 border-b border-gray-50 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      /**
+       * Surlignage pendant l'appui (21/12, à la place du fondu de `TouchableOpacity`).
+       * ⚠️ `unstable_pressDelay` : un doigt qui fait DÉFILER la liste se pose aussi sur une
+       * ligne ; sans ce délai, chaque défilement ferait clignoter la ligne touchée.
+       * ⚠️ Fond opaque obligatoire, surligné compris : il masque les actions de glissement
+       * qui vivent dessous.
+       */
+      unstable_pressDelay={90}
+      style={({ pressed }) => ({
+        backgroundColor: pressed ? (dark ? '#18181b' : '#f3f4f6') : dark ? '#09090b' : '#ffffff',
+      })}
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={300}
     >
+      {/* Mise en page dans une vue à part : le style de la ligne est une fonction de l'appui,
+          qu'on ne mélange pas aux classes NativeWind. */}
+      <View className="flex-row items-center px-4 py-3.5 border-b border-gray-50 dark:border-zinc-800">
       {conv.type === 'group' ? (
         <UserAvatar photoUrl={conv.photoUrl} size={56} group />
       ) : (
@@ -228,6 +257,7 @@ export function ConversationRow({
           <View className="bg-nexa rounded-full w-3 h-3 mt-2 mr-1.5" />
         ) : null}
       </View>
-    </TouchableOpacity>
+      </View>
+    </Pressable>
   );
 }

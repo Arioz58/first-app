@@ -880,5 +880,10 @@
     "cta_default": "Daha fazla bilgi",
     "chat_unavailable": "Şu anda bu işletmeyle sohbet başlatılamıyor.",
     "close": "Kapat"
+  },
+  "conv_a11y": {
+    "unread_one": "{{count}} okunmamış mesaj",
+    "unread_other": "{{count}} okunmamış mesaj",
+    "marked_unread": "okunmadı olarak işaretlendi"
   }
 }

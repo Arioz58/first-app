@@ -20,6 +20,8 @@ import Animated, {
   useSharedValue,
   withSpring,
   withTiming,
+  withDelay,
+  useReducedMotion,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import * as Clipboard from 'expo-clipboard';
@@ -109,6 +111,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ChatBackground } from '../../components/ChatBackground';
 import { GlassSurface, FLOATING_SHADOW } from '../../components/GlassSurface';
 import { RADIUS, ROUND } from '../../lib/radius';
+import { TypingBubble } from '../../components/TypingBubble';
+import { SendMicButton } from '../../components/SendMicButton';
 import { useThreadScroll } from '../../lib/threadScroll';
 import { ProgressiveBlur } from '../../components/ProgressiveBlur';
 import { ChatHeaderShell } from '../../components/ChatHeaderShell';
@@ -381,16 +385,19 @@ const sameGroup = (a?: Message, b?: Message) =>
   new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() < GROUP_WINDOW_MS;
 
 
-// Deux ressorts par bulle plutôt qu'un : le déplacement se pose net (amorti), l'échelle
-// garde un léger rebond. Les faire diverger est ce qui donne de la matière à l'entrée —
-// un ressort unique produit un mouvement plat, tout part et s'arrête ensemble.
+// Deux ressorts par bulle plutôt qu'un : le déplacement et l'échelle n'arrivent pas au même
+// rythme, ce qui donne de la matière à l'entrée — un ressort unique produit un mouvement
+// plat, tout part et s'arrête ensemble.
+// ⚠️ ÉCHELLE SANS REBOND (21/12, règle « pas d'overshoot ») : son amortissement est au-dessus
+// du seuil critique (2·√(raideur·masse) ≈ 27 et 24), elle se pose sans dépasser 100 %.
+// Elle avait un « petit pop » (amortissement 12-13) : ne pas y revenir.
 const SPRING_MINE = {
   pos: { damping: 16, stiffness: 260, mass: 0.6 }, // envoi : vif, il doit se sentir
-  scale: { damping: 12, stiffness: 300, mass: 0.6 },
+  scale: { damping: 28, stiffness: 300, mass: 0.6 },
 };
 const SPRING_THEIRS = {
   pos: { damping: 17, stiffness: 200, mass: 0.7 }, // réception : plus posée, jamais brusque
-  scale: { damping: 13, stiffness: 210, mass: 0.7 },
+  scale: { damping: 26, stiffness: 210, mass: 0.7 },
 };
 
 /**
@@ -527,9 +534,12 @@ function MessageEnter({
 }: MessageEnterProps) {
   // Première apparition à l'écran de ce message ? (l'historique est pré-marqué au chargement)
   const animate = !seenIds.current.has(messageId);
-  // 0 = état d'arrivée, 1 = en place. Le ressort de `sc` dépasse 1 → petit « pop » final.
-  const pos = useSharedValue(animate ? 0 : 1); // déplacement + opacité
-  const sc = useSharedValue(animate ? 0 : 1); // échelle
+  // 0 = état d'arrivée, 1 = en place.
+  const reduceMotion = useReducedMotion();
+  const pos = useSharedValue(animate && !reduceMotion ? 0 : 1); // déplacement + opacité
+  const sc = useSharedValue(animate && !reduceMotion ? 0 : 1); // échelle
+  // Appui : la bulle s'enfonce légèrement sous le doigt, annonçant l'appui long (21/12).
+  const press = useSharedValue(1);
   /**
    * ⚠️ Dépendance sur `messageId`, plus un effet de montage : FlashList RECYCLE les
    * cellules, donc ce composant change de message SANS être remonté. Un effet de montage ne
@@ -540,7 +550,8 @@ function MessageEnter({
   useEffect(() => {
     const fresh = !seenIds.current.has(messageId);
     seenIds.current.add(messageId);
-    if (!fresh) {
+    // « Réduire les animations » (réglage d'accessibilité) : la bulle est posée d'emblée.
+    if (!fresh || reduceMotion) {
       pos.value = 1;
       sc.value = 1;
       return;
@@ -556,12 +567,12 @@ function MessageEnter({
     // Fade plus rapide que le déplacement : la bulle est lisible avant d'être posée.
     opacity: Math.min(1, pos.value * 2.4),
     transform: isMe
-      ? [{ translateY: 16 * (1 - pos.value) }, { scale: 0.86 + 0.14 * sc.value }]
+      ? [{ translateY: 16 * (1 - pos.value) }, { scale: (0.86 + 0.14 * sc.value) * press.value }]
       : [
           // Reçue : arrive en diagonale depuis son coin d'ancrage, pas d'un simple côté.
           { translateX: -10 * (1 - pos.value) },
           { translateY: 10 * (1 - pos.value) },
-          { scale: 0.88 + 0.12 * sc.value },
+          { scale: (0.88 + 0.12 * sc.value) * press.value },
         ],
   }));
 
@@ -679,10 +690,26 @@ function MessageEnter({
         // et sans elle l'appui long échoue une fois sur deux sur un vrai téléphone.
         .maxDistance(12)
         .enabled(!!onLongPress)
+        /**
+         * Retour à l'appui (21/12) : la bulle s'enfonce à 97 % tant que le doigt reste posé.
+         * ⚠️ Après 90 ms seulement : un doigt qui fait défiler le fil se pose aussi sur une
+         * bulle, et sans ce délai chaque défilement ferait tressaillir la bulle touchée (le
+         * geste échoue alors par `maxDistance`, et `onFinalize` la remet à 100 %).
+         * Durées fixes, pas de ressort : rien ne dépasse 100 % au relâcher.
+         */
+        .onBegin(() => {
+          if (reduceMotion) return;
+          press.value = withDelay(90, withTiming(0.97, { duration: 160 }));
+        })
         .onStart(() => {
+          // Le menu va mesurer la bulle : on la rend à sa taille d'abord.
+          press.value = withTiming(1, { duration: 120 });
           runOnJS(fire)();
+        })
+        .onFinalize(() => {
+          press.value = withTiming(1, { duration: 140 });
         }),
-    [onLongPress, fire],
+    [onLongPress, fire, press, reduceMotion],
   );
 
   const like = useCallback(() => {
@@ -2091,7 +2118,11 @@ export default function ChatScreen() {
   // Présence + frappe (Phase B)
   const [online, setOnline] = useState(false);
   const [lastSeen, setLastSeen] = useState<string | null>(null);
-  const [peerTyping, setPeerTyping] = useState(false);
+  // Qui écrit (dernier signalé) : l'en-tête n'a besoin que du « oui », la bulle du fil
+  // affiche le NOM en groupe. Un seul à la fois : deux personnes qui écrivent ensemble
+  // dans un groupe, c'est la plus récente qu'on nomme.
+  const [typingUserId, setTypingUserId] = useState<string | null>(null);
+  const peerTyping = typingUserId !== null;
   // Mute / éphémère / épinglés / favoris (Phase C)
   const [ephemeralDuration, setEphemeralDuration] = useState<number | null>(null);
   /**
@@ -2920,6 +2951,11 @@ export default function ChatScreen() {
         socket.on('new_message', (msg: Message) => {
           if (msg.conversationId === id || !msg.conversationId) {
             const mine = msg.sender?.id === me.id;
+            // Son message est arrivé : il a fini d'écrire (sans attendre le `typing: false`,
+            // qui part juste après l'envoi et peut arriver après le message).
+            if (!mine && msg.sender?.id) {
+              setTypingUserId((cur) => (cur === msg.sender?.id ? null : cur));
+            }
             const expected = batchExpected(msg.batchId);
             // Album reçu d'un autre : on le met de côté jusqu'à l'avoir en entier. Nos
             // propres envois sont exclus — ils ont déjà leur brouillon à l'écran, les
@@ -3135,10 +3171,10 @@ export default function ChatScreen() {
             if (d.conversationId !== id) return;
             if (peerTypingRef.current) clearTimeout(peerTypingRef.current);
             if (d.typing) {
-              setPeerTyping(true);
-              peerTypingRef.current = setTimeout(() => setPeerTyping(false), 5000);
+              setTypingUserId(d.userId);
+              peerTypingRef.current = setTimeout(() => setTypingUserId(null), 5000);
             } else {
-              setPeerTyping(false);
+              setTypingUserId((cur) => (cur === d.userId ? null : cur));
             }
           },
         );
@@ -5109,7 +5145,23 @@ export default function ChatScreen() {
           // l'en-tête (haut) porte la place de la carte flottante, le pied (bas) le
           // débordement sous la zone de saisie.
           ListHeaderComponent={listHeader}
-          ListFooterComponent={<View style={{ height: composerOverlap + 24 }} />}
+          // La bulle « en train d'écrire » vit dans le pied, juste au-dessus du débordement :
+          // en mode suivi, `onContentSizeChange` recolle le fil au bas quand elle apparaît.
+          ListFooterComponent={
+            <>
+              {peerTyping && (
+                <TypingBubble
+                  dark={scheme === 'dark'}
+                  name={
+                    convType === 'group'
+                      ? (members.find((m) => m.id === typingUserId)?.name ?? null)
+                      : null
+                  }
+                />
+              )}
+              <View style={{ height: composerOverlap + 24 }} />
+            </>
+          }
           /**
            * mVCP est actif par défaut dans FlashList v2 ; on ne règle que le démarrage en
            * bas. ⚠️ PAS d'`autoscrollToBottomThreshold` : le suivi du bas appartient à la
@@ -5336,23 +5388,11 @@ export default function ChatScreen() {
               </GlassSurface>
 
               {/* L'action principale reste pleine : c'est le seul point d'appui coloré. */}
-              {text.trim() || pending.length ? (
-                <TouchableOpacity
-                  className="w-11 h-11 bg-nexa rounded-full items-center justify-center"
-                  onPress={sendMessage}
-                  style={FLOATING_SHADOW}
-                >
-                  <Icon name="send" size={20} color="white" />
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  className="w-11 h-11 bg-nexa rounded-full items-center justify-center"
-                  onPress={startRecording}
-                  style={FLOATING_SHADOW}
-                >
-                  <Icon name="mic" size={22} color="white" />
-                </TouchableOpacity>
-              )}
+              <SendMicButton
+                canSend={!!text.trim() || pending.length > 0}
+                onSend={sendMessage}
+                onMic={startRecording}
+              />
             </View>
           </>
         )}

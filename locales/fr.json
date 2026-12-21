@@ -880,5 +880,10 @@
     "cta_default": "En savoir plus",
     "chat_unavailable": "Impossible d’ouvrir une conversation avec cette entreprise pour le moment.",
     "close": "Fermer"
+  },
+  "conv_a11y": {
+    "unread_one": "{{count}} message non lu",
+    "unread_other": "{{count}} messages non lus",
+    "marked_unread": "marquée non lue"
   }
 }

@@ -880,5 +880,10 @@
     "cta_default": "Learn more",
     "chat_unavailable": "You can’t start a conversation with this business right now.",
     "close": "Close"
+  },
+  "conv_a11y": {
+    "unread_one": "{{count}} unread message",
+    "unread_other": "{{count}} unread messages",
+    "marked_unread": "marked unread"
   }
 }

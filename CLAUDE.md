@@ -595,6 +595,15 @@ Le défilement était piloté par **9 refs** lues et écrites depuis **16 endroi
 - ⚠️ **Aucun `PanResponder` ni `Pressable` sous le `GestureDetector` d'une bulle** : le responder JS de React Native et les gestes natifs de RNGH **ne s'arbitrent pas entre eux**, et le natif du parent gagne toujours. C'est ce qui faisait déclencher « répondre » quand on glissait dans l'onde d'un vocal, et empêchait l'appui long. Un geste concurrent doit être en RNGH **et** déclarer `blocksExternalGesture` sur celui de la bulle, transmis par `lib/bubbleGesture.ts`.
 - ⚠️ **Ne pas remettre de `Pressable` sous le `GestureDetector` d'une bulle** : le responder JS de React Native est court-circuité par les gestes natifs de RNGH, et `onLongPress` ne se déclenche plus jamais (le swipe, lui, continue — symptôme trompeur). Appui long et glissement vivent tous deux dans RNGH, composés en `Race`.
 
+### Lot ergonomie (21 déc. 2026, idées reprises de `liquid-glass-chat-ui`, sans dépendance)
+
+- **Bulle « en train d'écrire »** en bas du fil (`components/TypingBubble.tsx`, dans le `ListFooterComponent`) : complète le sous-titre de l'en-tête, nomme qui écrit en groupe (`typingUserId`, effacé aussi à l'arrivée de son message). Démo locale : `node ~/tools/nexa-tests/typing-demo.js` (UserB écrit à UserA pendant 60 s).
+- **Appui sur une bulle** : elle s'enfonce à 97 % après 90 ms (`press` dans `MessageEnter`, géré par le `LongPress` RNGH — jamais un `Pressable`). Le délai évite qu'un défilement fasse tressaillir la bulle touchée.
+- **Bouton envoi / micro** (`components/SendMicButton.tsx`) : icônes croisées (fondu + échelle), bouton qui s'enfonce à l'envoi. Durées fixes.
+- **Échelle d'entrée des bulles sans rebond** : amortissement au-dessus du seuil critique (`SPRING_MINE`/`SPRING_THEIRS`).
+- **« Réduire les animations »** (`useReducedMotion`) respecté par ces animations et l'entrée des bulles.
+- **Liste des discussions** : surlignage à l'appui (`Pressable`, `unstable_pressDelay` 90 ms), libellé lecteur d'écran (`conv_a11y.*`). Cascade d'apparition des lignes essayée puis retirée (demande de Berke).
+
 ### Aperçu de liens — `src/lib/unfurl.ts` (1er sept. 2026)
 
 - ⚠️ **Côté serveur par choix de confidentialité** : le faire depuis l'app révélerait l'IP de **chaque destinataire** au site visé — un lien vers un serveur qu'on contrôle suffirait à savoir qui a ouvert la conversation, et quand. **À documenter dans la politique de confidentialité.**
