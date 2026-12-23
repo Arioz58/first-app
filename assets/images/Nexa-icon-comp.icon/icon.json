@@ -52,6 +52,7 @@
       "blur-material" : null,
       "layers" : [
         {
+          "hidden" : true,
           "image-name" : "nexaLogo.svg",
           "name" : "nexaLogo",
           "opacity" : 1,
@@ -73,6 +74,31 @@
       "translucency" : {
         "enabled" : true,
         "value" : 0.5
+      }
+    },
+    {
+      "layers" : [
+        {
+          "hidden" : false,
+          "image-name" : "Image-Trace.svg",
+          "name" : "Image-Trace",
+          "opacity" : 1,
+          "position" : {
+            "scale" : 1.7,
+            "translation-in-points" : [
+              0,
+              -82
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
       }
     }
   ],
