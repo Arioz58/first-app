@@ -610,8 +610,9 @@ Le défilement était piloté par **9 refs** lues et écrites depuis **16 endroi
 - ⚠️ **Côté serveur par choix de confidentialité** : le faire depuis l'app révélerait l'IP de **chaque destinataire** au site visé — un lien vers un serveur qu'on contrôle suffirait à savoir qui a ouvert la conversation, et quand. **À documenter dans la politique de confidentialité.**
 - Attaché au **message** (relation dans `MESSAGE_SELECT`) : aucune requête côté app, et un lien partagé dans un groupe n'est visité qu'**une fois au total** (modèle `LinkPreview` indexé sur l'URL = cache ; les échecs sont mémorisés aussi, TTL 6 h).
 - Résolu **après** l'envoi et sans l'attendre (event `message_preview`) : visiter un site prend jusqu'à 5 s.
-- ⚠️ **SSRF** — le risque principal (URL fournie par l'utilisateur, serveur dans un VPC AWS). Le nom est résolu **avant** toute requête et **toutes** ses adresses vérifiées ; les redirections sont **manuelles**, chaque saut repassant le contrôle ; IPv4 **et** IPv6, formes mappées `::ffff:` comprises ; lecture bornée à 256 Ko ; http(s) seulement. 10 tentatives de contournement testées et bloquées.
-- ⏳ Reste au Mois 5 : la fenêtre **TOCTOU** entre la vérification DNS et la connexion (parade = agent HTTP à `lookup` personnalisé).
+- ⚠️ **SSRF** — le risque principal (URL fournie par l'utilisateur, serveur dans un VPC AWS). Contrôle des adresses **pendant la connexion** (`safeLookup`, 23/12) : vérifier d'abord puis appeler `fetch` faisait résoudre le nom deux fois, et un domaine piégé changeait d'adresse entre les deux. ⚠️ Ne pas revenir à `fetch`, qui n'expose pas `lookup`. Toutes les adresses du nom contrôlées, redirections **manuelles**, IPv6 par liste PERMISE (`2000::/3`), http(s) seulement.
+- ⚠️ **Analyse de la page : jamais d'expression régulière sur le HTML entier** (23/12) : 64 Ko hostiles figeaient tout le serveur plus de 25 s. `parseMeta` avance de balise en balise. Lecture bornée à 1,5 Mo après décompression (YouTube place ses balises à 830 Ko). Test : `~/tools/nexa-tests/unfurl.js`.
+- ⏳ L'**image** de l'aperçu est encore chargée par le téléphone (ou le navigateur) directement depuis le site : l'IP du destinataire lui est donc visible, ce que la visite côté serveur devait éviter. Parade = servir l'image depuis notre stockage.
 
 ### Points d'attention
 
