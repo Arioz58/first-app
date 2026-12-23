@@ -612,7 +612,7 @@ Le défilement était piloté par **9 refs** lues et écrites depuis **16 endroi
 - Résolu **après** l'envoi et sans l'attendre (event `message_preview`) : visiter un site prend jusqu'à 5 s.
 - ⚠️ **SSRF** — le risque principal (URL fournie par l'utilisateur, serveur dans un VPC AWS). Contrôle des adresses **pendant la connexion** (`safeLookup`, 23/12) : vérifier d'abord puis appeler `fetch` faisait résoudre le nom deux fois, et un domaine piégé changeait d'adresse entre les deux. ⚠️ Ne pas revenir à `fetch`, qui n'expose pas `lookup`. Toutes les adresses du nom contrôlées, redirections **manuelles**, IPv6 par liste PERMISE (`2000::/3`), http(s) seulement.
 - ⚠️ **Analyse de la page : jamais d'expression régulière sur le HTML entier** (23/12) : 64 Ko hostiles figeaient tout le serveur plus de 25 s. `parseMeta` avance de balise en balise. Lecture bornée à 1,5 Mo après décompression (YouTube place ses balises à 830 Ko). Test : `~/tools/nexa-tests/unfurl.js`.
-- ⏳ L'**image** de l'aperçu est encore chargée par le téléphone (ou le navigateur) directement depuis le site : l'IP du destinataire lui est donc visible, ce que la visite côté serveur devait éviter. Parade = servir l'image depuis notre stockage.
+- **L'image de l'aperçu est servie par NOTRE stockage** (23/12, `importImage` → S3 `previews/<sha256>`), jamais par le site : sinon le téléphone de chaque destinataire lui livrait son IP. Échec = aperçu **sans image**, ⚠️ jamais l'adresse d'origine en repli. JPEG/PNG/WebP/GIF reconnus à leurs premiers octets (pas de SVG), 5 Mo max. `importOldPreviewImages` rapatrie au démarrage les images des aperçus antérieurs.
 
 ### Points d'attention
 
