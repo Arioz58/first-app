@@ -10,8 +10,8 @@ const CLOUD_URL = "https://first-app-backend-production-c2db.up.railway.app";
 export const BASE_URL = __DEV__ ? LOCAL_URL : CLOUD_URL;
 
 // Politique de confidentialité — affichée au consentement à l'inscription.
-// ⚠️ Placeholder : remplacer par l'URL réelle (page first-app-web) dès qu'elle existe.
-export const PRIVACY_URL = "https://nexa.app/privacy";
+// Page du site vitrine (dépôt nexa-site), qui choisit la langue d'après celle du téléphone.
+export const PRIVACY_URL = "https://nexatalk.io/privacy";
 // Version de la politique acceptée (envoyée au backend pour tracer le consentement).
 // Incrémenter à chaque révision du texte légal.
 export const PRIVACY_POLICY_VERSION = "1.0";
@@ -22,6 +22,6 @@ export const PRIVACY_POLICY_VERSION = "1.0";
 // publier une nouvelle version de l'application. Ne pas la réintroduire.
 
 // Lien d'invitation envoyé par SMS aux contacts qui n'ont pas encore Nexa.
-// ⚠️ Placeholder : remplacer par le vrai lien store (App Store / Google Play,
-// ou une page de redirection) dès que l'app est publiée.
-export const INVITE_URL = "https://nexa.app/get";
+// Page d'invitation du site vitrine : « bientôt disponible » aujourd'hui, et c'est ELLE qui
+// renverra vers l'App Store ou Google Play à la sortie — ce lien n'aura pas à changer.
+export const INVITE_URL = "https://nexatalk.io/get";
