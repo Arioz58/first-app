@@ -99,7 +99,7 @@ import {
 } from '../../lib/storage';
 import type { ChatWallpaper } from '../../lib/chatWallpapers';
 import { bubbleGradient, resolveBubbleColor, shade } from '../../lib/bubbleColors';
-import { consumeOpenSearch, consumeScrollTarget } from '../../lib/chatNav';
+import { consumeClearThread, consumeOpenSearch, consumeScrollTarget } from '../../lib/chatNav';
 import { setActiveConversation } from '../../lib/unreadMessages';
 import { dismissToastsFor } from '../../lib/toasts';
 import { stopVoice, voiceSnapshot } from '../../lib/voicePlayback';
@@ -2744,6 +2744,7 @@ export default function ChatScreen() {
       getConversationCustomization(id).then(setCustom);
       getConversationClearedAt(id).then(setClearedAt);
       loadFlags();
+      if (consumeClearThread(id)) setMessages([]);
       const target = consumeScrollTarget(id);
       if (target) setScrollTarget(target);
       // « Rechercher » touché dans le panneau de détails.
@@ -2880,12 +2881,18 @@ export default function ChatScreen() {
          * avant de le savoir collait le fil au bas, et la fenêtre des non-lus arrivée ensuite y
          * était ramenée en boucle (diagnostic du 11/09, `todo`).
          */
-        cached = await loadCache<Message[]>(threadCacheKey(id));
         const cachedMeta = await loadCache<ConvMeta>(metaCacheKey(id));
         if (cachedMeta) applyMeta(cachedMeta, false);
-        const listed = readCache<{ id: string; unreadCount?: number; manualUnread?: boolean }[]>(
-          CACHE_CONVERSATIONS,
-        )?.find((c) => c.id === id);
+        const listed = readCache<
+          { id: string; unreadCount?: number; manualUnread?: boolean; hiddenBefore?: string | null }[]
+        >(CACHE_CONVERSATIONS)?.find((c) => c.id === id);
+        // ⚠️ Conversation effacée depuis un AUTRE appareil : la mémoire de celui-ci l'ignore, la
+        // liste non. Sans ce filtre, le fil effacé se réafficherait.
+        const cutoff = listed?.hiddenBefore ? new Date(listed.hiddenBefore).getTime() : 0;
+        cached =
+          (await loadCache<Message[]>(threadCacheKey(id)))?.filter(
+            (m) => new Date(m.createdAt).getTime() > cutoff,
+          ) ?? null;
         // Pas une seconde fois quand `init` est rejoué à la reconnexion : il est déjà à l'écran.
         if (cached?.length && listed && !listed.unreadCount && !posedFromCacheRef.current) {
           poseCachedThread(cached);
@@ -4488,7 +4495,9 @@ export default function ChatScreen() {
           }
           // Vidé tout de suite, sans attendre un rechargement : le serveur ne renverra
           // plus rien de toute façon.
+          consumeClearThread(id);
           setMessages([]);
+          loadFlags();
         },
       },
     ]);

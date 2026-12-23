@@ -531,7 +531,7 @@ Principe transverse : **ce qui est cosmétique et personnel reste local** (Secur
   - **fond de conversation** (`lib/chatWallpapers.ts` + `ChatBackground`) : défaut = asset nexa qui **suit le thème** de l'appareil ; presets `nexa_light`/`nexa_dark` = variante forcée ; presets couleur/dégradé ; ou **photo perso** (copiée dans `documentDirectory` — l'uri du picker vit en cache, donc purgeable)
   - **surnom** du contact (prime sur le vrai nom, affiché en sous-titre dans les détails)
   - **couleur des bulles « moi »** (`lib/bubbleColors.ts`, défaut = bleu nexa)
-  - **« Effacer la conversation »** = horodatage local ; les messages antérieurs sont **filtrés côté app** (aucun appel backend, n'affecte pas l'autre)
+  - **« Effacer la conversation »** = **côté serveur** depuis le 13/09 (`POST /conversations/:id/clear` → `ConversationMember.clearedAt`), n'affecte pas l'autre. ⚠️ Toute requête qui rend des messages doit passer par **`liveMessages`** (`messages.service.ts`) : épinglés, favoris et médias l'oubliaient jusqu'au 23/12 et montraient des messages effacés. `GET /conversations` rend `hiddenBefore`, qui filtre la mémoire locale du téléphone. Test : `~/tools/nexa-tests/clear.js`
 - Bulles : `BUBBLE_SHADOW` (ombre légère) pour rester lisibles sur n'importe quel fond.
 
 ### Phase B — Présence temps réel + indicateur de frappe
@@ -791,7 +791,6 @@ Construction **par phases livrables**, toutes les règles de confidentialité **
 
 ### À faire en Mois 5 (avant prod) ⚠️
 
-- **Trancher le comportement d'« Effacer la conversation »** — aujourd'hui purement local (horodatage SecureStore, voir section Chat) : après réinstallation ou changement d'appareil, la conversation **réapparaît intégralement**. Acceptable pour les réglages cosmétiques (fond, surnom, couleur), discutable ici — un utilisateur qui « efface » attend souvent un effacement durable. Options : garder tel quel mais l'expliciter dans l'UI, ou persister l'horodatage côté serveur (par membre)
 - ✅ **`GIPHY_API_KEY` sortie du bundle** (5 sept. 2026) puis **clé régénérée et ancienne révoquée** (13 sept. 2026) : proxy serveur `GET /giphy` (`src/modules/giphy/`), clé en variable d'environnement backend (`first-app-backend/.env` **uniquement**, et Railway), mobile et web y passent tous les deux. ⚠️ Ne **jamais** la remettre côté client : `first-app` et `first-app-web` sont des dépôts **PUBLICS**, et c'est ainsi que la précédente s'est retrouvée lisible de tous. ⚠️ Réécrire l'historique git ne « dé-publie » rien (clones et caches GitHub) : seule la **révocation** compte. ⚠️ Pour vérifier une rotation de clé : `nodemon` ne surveille pas le `.env` (le serveur garde l'ancienne en mémoire — le relancer), et le cache Redis `giphy:trending` (TTL 10 min) masque le problème en servant encore des tendances — tester par une **recherche** (`?q=`), qui ne passe pas par le cache. Le `cid` des URL Giphy, en base64, porte l'empreinte de la clé réellement utilisée.
 
 ### Décisions architecturales

@@ -895,9 +895,8 @@ export default function ConversationsScreen() {
   /**
    * Effacer la discussion : vide l'historique POUR MOI, la conversation reste dans la liste.
    *
-   * ⚠️ Réglage LOCAL (horodatage en SecureStore), comme depuis les détails — il ne survit
-   * donc pas à une réinstallation. C'est un écart connu, tranché au Mois 5 (voir `todo`) ;
-   * on ne l'introduit pas ici, on réutilise le mécanisme existant.
+   * Enregistré sur le COMPTE (`ConversationMember.clearedAt`) : survit à une réinstallation et
+   * vaut sur tous les appareils.
    */
   const clearChat = (conv: Conversation) => {
     Alert.alert(t('details.clear_chat'), t('details.clear_confirm'), [

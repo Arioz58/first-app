@@ -29,3 +29,16 @@ export const consumeOpenSearch = (conversationId: string): boolean => {
   searchFor = null;
   return true;
 };
+
+// Et pour « Effacer la conversation » : le fil, resté monté derrière le panneau, doit se vider.
+let clearFor: string | null = null;
+
+export const requestClearThread = (conversationId: string) => {
+  clearFor = conversationId;
+};
+
+export const consumeClearThread = (conversationId: string): boolean => {
+  if (clearFor !== conversationId) return false;
+  clearFor = null;
+  return true;
+};

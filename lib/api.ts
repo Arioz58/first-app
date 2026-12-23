@@ -1,3 +1,5 @@
+import { threadCacheKey, writeCache } from "./cache";
+import { requestClearThread } from "./chatNav";
 import { BASE_URL } from "./config";
 import { deviceInfo } from "./device";
 import {
@@ -20,8 +22,14 @@ import {
  * dans le trousseau, donc une réinstallation ou un second appareil faisait réapparaître toute
  * la conversation — alors qu'« effacer » promet le contraire. Le web n'avait rien non plus.
  */
-export const clearConversation = (conversationId: string) =>
-  apiRequest(`/conversations/${conversationId}/clear`, { method: 'POST' });
+export const clearConversation = async (conversationId: string) => {
+  await apiRequest(`/conversations/${conversationId}/clear`, { method: 'POST' });
+  // ⚠️ La mémoire locale AUSSI (23/12) : sans cela, le fil effacé se réaffichait un instant à
+  // l'ouverture suivante, et pour de bon hors ligne.
+  writeCache(threadCacheKey(conversationId), []);
+  // L'effacement peut venir du panneau de détails, le fil étant encore monté derrière.
+  requestClearThread(conversationId);
+};
 
 export const NETWORK_UNAVAILABLE = "NETWORK_UNAVAILABLE";
 

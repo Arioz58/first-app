@@ -37,16 +37,17 @@ const byTime = (a: CachedMessage, b: CachedMessage) =>
  * Nouvelle fin du fil, à partir de la mémoire et de la page du serveur (du plus récent au plus
  * ancien).
  *
- * ⚠️ FUSION seulement si les deux se rejoignent — un message en commun, ou une page incomplète
- * (c'est alors toute la conversation). Sinon il manque peut-être des messages entre les deux :
+ * ⚠️ Page INCOMPLÈTE = toute la conversation telle que je dois la voir : elle REMPLACE la mémoire
+ * (corrigé le 23/12). Fusionner y gardait des messages effacés, supprimés ou expirés.
+ * ⚠️ Page pleine : FUSION seulement si les deux se rejoignent (un message en commun). Sinon il manque peut-être des messages entre les deux :
  * fusionner laisserait un TROU invisible dans le fil, on garde donc la page seule.
  * Sur le chevauchement, c'est la version du serveur qui gagne (texte modifié, réactions).
  */
 const mergeThread = (cached: CachedMessage[] | null, page: CachedMessage[]): CachedMessage[] => {
   const fresh = [...page].sort(byTime);
-  if (!cached?.length) return fresh.slice(-THREAD_CACHE_SIZE);
+  if (!cached?.length || page.length < SERVER_PAGE) return fresh.slice(-THREAD_CACHE_SIZE);
   const ids = new Set(fresh.map((m) => m.id));
-  const joins = page.length < SERVER_PAGE || cached.some((m) => ids.has(m.id));
+  const joins = cached.some((m) => ids.has(m.id));
   if (!joins) return fresh.slice(-THREAD_CACHE_SIZE);
   // Plus ancien que la page : on garde la mémoire ; à partir de là, le serveur fait foi.
   const oldest = fresh[0];
