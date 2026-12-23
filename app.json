@@ -38,8 +38,11 @@
       }
     },
     "android": {
+      "icon": "./assets/images/android/icon.png",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/icon.png",
+        "foregroundImage": "./assets/images/android/adaptive-foreground.png",
+        "backgroundImage": "./assets/images/android/adaptive-background.png",
+        "monochromeImage": "./assets/images/android/adaptive-monochrome.png",
         "backgroundColor": "#1E40AF"
       },
       "edgeToEdgeEnabled": true,
