@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native';
 import {
+  cancelAnimation,
   Easing,
   runOnUI,
+  type SharedValue,
   scrollTo,
   useAnimatedReaction,
   useAnimatedRef,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import type { ThreadLiftHandle } from '../components/ThreadLift';
 
 /**
  * Ce que la machine attend de la liste — découplé de l'implémentation.
@@ -29,6 +33,8 @@ export type ScrollableList = {
   }) => void;
   scrollToEnd: (p?: { animated?: boolean }) => void;
   getNativeScrollRef: () => unknown;
+  getLayout: (index: number) => { y: number; height: number } | undefined;
+  getFirstItemOffset: () => number;
 };
 
 /**
@@ -59,6 +65,15 @@ export type ScrollableList = {
  * Les transitions sont explicites et peu nombreuses. Un handler ne « décide » plus : il
  * DEMANDE, et l'état en cours accepte ou refuse.
  */
+/** Mouvement du fil pendant un envoi (voir `send`). */
+export type ThreadSlide = {
+  growing: SharedValue<boolean>;
+  /** Chemin parcouru par le fil, défilement et montée d'un fil court confondus. */
+  travelled: SharedValue<number>;
+  /** Numéro de l'envoi (ou de la rafale) en cours : les bulles plus anciennes l'ignorent. */
+  series: SharedValue<number>;
+};
+
 export type ThreadScrollMode = 'opening' | 'anchored' | 'following' | 'jumping';
 
 /** Distance au bas (px) en deçà de laquelle on considère l'utilisateur « en bas ». */
@@ -71,13 +86,22 @@ const SMOOTH_MS = 420;
 /** Fondu de dévoilement du fil, une fois calé. */
 const REVEAL_MS = 140;
 /**
- * Envoi d'un message : la bulle grandit et le fil monte. ⚠️ UNE seule courbe pour les deux
- * (`MessageEnter` la reprend) : c'est leur égalité, image par image, qui fait que le bas de la
- * bulle reste immobile au-dessus de la zone de saisie pendant qu'elle grandit.
+ * Envoi d'un message, relevé image par image sur WhatsApp (enregistrement du 23/12) : le fil part
+ * le premier, départ et arrivée doux ; la bulle éclot 75 ms après, à sa place DÉFINITIVE, depuis
+ * son coin bas droit qui ne bouge jamais. (WhatsApp dépasse de 0,6 % à la fin : non repris.)
  */
-export const SEND_GROW = { duration: 260, easing: Easing.bezier(0.3, 0.1, 0.3, 1) };
-/** La bulle n'a pas fait grandir le fil dans ce délai : on se cale en bas sans animation. */
+const SEND_SLIDE = { duration: 250, easing: Easing.bezier(0.42, 0, 0.58, 1) };
+export const SEND_POP_DELAY = 75;
+export const SEND_POP = { duration: 180, easing: Easing.out(Easing.cubic) };
+/** Fin de tout le mouvement, bulle comprise. */
+const SEND_MS = 300;
+/** La bulle ne s'est pas montée dans ce délai : on se cale en bas sans animation. */
 const GROW_WAIT_MS = 250;
+/**
+ * Au-delà, la bulle dépasserait du bas de la liste (qui déborde de cette place sous la zone de
+ * saisie) tant que le fil n'a pas réellement défilé : on défile alors pour de bon à chaque image.
+ */
+const MAX_SHIFT = 280;
 /** Le fil doit apparaître même si les mesures s'enchaînent sans fin. */
 const REVEAL_CAP_MS = 1400;
 /** Délai après la dernière mesure avant de considérer le calage terminé. */
@@ -136,47 +160,84 @@ export function useThreadScroll({
   /** Hauteur du viewport au dernier layout — pour détecter le clavier. */
   const viewportHRef = useRef<number | null>(null);
 
-  // --- Croissance à l'envoi (voir `send`) ---
+  // --- Glissement à l'envoi (voir `send`) ---
   const contentHRef = useRef(0);
-  const viewportH = useSharedValue(0);
-  const growing = useSharedValue(false);
-  const growFrom = useSharedValue(0);
-  const growEnd = useSharedValue(0);
-  const growP = useSharedValue(0);
-  /** Copie JS de `growing` : tant qu'elle est vraie, RIEN d'autre ne déplace le fil. */
+  const offsetRef = useRef(0);
+  /** Tant qu'elle est vraie, RIEN d'autre ne déplace le fil. */
   const growingRef = useRef(false);
-  const growBaseRef = useRef(0);
-  /** Un envoi attend que sa bulle ait pris sa place dans le fil. */
+  /** Un envoi attend que sa bulle soit montée. */
   const growArmedRef = useRef(false);
-  const growStartRef = useRef<(() => void) | null>(null);
+  /** Hauteur des lignes juste avant l'envoi. */
+  const rowsHRef = useRef(0);
+  /** La bulle est montée ; la liste n'a pas encore fini de la mesurer. */
+  const popRef = useRef<((restsAt: number, series: number) => void) | null>(null);
+  const liftRef = useRef<ThreadLiftHandle>(null);
   const growTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const nativeRef = useAnimatedRef<ScrollView>();
   const heldRef = useRef<(() => void)[]>([]);
+  const nativeRef = useAnimatedRef<ScrollView>();
+
+  const growing = useSharedValue(false);
+  const slideP = useSharedValue(0);
+  const slideFrom = useSharedValue(0);
+  const slideTo = useSharedValue(0);
+  /** Position RÉELLE de la liste. L'écart avec la position voulue est rendu par translation. */
+  const scrolled = useSharedValue(0);
+  /** Fil plus court que l'écran : ses lignes sont calées en bas, elles montent sans défiler. */
+  const lift = useSharedValue(0);
+  const direct = useSharedValue(false);
 
   /**
-   * Le défilement est calculé sur le thread UI, à chaque image, depuis la même progression que
-   * la bulle. ⚠️ Surtout pas `scrollToEnd({ animated: true })` : iOS y met sa propre durée et sa
-   * propre courbe, et fige l'arrivée avant que la bulle soit mesurée — d'où l'ancien mouvement en
-   * deux temps.
+   * ⚠️ Le fil GLISSE PAR TRANSLATION, et ne défile réellement qu'à la fin. Défilement natif et
+   * styles Reanimated n'arrivent pas à l'écran à la même image : la bulle, qui doit rester
+   * immobile pendant que le fil bouge, tremblait. Deux translations, elles, sont posées ensemble.
    */
+  const threadY = useDerivedValue(
+    () => slideFrom.value + (slideTo.value - slideFrom.value) * slideP.value,
+  );
+  const threadLift = useDerivedValue(() => lift.value * (1 - slideP.value));
+  /** Somme des montées depuis l'ouverture : rend `travelled` continu d'un envoi à l'autre. */
+  const liftSumRef = useRef(0);
+  const liftSum = useSharedValue(0);
+  const travelled = useDerivedValue(() => threadY.value + liftSum.value - threadLift.value);
+  const seriesRef = useRef(0);
+  const series = useSharedValue(0);
+  const slideStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY:
+          (growing.value ? scrolled.value - threadY.value : 0) +
+          // Annule peu à peu le décalage posé par `ThreadLift`.
+          (threadLift.value - liftSum.value),
+      },
+    ],
+  }));
   useAnimatedReaction(
-    () => ({ on: growing.value, p: growP.value, end: growEnd.value - viewportH.value }),
-    ({ on, p, end }) => {
-      if (!on) return;
-      const to = Math.max(0, end);
-      scrollTo(nativeRef, 0, growFrom.value + (to - growFrom.value) * p, false);
+    () => (growing.value && direct.value ? threadY.value : null),
+    (y) => {
+      if (y === null) return;
+      scrolled.value = y;
+      scrollTo(nativeRef, 0, y, false);
     },
   );
+
+  const slide = useMemo(() => ({ growing, travelled, series }), [growing, travelled, series]);
 
   const stopGrow = useCallback(() => {
     if (growTimerRef.current) clearTimeout(growTimerRef.current);
     growTimerRef.current = null;
-    growStartRef.current = null;
     growArmedRef.current = false;
     growingRef.current = false;
-    growing.value = false;
+    // Jamais lancée (rien n'a été mesuré) : elle apparaît quand même.
+    popRef.current?.(0, -1);
+    popRef.current = null;
     for (const run of heldRef.current.splice(0)) run();
-  }, [growing]);
+  }, []);
+
+  /** Hauteur occupée par les lignes, d'après la mise en page de la liste. */
+  const rowsHeight = useCallback(() => {
+    const last = listRef.current?.getLayout((rowsRef.current?.length ?? 0) - 1);
+    return last ? last.y + last.height : 0;
+  }, [listRef, rowsRef]);
 
   /**
    * Exécute tout de suite, ou à la fin de la croissance en cours (un quart de seconde au plus).
@@ -396,37 +457,16 @@ export function useThreadScroll({
     [toBottom],
   );
 
-  /** Lance bulle et fil ensemble, dans le même tour de JavaScript donc à la même image. */
-  const startGrow = useCallback(() => {
-    const start = growStartRef.current;
-    if (!start) return;
-    growStartRef.current = null;
-    growArmedRef.current = false;
-    if (growTimerRef.current) clearTimeout(growTimerRef.current);
-    start();
-    // ⚠️ On repart de la position ATTEINTE : lors d'envois en rafale, le mouvement précédent est
-    // encore en cours, et repartir de son arrivée ferait sauter le fil.
-    runOnUI((end: number) => {
-      'worklet';
-      const was = Math.max(0, growEnd.value - viewportH.value);
-      growFrom.value = growFrom.value + (was - growFrom.value) * growP.value;
-      growEnd.value = end;
-      growP.value = 0;
-      growP.value = withTiming(1, SEND_GROW);
-    })(contentHRef.current);
-    growTimerRef.current = setTimeout(() => {
-      stopGrow();
-      // Filet : sans effet si le fil est déjà en bas (cas normal).
-      if (modeRef.current === 'following') toBottom(false);
-    }, SEND_GROW.duration + 60);
-  }, [growEnd, growFrom, growP, stopGrow, toBottom, viewportH]);
-
   /**
-   * J'envoie un message : à appeler juste AVANT de l'ajouter au fil. La bulle, une fois montée,
-   * appelle `grow` ; le mouvement part quand le fil a réellement grandi, donc quand on connaît la
-   * place qu'elle prend.
+   * J'envoie un message : à appeler juste AVANT de l'ajouter au fil. Le mouvement part quand la
+   * bulle, une fois montée, appelle `grow`.
    */
   const send = useCallback(() => {
+    if (modeRef.current === 'opening') {
+      // Le fil n'est pas encore en place : on ne change que sa destination, l'ouverture s'y cale.
+      targetRef.current = null;
+      return;
+    }
     modeRef.current = 'following';
     targetRef.current = null;
     setAtBottom(true);
@@ -435,35 +475,94 @@ export function useThreadScroll({
     smoothingRef.current = false;
     const scroller = listRef.current?.getNativeScrollRef();
     if (scroller) nativeRef(scroller as ScrollView);
-    const bottom = Math.max(0, contentHRef.current - (viewportHRef.current ?? 0));
-    const far = distanceRef.current > (viewportHRef.current ?? 0);
-    // Très haut dans l'historique : on rejoint le bas d'un coup, il n'y a rien à suivre.
-    if (far) listRef.current?.scrollToOffset({ offset: bottom, animated: false });
-    if (growTimerRef.current) clearTimeout(growTimerRef.current);
-    growBaseRef.current = contentHRef.current;
     growArmedRef.current = true;
+    rowsHRef.current = rowsHeight();
     if (!growingRef.current) {
-      growFrom.value = far ? bottom : Math.max(0, bottom - distanceRef.current);
-      growEnd.value = contentHRef.current;
-      growP.value = 0;
       growingRef.current = true;
-      growing.value = true;
+      seriesRef.current += 1;
+      const view = viewportHRef.current ?? 0;
+      // Très haut dans l'historique : on rejoint le bas d'un coup, il n'y a rien à suivre.
+      if (distanceRef.current > view) {
+        offsetRef.current = Math.max(0, contentHRef.current - view);
+        listRef.current?.scrollToOffset({ offset: offsetRef.current, animated: false });
+      }
     }
+    if (growTimerRef.current) clearTimeout(growTimerRef.current);
     growTimerRef.current = setTimeout(() => {
-      if (growStartRef.current) return startGrow();
       stopGrow();
+      growing.value = false;
       toBottom(false);
     }, GROW_WAIT_MS);
-  }, [growEnd, growFrom, growP, growing, listRef, nativeRef, startGrow, stopGrow, toBottom]);
+  }, [growing, listRef, nativeRef, rowsHeight, stopGrow, toBottom]);
 
-  /** La bulle envoyée est montée ; `start` lance SA croissance. */
-  const grow = useCallback(
-    (start: () => void) => {
-      if (!growingRef.current) return start(); // le fil est déjà calé : elle grandit seule
-      growStartRef.current = start;
-      if (growArmedRef.current && contentHRef.current > growBaseRef.current) startGrow();
-    },
-    [startGrow],
+  /**
+   * La bulle envoyée est montée. `start` lance SON éclosion et reçoit la position du fil où elle
+   * sera à sa place : d'ici là, elle compense elle-même ce qui reste à parcourir.
+   */
+  const grow = useCallback((start: (restsAt: number, series: number) => void) => {
+    if (growArmedRef.current) popRef.current = start;
+    else start(0, -1); // le fil est déjà calé : elle éclot seule
+  }, []);
+
+  /**
+   * La liste a fini de mesurer, juste avant l'affichage : on connaît la place prise par la bulle.
+   * ⚠️ Pas plus tard : les lignes d'un fil court viennent de remonter, il faut les retenir dans la
+   * même image.
+   */
+  const onCommitLayoutEffect = useCallback(() => {
+    const start = popRef.current;
+    if (!start || !growArmedRef.current) return;
+    popRef.current = null;
+    growArmedRef.current = false;
+    const view = viewportHRef.current ?? 0;
+    const added = Math.max(0, rowsHeight() - rowsHRef.current);
+    // Place vide au-dessus d'un fil court : les lignes la prennent avant que le contenu grandisse.
+    const spare = Math.max(
+      0,
+      view - rowsHRef.current - (listRef.current?.getFirstItemOffset() ?? 0),
+    );
+    const lifted = Math.min(added, spare);
+    contentHRef.current += added - lifted;
+    const to = Math.max(0, contentHRef.current - view);
+    liftSumRef.current += lifted;
+    if (lifted) liftRef.current?.set(liftSumRef.current);
+    // ⚠️ Long trajet : la bulle voyage AVEC le fil. Déjà posée à sa place, elle passerait
+    // par-dessus les messages qui défilent.
+    const far = to - offsetRef.current > MAX_SHIFT;
+    start(to + liftSumRef.current, far ? -1 : seriesRef.current);
+    runOnUI((from: number, sum: number, serial: number) => {
+      'worklet';
+      // ⚠️ Envois en rafale : on repart de la position ATTEINTE, pas de l'arrivée prévue.
+      const going = growing.value;
+      if (!going) scrolled.value = from;
+      slideFrom.value = going ? threadY.value : from;
+      lift.value = (going ? threadLift.value : 0) + lifted;
+      liftSum.value = sum;
+      series.value = serial;
+      slideTo.value = to;
+      direct.value = to - scrolled.value > MAX_SHIFT;
+      growing.value = true;
+      slideP.value = 0;
+      slideP.value = withTiming(1, SEND_SLIDE, (done) => {
+        if (!done) return; // relancé par l'envoi suivant
+        growing.value = false;
+        scrolled.value = slideTo.value;
+        scrollTo(nativeRef, 0, slideTo.value, false);
+      });
+    })(offsetRef.current, liftSumRef.current, seriesRef.current);
+    if (growTimerRef.current) clearTimeout(growTimerRef.current);
+    growTimerRef.current = setTimeout(() => {
+      offsetRef.current = to;
+      stopGrow();
+      // Filet : sans effet si le fil est déjà en bas (cas normal).
+      if (modeRef.current === 'following') toBottom(false);
+    }, SEND_MS);
+  },
+    [
+      direct, growing, lift, liftSum, listRef, nativeRef, rowsHeight, scrolled, series, slideFrom,
+      slideP, slideTo,
+      stopGrow, threadLift, threadY, toBottom,
+    ],
   );
 
   /** L'utilisateur est-il au bas du fil ? Observation, pour l'affichage seulement. */
@@ -484,6 +583,7 @@ export function useThreadScroll({
         0,
         contentSize.height - contentOffset.y - layoutMeasurement.height,
       );
+      if (!growingRef.current) offsetRef.current = contentOffset.y;
       // ⚠️ Pendant `opening` et `jumping`, le défilement est le NÔTRE : le lire pour en
       // déduire une intention reviendrait à réagir à notre propre mouvement. C'est
       // exactement ce qui annulait l'ouverture sur le repère.
@@ -507,11 +607,7 @@ export function useThreadScroll({
 
   const onContentSizeChange = useCallback((_w: number, h: number) => {
     contentHRef.current = h;
-    if (growingRef.current) {
-      if (!growArmedRef.current) growEnd.value = h; // hauteur affinée en cours de route
-      else if (h > growBaseRef.current) startGrow();
-      return;
-    }
+    if (growingRef.current) return; // le glissement en cours connaît déjà son arrivée
     const t = targetRef.current;
     if (modeRef.current === 'opening') {
       // Rejoué à chaque mesure tant que le fil n'est pas dévoilé : la position juste n'est
@@ -523,7 +619,7 @@ export function useThreadScroll({
     }
     if (modeRef.current === 'following') toBottom(false);
     // `anchored` / `jumping` : on ne touche à rien. Le fil grandit, la position tient.
-  }, [focusRow, growEnd, scheduleReveal, startGrow, toBottom]);
+  }, [focusRow, scheduleReveal, toBottom]);
 
   const onLayout = useCallback(
     (e?: { nativeEvent?: { layout?: { height?: number } } }) => {
@@ -549,24 +645,30 @@ export function useThreadScroll({
           listRef.current?.scrollToEnd({ animated: false });
         }
         viewportHRef.current = h;
-        viewportH.value = h;
       }
       if (modeRef.current === 'opening' && !targetRef.current) toBottom(false);
     },
-    [listRef, toBottom, viewportH],
+    [listRef, toBottom],
   );
 
   const onScrollBeginDrag = useCallback(() => {
     draggingRef.current = true;
     if (growingRef.current) {
-      // La bulle, elle, finit de grandir : on ne laisse pas une bulle invisible.
-      startGrow();
       stopGrow();
+      runOnUI(() => {
+        'worklet';
+        if (!growing.value) return;
+        // On rend la main au doigt là où le fil se trouve à l'écran.
+        const y = threadY.value;
+        cancelAnimation(slideP);
+        growing.value = false;
+        scrollTo(nativeRef, 0, y, false);
+      })();
     }
     // Le doigt prime sur tout : un calage encore en cours ne doit pas repasser devant.
     targetRef.current = null;
     if (modeRef.current === 'jumping') modeRef.current = 'anchored';
-  }, [startGrow, stopGrow]);
+  }, [growing, nativeRef, slideP, stopGrow, threadY]);
 
   const onScrollEndDrag = useCallback(() => {
     draggingRef.current = false;
@@ -637,6 +739,11 @@ export function useThreadScroll({
     send,
     grow,
     whenStill,
+    slideStyle,
+    liftRef,
+    onCommitLayoutEffect,
+    /** Pour la bulle envoyée, qui reste immobile pendant que le fil glisse. */
+    slide,
     // handlers à poser sur la liste
     onScroll,
     onContentSizeChange,

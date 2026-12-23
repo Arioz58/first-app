@@ -113,7 +113,8 @@ import { GlassSurface, FLOATING_SHADOW } from '../../components/GlassSurface';
 import { RADIUS, ROUND } from '../../lib/radius';
 import { TypingBubble } from '../../components/TypingBubble';
 import { SendMicButton } from '../../components/SendMicButton';
-import { SEND_GROW, useThreadScroll } from '../../lib/threadScroll';
+import { ThreadLift } from '../../components/ThreadLift';
+import { SEND_POP, SEND_POP_DELAY, type ThreadSlide, useThreadScroll } from '../../lib/threadScroll';
 import { ProgressiveBlur } from '../../components/ProgressiveBlur';
 import { ChatHeaderShell } from '../../components/ChatHeaderShell';
 import { useHeaderStyle, setHeaderStyle, HEADER_STYLES } from '../../lib/headerStyle';
@@ -387,7 +388,7 @@ const sameGroup = (a?: Message, b?: Message) =>
 
 // Réception : deux ressorts (déplacement et échelle) qui n'arrivent pas au même rythme.
 // ⚠️ ÉCHELLE SANS REBOND (21/12, règle « pas d'overshoot ») : amortissement au-dessus du seuil
-// critique (2·√(raideur·masse) ≈ 24). L'envoi, lui, n'utilise pas de ressort (`SEND_GROW`).
+// critique (2·√(raideur·masse) ≈ 24). L'envoi, lui, n'utilise pas de ressort (`SEND_POP`).
 const SPRING_THEIRS = {
   pos: { damping: 17, stiffness: 200, mass: 0.7 }, // réception : plus posée, jamais brusque
   scale: { damping: 26, stiffness: 210, mass: 0.7 },
@@ -487,7 +488,8 @@ type MessageEnterProps = {
   // (updateCellsBatchingPeriod), donc plusieurs frames après le setMessages qui les ajoute.
   seenIds: { current: Set<string> };
   /** Message de MOI qui arrive : le fil lance `start` au moment où il monte (`threadScroll.grow`). */
-  onGrow: (start: () => void) => void;
+  onGrow: (start: (restsAt: number, series: number) => void) => void;
+  slide: ThreadSlide;
   isMe: boolean;
   className: string;
   style: StyleProp<ViewStyle>;
@@ -517,6 +519,7 @@ function MessageEnter({
   messageId,
   seenIds,
   onGrow,
+  slide,
   isMe,
   className,
   style,
@@ -534,6 +537,9 @@ function MessageEnter({
   const reduceMotion = useReducedMotion();
   const pos = useSharedValue(animate && !reduceMotion ? 0 : 1); // déplacement + opacité
   const sc = useSharedValue(animate && !reduceMotion ? 0 : 1); // échelle
+  /** Chemin à parcourir par le fil pour que cette bulle soit à sa place, et l'envoi concerné. */
+  const restsAt = useSharedValue(0);
+  const mySeries = useSharedValue(-1);
   // Appui : la bulle s'enfonce légèrement sous le doigt, annonçant l'appui long (21/12).
   const press = useSharedValue(1);
   /**
@@ -555,15 +561,16 @@ function MessageEnter({
     pos.value = 0;
     sc.value = 0;
     /**
-     * Envoi (23/12, demande de Berke : « comme WhatsApp ») : la bulle GRANDIT, rien d'autre — ni
-     * fondu, ni flou, ni glissement propre. Elle part de son coin HAUT droit pendant que le fil
-     * monte de sa hauteur, sur la même courbe : son bas reste donc immobile au-dessus de la zone
-     * de saisie. C'est le fil qui donne le départ, quand il connaît la place à faire.
+     * Envoi façon WhatsApp (23/12) : la bulle GRANDIT, rien d'autre — ni fondu, ni flou. Elle
+     * éclot à sa place définitive, depuis son coin bas droit, pendant que le fil glisse vers le
+     * haut (`threadScroll.send`).
      */
     if (isMe) {
       pos.value = 1;
-      onGrow(() => {
-        sc.value = withTiming(1, SEND_GROW);
+      onGrow((y, series) => {
+        restsAt.value = y;
+        mySeries.value = series;
+        sc.value = withDelay(SEND_POP_DELAY, withTiming(1, SEND_POP));
       });
       return;
     }
@@ -575,7 +582,16 @@ function MessageEnter({
     // Fade plus rapide que le déplacement : la bulle est lisible avant d'être posée.
     opacity: isMe ? 1 : Math.min(1, pos.value * 2.4),
     transform: isMe
-      ? [{ scale: sc.value * press.value }]
+      ? [
+          {
+            // Ce qu'il reste au fil à parcourir : la bulle, elle, est déjà arrivée.
+            translateY:
+              slide.growing.value && mySeries.value === slide.series.value
+                ? -Math.max(0, restsAt.value - slide.travelled.value)
+                : 0,
+          },
+          { scale: sc.value * press.value },
+        ]
       : [
           // Reçue : arrive en diagonale depuis son coin d'ancrage, pas d'un simple côté.
           { translateX: -10 * (1 - pos.value) },
@@ -780,9 +796,8 @@ function MessageEnter({
     <Animated.View
       ref={bubbleRef}
       className={className}
-      // La bulle éclot depuis un coin (côté expéditeur), pas depuis son centre. ⚠️ Le coin HAUT
-      // pour les miennes : avec le fil qui monte d'autant, c'est leur bas qui paraît fixe.
-      style={[{ transformOrigin: isMe ? 'top right' : 'bottom left' }, style, anim]}
+      // La bulle éclot depuis son coin bas (côté expéditeur), pas depuis son centre.
+      style={[{ transformOrigin: isMe ? 'bottom right' : 'bottom left' }, style, anim]}
     >
       <Animated.View
         pointerEvents="none"
@@ -1392,7 +1407,8 @@ type ChatRowProps = {
   t: (k: string, o?: any) => string;
   systemText: (raw?: string | null) => string;
   seenIdsRef: { current: Set<string> };
-  onGrow: (start: () => void) => void;
+  onGrow: (start: (restsAt: number, series: number) => void) => void;
+  slide: ThreadSlide;
   openMessageMenu: (messageId: string, anchor: Anchor | null) => void;
   setReplyTo: (q: Quote | null) => void;
   toQuote: (m: Message) => Quote;
@@ -1437,6 +1453,7 @@ const ChatRow = React.memo(
     systemText,
     seenIdsRef,
     onGrow,
+    slide,
     openMessageMenu,
     setReplyTo,
     toQuote,
@@ -1572,6 +1589,7 @@ const ChatRow = React.memo(
         messageId={row.key}
         seenIds={seenIdsRef}
         onGrow={onGrow}
+        slide={slide}
         isMe={isMe}
         // Pas de menu sur un brouillon : son identifiant est local, épingler ou
         // mettre en favori s'adresserait à un message que le serveur ne connaît pas.
@@ -4746,6 +4764,7 @@ export default function ChatScreen() {
         systemText={systemText}
         seenIdsRef={seenIdsRef}
         onGrow={scroll.grow}
+        slide={scroll.slide}
         openMessageMenu={openMessageMenu}
         setReplyTo={setReplyTo}
         toQuote={toQuote}
@@ -5151,7 +5170,8 @@ export default function ChatScreen() {
             <ThreadSkeleton accent={bubbleColor} />
           </View>
         )}
-        <Animated.View style={[{ flex: 1 }, scroll.revealStyle]}>
+        <ThreadLift ref={scroll.liftRef}>
+        <Animated.View style={[{ flex: 1 }, scroll.revealStyle, scroll.slideStyle]}>
         <FlashList
           ref={listRef}
           style={{ flex: 1 }}
@@ -5251,6 +5271,7 @@ export default function ChatScreen() {
             flushPendingNewer();
           }}
           onContentSizeChange={scroll.onContentSizeChange}
+          onCommitLayoutEffect={scroll.onCommitLayoutEffect}
           onLayout={scroll.onLayout}
           renderItem={({ item: row, index }) => renderRow(row, index)}
           /**
@@ -5275,6 +5296,7 @@ export default function ChatScreen() {
           }
         />
         </Animated.View>
+        </ThreadLift>
 
         {/*
           Retour en bas + pastille de nouveau message.
