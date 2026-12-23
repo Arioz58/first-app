@@ -169,8 +169,12 @@ export function useThreadScroll({
   const growArmedRef = useRef(false);
   /** Hauteur des lignes juste avant l'envoi. */
   const rowsHRef = useRef(0);
+  /** Hauteur qui quitte le pied du fil au même instant (bulle « en train d'écrire »). */
+  const leavingRef = useRef(0);
+  /** La retire pour de bon, à l'instant où la bulle du message prend sa place. */
+  const leaveRef = useRef<(() => void) | null>(null);
   /** La bulle est montée ; la liste n'a pas encore fini de la mesurer. */
-  const popRef = useRef<((restsAt: number, series: number) => void) | null>(null);
+  const popRef = useRef<((restsAt: number, series: number, delay: number) => void) | null>(null);
   const liftRef = useRef<ThreadLiftHandle>(null);
   const growTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const heldRef = useRef<(() => void)[]>([]);
@@ -228,10 +232,43 @@ export function useThreadScroll({
     growArmedRef.current = false;
     growingRef.current = false;
     // Jamais lancée (rien n'a été mesuré) : elle apparaît quand même.
-    popRef.current?.(0, -1);
+    popRef.current?.(0, -1, 0);
     popRef.current = null;
+    leavingRef.current = 0;
+    leaveRef.current?.();
+    leaveRef.current = null;
     for (const run of heldRef.current.splice(0)) run();
   }, []);
+
+  /** Glissement en cours : d'où il est parti, où il arrive, et s'il défile pour de bon. */
+  const glideRef = useRef<{ start: number; to: number; direct: boolean } | null>(null);
+
+  /**
+   * Fin du glissement : la translation est convertie en vrai défilement.
+   *
+   * ⚠️ Côté React (`ThreadLift`) et non Reanimated : le défilement et le décalage demandés dans la
+   * même tâche arrivent à l'écran dans la MÊME image. Reanimated, lui, attend quand React
+   * s'installe — le fil sautait alors d'une bulle pendant une à cinq images (mesuré le 23/12, une
+   * rafale sur deux). Son style ne change donc PAS ici : `growing` retombe et `liftSum` monte
+   * d'autant.
+   */
+  const land = useCallback(() => {
+    const g = glideRef.current;
+    if (!g) return;
+    glideRef.current = null;
+    offsetRef.current = g.to;
+    const shift = g.direct ? 0 : g.to - g.start;
+    liftSumRef.current += shift;
+    runOnUI((sum: number, to: number) => {
+      'worklet';
+      liftSum.value = sum;
+      lift.value = 0;
+      scrolled.value = to;
+      growing.value = false;
+    })(liftSumRef.current, g.to);
+    if (!shift) return;
+    liftRef.current?.set(liftSumRef.current, g.to);
+  }, [growing, lift, liftSum, scrolled]);
 
   /** Hauteur occupée par les lignes, d'après la mise en page de la liste. */
   const rowsHeight = useCallback(() => {
@@ -459,9 +496,9 @@ export function useThreadScroll({
 
   /**
    * J'envoie un message : à appeler juste AVANT de l'ajouter au fil. Le mouvement part quand la
-   * bulle, une fois montée, appelle `grow`.
+   * bulle, une fois montée, appelle `grow`. `leaving` : voir `leavingRef`.
    */
-  const send = useCallback(() => {
+  const send = useCallback((leaving = 0, onLeave: (() => void) | null = null) => {
     if (modeRef.current === 'opening') {
       // Le fil n'est pas encore en place : on ne change que sa destination, l'ouverture s'y cale.
       targetRef.current = null;
@@ -471,7 +508,15 @@ export function useThreadScroll({
     targetRef.current = null;
     setAtBottom(true);
     // Plusieurs bulles d'un même geste : la première a déjà tout préparé.
-    if (growArmedRef.current) return;
+    if (growArmedRef.current) {
+      if (!leavingRef.current) {
+        leavingRef.current = leaving;
+        leaveRef.current = onLeave;
+      }
+      return;
+    }
+    leavingRef.current = leaving;
+    leaveRef.current = onLeave;
     smoothingRef.current = false;
     const scroller = listRef.current?.getNativeScrollRef();
     if (scroller) nativeRef(scroller as ScrollView);
@@ -489,80 +534,157 @@ export function useThreadScroll({
     }
     if (growTimerRef.current) clearTimeout(growTimerRef.current);
     growTimerRef.current = setTimeout(() => {
+      land();
       stopGrow();
-      growing.value = false;
       toBottom(false);
     }, GROW_WAIT_MS);
-  }, [growing, listRef, nativeRef, rowsHeight, stopGrow, toBottom]);
+  }, [land, listRef, nativeRef, rowsHeight, stopGrow, toBottom]);
 
   /**
-   * La bulle envoyée est montée. `start` lance SON éclosion et reçoit la position du fil où elle
+   * Un message ARRIVE : même mouvement qu'à l'envoi, mais seulement si l'on suit le bas du fil et
+   * que personne ne le fait défiler — sinon il couperait une lecture. À appeler avant de l'ajouter.
+   *
+   * `leaving` : hauteur de la bulle « en train d'écrire » qu'il remplace ; `onLeave` la retire.
+   * ⚠️ Pas avant : la liste met quelques images à poser la nouvelle ligne, et le fil descendait
+   * d'autant avant de remonter. Rend `false` si le fil ne bouge pas (à l'appelant de la retirer).
+   */
+  const receive = useCallback(
+    (leaving = 0, onLeave: (() => void) | null = null) => {
+      if (modeRef.current !== 'following' || draggingRef.current) return false;
+      send(leaving, onLeave);
+      return true;
+    },
+    [send],
+  );
+
+  /**
+   * La bulle envoyée ou reçue est montée. `start` lance SON éclosion et reçoit la position du fil où elle
    * sera à sa place : d'ici là, elle compense elle-même ce qui reste à parcourir.
    */
-  const grow = useCallback((start: (restsAt: number, series: number) => void) => {
+  const grow = useCallback((start: (restsAt: number, series: number, delay: number) => void) => {
     if (growArmedRef.current) popRef.current = start;
-    else start(0, -1); // le fil est déjà calé : elle éclot seule
+    else start(0, -1, SEND_POP_DELAY); // le fil est déjà calé : elle éclot seule
   }, []);
 
   /**
+   * Fait glisser le fil jusqu'à la fin d'un contenu haut de `height`. `grown` : ce dont les lignes
+   * d'un fil court viennent de monter d'elles-mêmes. ⚠️ À appeler depuis un effet de mise en page
+   * si les lignes ont bougé : il faut les retenir dans la même image.
+   */
+  const glide = useCallback(
+    (height: number, grown: number) => {
+      const view = viewportHRef.current ?? 0;
+      contentHRef.current = height;
+      const to = Math.max(0, height - view);
+      // ⚠️ Contenu raccourci (la bulle « en train d'écrire » s'en va) : le système ramène aussitôt
+      // le fil à sa nouvelle fin. Les lignes DESCENDENT alors d'autant, dans la même image.
+      const from = Math.min(offsetRef.current, to);
+      const lifted = grown - (offsetRef.current - from);
+      liftSumRef.current += lifted;
+      if (lifted) liftRef.current?.set(liftSumRef.current);
+      // `shift` : ce que la translation tient lieu de défilement, à rendre à la fin (`land`).
+      // Un trajet commencé en défilement réel le reste jusqu'au bout de la rafale.
+      const start = glideRef.current?.start ?? from;
+      const isDirect = glideRef.current?.direct || to - start > MAX_SHIFT;
+      glideRef.current = { start, to, direct: isDirect };
+      runOnUI((startsAt: number, sum: number, serial: number, real: boolean) => {
+        'worklet';
+        // ⚠️ Envois en rafale : on repart de la position ATTEINTE, pas de l'arrivée prévue.
+        const going = growing.value;
+        if (!going) scrolled.value = startsAt;
+        slideFrom.value = going ? threadY.value : startsAt;
+        lift.value = (going ? threadLift.value : 0) + lifted;
+        liftSum.value = sum;
+        series.value = serial;
+        slideTo.value = to;
+        direct.value = real;
+        growing.value = true;
+        slideP.value = 0;
+        slideP.value = withTiming(1, SEND_SLIDE);
+      })(from, liftSumRef.current, seriesRef.current, isDirect);
+      if (growTimerRef.current) clearTimeout(growTimerRef.current);
+      growTimerRef.current = setTimeout(() => {
+        land();
+        stopGrow();
+        // Filet : sans effet si le fil est déjà en bas (cas normal).
+        if (modeRef.current === 'following') toBottom(false);
+      }, SEND_MS);
+      // ⚠️ Long trajet : la bulle voyage AVEC le fil. Déjà posée à sa place, elle passerait
+      // par-dessus les messages qui défilent.
+      const far = to - from > MAX_SHIFT;
+      return { restsAt: to + liftSumRef.current, series: far ? -1 : seriesRef.current };
+    },
+    [
+      direct, growing, land, lift, liftSum, scrolled, series, slideFrom, slideP, slideTo, stopGrow,
+      threadLift, threadY, toBottom,
+    ],
+  );
+
+  /**
    * La liste a fini de mesurer, juste avant l'affichage : on connaît la place prise par la bulle.
-   * ⚠️ Pas plus tard : les lignes d'un fil court viennent de remonter, il faut les retenir dans la
-   * même image.
    */
   const onCommitLayoutEffect = useCallback(() => {
     const start = popRef.current;
     if (!start || !growArmedRef.current) return;
     popRef.current = null;
     growArmedRef.current = false;
-    const view = viewportHRef.current ?? 0;
+    const leaving = leavingRef.current;
+    leavingRef.current = 0;
     const added = Math.max(0, rowsHeight() - rowsHRef.current);
     // Place vide au-dessus d'un fil court : les lignes la prennent avant que le contenu grandisse.
     const spare = Math.max(
       0,
-      view - rowsHRef.current - (listRef.current?.getFirstItemOffset() ?? 0),
+      (viewportHRef.current ?? 0) - rowsHRef.current - (listRef.current?.getFirstItemOffset() ?? 0),
     );
-    const lifted = Math.min(added, spare);
-    contentHRef.current += added - lifted;
-    const to = Math.max(0, contentHRef.current - view);
-    liftSumRef.current += lifted;
-    if (lifted) liftRef.current?.set(liftSumRef.current);
-    // ⚠️ Long trajet : la bulle voyage AVEC le fil. Déjà posée à sa place, elle passerait
-    // par-dessus les messages qui défilent.
-    const far = to - offsetRef.current > MAX_SHIFT;
-    start(to + liftSumRef.current, far ? -1 : seriesRef.current);
-    runOnUI((from: number, sum: number, serial: number) => {
-      'worklet';
-      // ⚠️ Envois en rafale : on repart de la position ATTEINTE, pas de l'arrivée prévue.
-      const going = growing.value;
-      if (!going) scrolled.value = from;
-      slideFrom.value = going ? threadY.value : from;
-      lift.value = (going ? threadLift.value : 0) + lifted;
-      liftSum.value = sum;
-      series.value = serial;
-      slideTo.value = to;
-      direct.value = to - scrolled.value > MAX_SHIFT;
-      growing.value = true;
-      slideP.value = 0;
-      slideP.value = withTiming(1, SEND_SLIDE, (done) => {
-        if (!done) return; // relancé par l'envoi suivant
-        growing.value = false;
-        scrolled.value = slideTo.value;
-        scrollTo(nativeRef, 0, slideTo.value, false);
-      });
-    })(offsetRef.current, liftSumRef.current, seriesRef.current);
+    const grown = Math.min(added, spare);
+    const { restsAt, series: serial } = glide(contentHRef.current + added - grown - leaving, grown);
+    // Il remplace la bulle « en train d'écrire » : sa place est déjà faite, il éclot sans attendre.
+    start(restsAt, serial, leaving ? 0 : SEND_POP_DELAY);
+    leaveRef.current?.();
+    leaveRef.current = null;
+  }, [glide, listRef, rowsHeight]);
+
+  // --- La bulle « en train d'écrire » apparaît ou s'en va seule ---
+
+  const beforeFooterRef = useRef<number | null>(null);
+  const canGlide = useCallback(() => {
+    if (modeRef.current !== 'following' || draggingRef.current || growingRef.current) return false;
+    const scroller = listRef.current?.getNativeScrollRef();
+    if (scroller) nativeRef(scroller as ScrollView);
+    growingRef.current = true;
+    return true;
+  }, [listRef, nativeRef]);
+
+  /** Le pied va grandir : on retient le recollage immédiat, `footerGrew` fera glisser le fil. */
+  const footerWillGrow = useCallback(() => {
+    if (!canGlide()) return;
+    beforeFooterRef.current = contentHRef.current;
     if (growTimerRef.current) clearTimeout(growTimerRef.current);
     growTimerRef.current = setTimeout(() => {
-      offsetRef.current = to;
+      beforeFooterRef.current = null;
+      land();
       stopGrow();
-      // Filet : sans effet si le fil est déjà en bas (cas normal).
       if (modeRef.current === 'following') toBottom(false);
-    }, SEND_MS);
-  },
-    [
-      direct, growing, lift, liftSum, listRef, nativeRef, rowsHeight, scrolled, series, slideFrom,
-      slideP, slideTo,
-      stopGrow, threadLift, threadY, toBottom,
-    ],
+    }, GROW_WAIT_MS);
+  }, [canGlide, land, stopGrow, toBottom]);
+
+  const footerGrew = useCallback(
+    (px: number) => {
+      const before = beforeFooterRef.current;
+      beforeFooterRef.current = null;
+      // Un message est parti entre-temps : son propre mouvement s'en charge.
+      if (before === null || !growingRef.current || growArmedRef.current) return;
+      glide(before + px, 0);
+    },
+    [glide],
+  );
+
+  /** Le pied vient de rétrécir. ⚠️ Depuis un effet de mise en page (voir `glide`). */
+  const footerShrank = useCallback(
+    (px: number) => {
+      if (canGlide()) glide(contentHRef.current - px, 0);
+    },
+    [canGlide, glide],
   );
 
   /** L'utilisateur est-il au bas du fil ? Observation, pour l'affichage seulement. */
@@ -654,6 +776,7 @@ export function useThreadScroll({
   const onScrollBeginDrag = useCallback(() => {
     draggingRef.current = true;
     if (growingRef.current) {
+      glideRef.current = null;
       stopGrow();
       runOnUI(() => {
         'worklet';
@@ -737,6 +860,10 @@ export function useThreadScroll({
     jumpSettle,
     follow,
     send,
+    receive,
+    footerWillGrow,
+    footerGrew,
+    footerShrank,
     grow,
     whenStill,
     slideStyle,

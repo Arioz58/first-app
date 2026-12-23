@@ -113,8 +113,8 @@ import { GlassSurface, FLOATING_SHADOW } from '../../components/GlassSurface';
 import { RADIUS, ROUND } from '../../lib/radius';
 import { TypingBubble } from '../../components/TypingBubble';
 import { SendMicButton } from '../../components/SendMicButton';
-import { ThreadLift } from '../../components/ThreadLift';
-import { SEND_POP, SEND_POP_DELAY, type ThreadSlide, useThreadScroll } from '../../lib/threadScroll';
+import { renderThreadScroll, ThreadLift } from '../../components/ThreadLift';
+import { SEND_POP, type ThreadSlide, useThreadScroll } from '../../lib/threadScroll';
 import { ProgressiveBlur } from '../../components/ProgressiveBlur';
 import { ChatHeaderShell } from '../../components/ChatHeaderShell';
 import { useHeaderStyle, setHeaderStyle, HEADER_STYLES } from '../../lib/headerStyle';
@@ -370,6 +370,9 @@ const isStoryReplyMsg = (m?: Message) => !!m && (m.type === 'story_reply' || !!m
 // Une ligne de la liste : un message seul, ou les médias d'un même envoi (album).
 type Row = { key: string; messages: Message[] };
 
+/** Entre « il n'écrit plus » et le retrait de sa bulle : le temps que son message arrive. */
+const TYPING_GRACE_MS = 500;
+
 // `a` précède `b` dans la liste (ordre chronologique).
 const sameGroup = (a?: Message, b?: Message) =>
   !!a &&
@@ -385,14 +388,6 @@ const sameGroup = (a?: Message, b?: Message) =>
   a.sender.id === b.sender?.id &&
   new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() < GROUP_WINDOW_MS;
 
-
-// Réception : deux ressorts (déplacement et échelle) qui n'arrivent pas au même rythme.
-// ⚠️ ÉCHELLE SANS REBOND (21/12, règle « pas d'overshoot ») : amortissement au-dessus du seuil
-// critique (2·√(raideur·masse) ≈ 24). L'envoi, lui, n'utilise pas de ressort (`SEND_POP`).
-const SPRING_THEIRS = {
-  pos: { damping: 17, stiffness: 200, mass: 0.7 }, // réception : plus posée, jamais brusque
-  scale: { damping: 26, stiffness: 210, mass: 0.7 },
-};
 
 /**
  * Glissement horizontal à partir duquel la réponse se déclenche.
@@ -487,8 +482,8 @@ type MessageEnterProps = {
   // liste : passé la hauteur d'un écran, VirtualizedList monte les cellules par lots
   // (updateCellsBatchingPeriod), donc plusieurs frames après le setMessages qui les ajoute.
   seenIds: { current: Set<string> };
-  /** Message de MOI qui arrive : le fil lance `start` au moment où il monte (`threadScroll.grow`). */
-  onGrow: (start: (restsAt: number, series: number) => void) => void;
+  /** Message qui arrive : le fil lance `start` au moment où il monte (`threadScroll.grow`). */
+  onGrow: (start: (restsAt: number, series: number, delay: number) => void) => void;
   slide: ThreadSlide;
   isMe: boolean;
   className: string;
@@ -533,9 +528,7 @@ function MessageEnter({
 }: MessageEnterProps) {
   // Première apparition à l'écran de ce message ? (l'historique est pré-marqué au chargement)
   const animate = !seenIds.current.has(messageId);
-  // 0 = état d'arrivée, 1 = en place.
   const reduceMotion = useReducedMotion();
-  const pos = useSharedValue(animate && !reduceMotion ? 0 : 1); // déplacement + opacité
   const sc = useSharedValue(animate && !reduceMotion ? 0 : 1); // échelle
   /** Chemin à parcourir par le fil pour que cette bulle soit à sa place, et l'envoi concerné. */
   const restsAt = useSharedValue(0);
@@ -554,50 +547,34 @@ function MessageEnter({
     seenIds.current.add(messageId);
     // « Réduire les animations » (réglage d'accessibilité) : la bulle est posée d'emblée.
     if (!fresh || reduceMotion) {
-      pos.value = 1;
       sc.value = 1;
       return;
     }
-    pos.value = 0;
     sc.value = 0;
     /**
-     * Envoi façon WhatsApp (23/12) : la bulle GRANDIT, rien d'autre — ni fondu, ni flou. Elle
-     * éclot à sa place définitive, depuis son coin bas droit, pendant que le fil glisse vers le
-     * haut (`threadScroll.send`).
+     * Façon WhatsApp (23/12), à l'envoi comme à la réception : la bulle GRANDIT, rien d'autre — ni
+     * fondu, ni flou. Elle éclot à sa place définitive, depuis son coin bas (à droite pour les
+     * miennes, à gauche pour les siennes), pendant que le fil glisse vers le haut
+     * (`threadScroll.send` / `receive`).
      */
-    if (isMe) {
-      pos.value = 1;
-      onGrow((y, series) => {
-        restsAt.value = y;
-        mySeries.value = series;
-        sc.value = withDelay(SEND_POP_DELAY, withTiming(1, SEND_POP));
-      });
-      return;
-    }
-    pos.value = withSpring(1, SPRING_THEIRS.pos);
-    sc.value = withSpring(1, SPRING_THEIRS.scale);
+    onGrow((y, series, delay) => {
+      restsAt.value = y;
+      mySeries.value = series;
+      sc.value = withDelay(delay, withTiming(1, SEND_POP));
+    });
   }, [messageId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const anim = useAnimatedStyle(() => ({
-    // Fade plus rapide que le déplacement : la bulle est lisible avant d'être posée.
-    opacity: isMe ? 1 : Math.min(1, pos.value * 2.4),
-    transform: isMe
-      ? [
-          {
-            // Ce qu'il reste au fil à parcourir : la bulle, elle, est déjà arrivée.
-            translateY:
-              slide.growing.value && mySeries.value === slide.series.value
-                ? -Math.max(0, restsAt.value - slide.travelled.value)
-                : 0,
-          },
-          { scale: sc.value * press.value },
-        ]
-      : [
-          // Reçue : arrive en diagonale depuis son coin d'ancrage, pas d'un simple côté.
-          { translateX: -10 * (1 - pos.value) },
-          { translateY: 10 * (1 - pos.value) },
-          { scale: (0.88 + 0.12 * sc.value) * press.value },
-        ],
+    transform: [
+      {
+        // Ce qu'il reste au fil à parcourir : la bulle, elle, est déjà arrivée.
+        translateY:
+          slide.growing.value && mySeries.value === slide.series.value
+            ? -Math.max(0, restsAt.value - slide.travelled.value)
+            : 0,
+      },
+      { scale: sc.value * press.value },
+    ],
   }));
 
   const bubbleRef = useRef<View>(null);
@@ -1407,7 +1384,7 @@ type ChatRowProps = {
   t: (k: string, o?: any) => string;
   systemText: (raw?: string | null) => string;
   seenIdsRef: { current: Set<string> };
-  onGrow: (start: (restsAt: number, series: number) => void) => void;
+  onGrow: (start: (restsAt: number, series: number, delay: number) => void) => void;
   slide: ThreadSlide;
   openMessageMenu: (messageId: string, anchor: Anchor | null) => void;
   setReplyTo: (q: Quote | null) => void;
@@ -2154,6 +2131,19 @@ export default function ChatScreen() {
   // dans un groupe, c'est la plus récente qu'on nomme.
   const [typingUserId, setTypingUserId] = useState<string | null>(null);
   const peerTyping = typingUserId !== null;
+  // Lus par l'écouteur socket, monté une seule fois : qui écrit, et la place que sa bulle occupe.
+  const typingUserIdRef = useRef<string | null>(null);
+  const typingHRef = useRef(0);
+  /** Un message arrive à la place de cette bulle : elle ne part qu'avec lui. */
+  const holdTypingRef = useRef(false);
+  const dropTyping = useCallback(() => {
+    holdTypingRef.current = false;
+    typingHRef.current = 0; // place déjà reprise par le message : rien à refermer
+    setTypingUserId(null);
+  }, []);
+  useEffect(() => {
+    typingUserIdRef.current = typingUserId;
+  }, [typingUserId]);
   // Mute / éphémère / épinglés / favoris (Phase C)
   const [ephemeralDuration, setEphemeralDuration] = useState<number | null>(null);
   /**
@@ -2369,6 +2359,15 @@ export default function ChatScreen() {
     // la conversation : s'y coller ramènerait l'utilisateur au bout de chaque page.
     bottomIsLive: useCallback(() => !hasNewerRef.current, []),
   });
+
+  // La bulle « en train d'écrire » s'en va sans message : le fil redescend en douceur.
+  const { footerShrank } = scroll;
+  useLayoutEffect(() => {
+    if (typingUserId || !typingHRef.current) return;
+    const h = typingHRef.current;
+    typingHRef.current = 0;
+    footerShrank(h);
+  }, [typingUserId, footerShrank]);
 
   /**
    * Repère effectivement affiché, FIGÉ à l'ouverture.
@@ -2609,10 +2608,8 @@ export default function ChatScreen() {
     albumBufRef.current.delete(batchId);
     if (!items?.length) return;
     setMessages((prev) => mergeMessages(prev, items, 'end'));
-    // L'album entier apparaît d'un coup : si l'on suivait le bas, le rattrapage doit
-    // GLISSER — la mesure d'un album déplace le fil de plusieurs centaines de pixels, et un
-    // saut sec se verrait comme un à-coup.
-    if (scroll.mode() === 'following') scroll.follow(true);
+    // L'album entier apparaît d'un coup : il éclot comme un seul message.
+    scroll.receive();
   }, [scroll]);
 
   // Les minuteries survivraient à la sortie de l'écran et écriraient dans un état démonté.
@@ -2999,11 +2996,15 @@ export default function ChatScreen() {
         socket.on('new_message', (msg: Message) => {
           if (msg.conversationId === id || !msg.conversationId) {
             const mine = msg.sender?.id === me.id;
-            // Son message est arrivé : il a fini d'écrire (sans attendre le `typing: false`,
-            // qui part juste après l'envoi et peut arriver après le message).
-            if (!mine && msg.sender?.id) {
-              setTypingUserId((cur) => (cur === msg.sender?.id ? null : cur));
-            }
+            const wasTyping = !mine && !!msg.sender?.id && typingUserIdRef.current === msg.sender.id;
+            const glides =
+              wasTyping && msg.type !== 'system' && msg.type !== 'call' && batchExpected(msg.batchId) <= 1;
+            // Son message est arrivé : il a fini d'écrire (sans attendre le `typing: false`, qui part
+            // juste après l'envoi et peut arriver après le message). ⚠️ Si le fil suit, sa bulle
+            // reste jusqu'à ce que le message prenne sa place (`scroll.receive`).
+            if (glides && typingHRef.current && scroll.receive(typingHRef.current, dropTyping)) {
+              holdTypingRef.current = true;
+            } else if (wasTyping) setTypingUserId(null);
             const expected = batchExpected(msg.batchId);
             // Album reçu d'un autre : on le met de côté jusqu'à l'avoir en entier. Nos
             // propres envois sont exclus — ils ont déjà leur brouillon à l'écran, les
@@ -3084,7 +3085,11 @@ export default function ChatScreen() {
             if (mine) {
               if (!fromHere) scroll.send();
             }
-            else if (scroll.mode() === 'following') scroll.follow(true);
+            else if (scroll.mode() === 'following') {
+              // Un bandeau système ou une bulle d'appel n'éclot pas : le fil glisse simplement.
+              if (msg.type === 'system' || msg.type === 'call') scroll.follow(true);
+              else scroll.receive();
+            }
             else if (msg.type !== 'system') {
               // On lit plus haut : on ne bouge pas le fil, on signale seulement.
               setMissed((prev) => ({
@@ -3229,10 +3234,15 @@ export default function ChatScreen() {
             if (d.conversationId !== id) return;
             if (peerTypingRef.current) clearTimeout(peerTypingRef.current);
             if (d.typing) {
+              if (!typingUserIdRef.current) scroll.footerWillGrow();
               setTypingUserId(d.userId);
               peerTypingRef.current = setTimeout(() => setTypingUserId(null), 5000);
             } else {
-              setTypingUserId((cur) => (cur === d.userId ? null : cur));
+              // ⚠️ Pas tout de suite : à l'envoi, ce signal devance son message (le serveur doit
+              // d'abord l'enregistrer). Le fil redescendait, puis remontait aussitôt.
+              peerTypingRef.current = setTimeout(() => {
+                if (!holdTypingRef.current) setTypingUserId((cur) => (cur === d.userId ? null : cur));
+              }, TYPING_GRACE_MS);
             }
           },
         );
@@ -5174,6 +5184,7 @@ export default function ChatScreen() {
         <Animated.View style={[{ flex: 1 }, scroll.revealStyle, scroll.slideStyle]}>
         <FlashList
           ref={listRef}
+          renderScrollComponent={renderThreadScroll}
           style={{ flex: 1 }}
           /**
            * ⚠️ FlashList v2, NON inversée — l'inversion du 7 août est retirée avec sa raison
@@ -5215,16 +5226,25 @@ export default function ChatScreen() {
           // en mode suivi, `onContentSizeChange` recolle le fil au bas quand elle apparaît.
           ListFooterComponent={
             <>
-              {peerTyping && (
-                <TypingBubble
-                  dark={scheme === 'dark'}
-                  name={
-                    convType === 'group'
-                      ? (members.find((m) => m.id === typingUserId)?.name ?? null)
-                      : null
-                  }
-                />
-              )}
+              {/* Toujours monté : sa hauteur est la place que la bulle libérera. */}
+              <View
+                onLayout={(e) => {
+                  const h = e.nativeEvent.layout.height;
+                  if (h > typingHRef.current) scroll.footerGrew(h - typingHRef.current);
+                  typingHRef.current = h;
+                }}
+              >
+                {peerTyping && (
+                  <TypingBubble
+                    dark={scheme === 'dark'}
+                    name={
+                      convType === 'group'
+                        ? (members.find((m) => m.id === typingUserId)?.name ?? null)
+                        : null
+                    }
+                  />
+                )}
+              </View>
               <View style={{ height: composerOverlap + 24 }} />
             </>
           }
