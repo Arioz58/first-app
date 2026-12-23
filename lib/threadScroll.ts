@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import type { NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native';
+import {
+  Easing,
+  runOnUI,
+  scrollTo,
+  useAnimatedReaction,
+  useAnimatedRef,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 /**
  * Ce que la machine attend de la liste — découplé de l'implémentation.
@@ -18,8 +28,8 @@ export type ScrollableList = {
     viewOffset?: number;
   }) => void;
   scrollToEnd: (p?: { animated?: boolean }) => void;
+  getNativeScrollRef: () => unknown;
 };
-import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 /**
  * POSITION DANS LE FIL DE DISCUSSION — machine à états.
@@ -60,6 +70,14 @@ const MAX_TRIES = 8;
 const SMOOTH_MS = 420;
 /** Fondu de dévoilement du fil, une fois calé. */
 const REVEAL_MS = 140;
+/**
+ * Envoi d'un message : la bulle grandit et le fil monte. ⚠️ UNE seule courbe pour les deux
+ * (`MessageEnter` la reprend) : c'est leur égalité, image par image, qui fait que le bas de la
+ * bulle reste immobile au-dessus de la zone de saisie pendant qu'elle grandit.
+ */
+export const SEND_GROW = { duration: 260, easing: Easing.bezier(0.3, 0.1, 0.3, 1) };
+/** La bulle n'a pas fait grandir le fil dans ce délai : on se cale en bas sans animation. */
+const GROW_WAIT_MS = 250;
 /** Le fil doit apparaître même si les mesures s'enchaînent sans fin. */
 const REVEAL_CAP_MS = 1400;
 /** Délai après la dernière mesure avant de considérer le calage terminé. */
@@ -115,6 +133,63 @@ export function useThreadScroll({
   const distanceRef = useRef(0);
   const smoothingRef = useRef(false);
 
+  /** Hauteur du viewport au dernier layout — pour détecter le clavier. */
+  const viewportHRef = useRef<number | null>(null);
+
+  // --- Croissance à l'envoi (voir `send`) ---
+  const contentHRef = useRef(0);
+  const viewportH = useSharedValue(0);
+  const growing = useSharedValue(false);
+  const growFrom = useSharedValue(0);
+  const growEnd = useSharedValue(0);
+  const growP = useSharedValue(0);
+  /** Copie JS de `growing` : tant qu'elle est vraie, RIEN d'autre ne déplace le fil. */
+  const growingRef = useRef(false);
+  const growBaseRef = useRef(0);
+  /** Un envoi attend que sa bulle ait pris sa place dans le fil. */
+  const growArmedRef = useRef(false);
+  const growStartRef = useRef<(() => void) | null>(null);
+  const growTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nativeRef = useAnimatedRef<ScrollView>();
+  const heldRef = useRef<(() => void)[]>([]);
+
+  /**
+   * Le défilement est calculé sur le thread UI, à chaque image, depuis la même progression que
+   * la bulle. ⚠️ Surtout pas `scrollToEnd({ animated: true })` : iOS y met sa propre durée et sa
+   * propre courbe, et fige l'arrivée avant que la bulle soit mesurée — d'où l'ancien mouvement en
+   * deux temps.
+   */
+  useAnimatedReaction(
+    () => ({ on: growing.value, p: growP.value, end: growEnd.value - viewportH.value }),
+    ({ on, p, end }) => {
+      if (!on) return;
+      const to = Math.max(0, end);
+      scrollTo(nativeRef, 0, growFrom.value + (to - growFrom.value) * p, false);
+    },
+  );
+
+  const stopGrow = useCallback(() => {
+    if (growTimerRef.current) clearTimeout(growTimerRef.current);
+    growTimerRef.current = null;
+    growStartRef.current = null;
+    growArmedRef.current = false;
+    growingRef.current = false;
+    growing.value = false;
+    for (const run of heldRef.current.splice(0)) run();
+  }, [growing]);
+
+  /**
+   * Exécute tout de suite, ou à la fin de la croissance en cours (un quart de seconde au plus).
+   *
+   * ⚠️ Pour ce qui redessine la bulle qu'on vient d'envoyer (accusé du serveur). Reanimated suspend
+   * ses styles pendant qu'une mise à jour React s'installe, mais pas le défilement : la bulle
+   * cessait de grandir ~70 ms pendant que le fil continuait de monter (mesuré le 23/12).
+   */
+  const whenStill = useCallback((run: () => void) => {
+    if (growingRef.current) heldRef.current.push(run);
+    else run();
+  }, []);
+
   // --- Dévoilement ---
   const reveal = useSharedValue(0);
   const revealedRef = useRef(false);
@@ -160,13 +235,13 @@ export function useThreadScroll({
   /** Bas du fil. ⚠️ Liste NON inversée (FlashList) : le bas est la FIN du contenu. */
   const toBottom = useCallback(
     (animated: boolean) => {
-      if (draggingRef.current || smoothingRef.current) return;
+      if (draggingRef.current || smoothingRef.current || growingRef.current) return;
       listRef.current?.scrollToEnd({ animated });
       if (!animated) {
         // Le contenu grandit encore (cellules montées, média qui charge) : on repasse,
         // en re-testant à chaque fois que personne n'a repris la main.
         const settle = () => {
-          if (draggingRef.current || modeRef.current !== 'following') return;
+          if (draggingRef.current || growingRef.current || modeRef.current !== 'following') return;
           listRef.current?.scrollToEnd({ animated: false });
         };
         requestAnimationFrame(settle);
@@ -179,7 +254,7 @@ export function useThreadScroll({
       smoothingRef.current = true;
       setTimeout(() => {
         smoothingRef.current = false;
-        if (draggingRef.current || modeRef.current !== 'following') return;
+        if (growingRef.current || draggingRef.current || modeRef.current !== 'following') return;
         listRef.current?.scrollToEnd({ animated: true });
       }, SMOOTH_MS);
     },
@@ -213,6 +288,7 @@ export function useThreadScroll({
     return () => {
       if (capTimerRef.current) clearTimeout(capTimerRef.current);
       if (revealTimerRef.current) clearTimeout(revealTimerRef.current);
+      if (growTimerRef.current) clearTimeout(growTimerRef.current);
     };
   }, [finishOpening]);
 
@@ -320,6 +396,76 @@ export function useThreadScroll({
     [toBottom],
   );
 
+  /** Lance bulle et fil ensemble, dans le même tour de JavaScript donc à la même image. */
+  const startGrow = useCallback(() => {
+    const start = growStartRef.current;
+    if (!start) return;
+    growStartRef.current = null;
+    growArmedRef.current = false;
+    if (growTimerRef.current) clearTimeout(growTimerRef.current);
+    start();
+    // ⚠️ On repart de la position ATTEINTE : lors d'envois en rafale, le mouvement précédent est
+    // encore en cours, et repartir de son arrivée ferait sauter le fil.
+    runOnUI((end: number) => {
+      'worklet';
+      const was = Math.max(0, growEnd.value - viewportH.value);
+      growFrom.value = growFrom.value + (was - growFrom.value) * growP.value;
+      growEnd.value = end;
+      growP.value = 0;
+      growP.value = withTiming(1, SEND_GROW);
+    })(contentHRef.current);
+    growTimerRef.current = setTimeout(() => {
+      stopGrow();
+      // Filet : sans effet si le fil est déjà en bas (cas normal).
+      if (modeRef.current === 'following') toBottom(false);
+    }, SEND_GROW.duration + 60);
+  }, [growEnd, growFrom, growP, stopGrow, toBottom, viewportH]);
+
+  /**
+   * J'envoie un message : à appeler juste AVANT de l'ajouter au fil. La bulle, une fois montée,
+   * appelle `grow` ; le mouvement part quand le fil a réellement grandi, donc quand on connaît la
+   * place qu'elle prend.
+   */
+  const send = useCallback(() => {
+    modeRef.current = 'following';
+    targetRef.current = null;
+    setAtBottom(true);
+    // Plusieurs bulles d'un même geste : la première a déjà tout préparé.
+    if (growArmedRef.current) return;
+    smoothingRef.current = false;
+    const scroller = listRef.current?.getNativeScrollRef();
+    if (scroller) nativeRef(scroller as ScrollView);
+    const bottom = Math.max(0, contentHRef.current - (viewportHRef.current ?? 0));
+    const far = distanceRef.current > (viewportHRef.current ?? 0);
+    // Très haut dans l'historique : on rejoint le bas d'un coup, il n'y a rien à suivre.
+    if (far) listRef.current?.scrollToOffset({ offset: bottom, animated: false });
+    if (growTimerRef.current) clearTimeout(growTimerRef.current);
+    growBaseRef.current = contentHRef.current;
+    growArmedRef.current = true;
+    if (!growingRef.current) {
+      growFrom.value = far ? bottom : Math.max(0, bottom - distanceRef.current);
+      growEnd.value = contentHRef.current;
+      growP.value = 0;
+      growingRef.current = true;
+      growing.value = true;
+    }
+    growTimerRef.current = setTimeout(() => {
+      if (growStartRef.current) return startGrow();
+      stopGrow();
+      toBottom(false);
+    }, GROW_WAIT_MS);
+  }, [growEnd, growFrom, growP, growing, listRef, nativeRef, startGrow, stopGrow, toBottom]);
+
+  /** La bulle envoyée est montée ; `start` lance SA croissance. */
+  const grow = useCallback(
+    (start: () => void) => {
+      if (!growingRef.current) return start(); // le fil est déjà calé : elle grandit seule
+      growStartRef.current = start;
+      if (growArmedRef.current && contentHRef.current > growBaseRef.current) startGrow();
+    },
+    [startGrow],
+  );
+
   /** L'utilisateur est-il au bas du fil ? Observation, pour l'affichage seulement. */
   const isAtBottom = useCallback(
     () => distanceRef.current < AT_BOTTOM_PX && bottomIsLive(),
@@ -342,6 +488,9 @@ export function useThreadScroll({
       // déduire une intention reviendrait à réagir à notre propre mouvement. C'est
       // exactement ce qui annulait l'ouverture sur le repère.
       if (modeRef.current === 'opening' || modeRef.current === 'jumping') return;
+      // Même raison à l'envoi : une grande bulle éloigne un instant le bas de plus de 100 px,
+      // et le fil cessait de suivre en plein mouvement.
+      if (growingRef.current) return;
       // Seul un fil réellement au bas passe en suivi ; s'en éloigner l'arrête.
       const low = distanceRef.current < AT_BOTTOM_PX && bottomIsLive();
       if (low) {
@@ -356,7 +505,13 @@ export function useThreadScroll({
     [bottomIsLive],
   );
 
-  const onContentSizeChange = useCallback(() => {
+  const onContentSizeChange = useCallback((_w: number, h: number) => {
+    contentHRef.current = h;
+    if (growingRef.current) {
+      if (!growArmedRef.current) growEnd.value = h; // hauteur affinée en cours de route
+      else if (h > growBaseRef.current) startGrow();
+      return;
+    }
     const t = targetRef.current;
     if (modeRef.current === 'opening') {
       // Rejoué à chaque mesure tant que le fil n'est pas dévoilé : la position juste n'est
@@ -368,10 +523,7 @@ export function useThreadScroll({
     }
     if (modeRef.current === 'following') toBottom(false);
     // `anchored` / `jumping` : on ne touche à rien. Le fil grandit, la position tient.
-  }, [focusRow, scheduleReveal, toBottom]);
-
-  /** Hauteur du viewport au dernier layout — pour détecter le clavier. */
-  const viewportHRef = useRef<number | null>(null);
+  }, [focusRow, growEnd, scheduleReveal, startGrow, toBottom]);
 
   const onLayout = useCallback(
     (e?: { nativeEvent?: { layout?: { height?: number } } }) => {
@@ -397,18 +549,24 @@ export function useThreadScroll({
           listRef.current?.scrollToEnd({ animated: false });
         }
         viewportHRef.current = h;
+        viewportH.value = h;
       }
       if (modeRef.current === 'opening' && !targetRef.current) toBottom(false);
     },
-    [listRef, toBottom],
+    [listRef, toBottom, viewportH],
   );
 
   const onScrollBeginDrag = useCallback(() => {
     draggingRef.current = true;
+    if (growingRef.current) {
+      // La bulle, elle, finit de grandir : on ne laisse pas une bulle invisible.
+      startGrow();
+      stopGrow();
+    }
     // Le doigt prime sur tout : un calage encore en cours ne doit pas repasser devant.
     targetRef.current = null;
     if (modeRef.current === 'jumping') modeRef.current = 'anchored';
-  }, []);
+  }, [startGrow, stopGrow]);
 
   const onScrollEndDrag = useCallback(() => {
     draggingRef.current = false;
@@ -476,6 +634,9 @@ export function useThreadScroll({
     jumpTo,
     jumpSettle,
     follow,
+    send,
+    grow,
+    whenStill,
     // handlers à poser sur la liste
     onScroll,
     onContentSizeChange,

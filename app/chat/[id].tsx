@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import React, { useEffect, useLayoutEffect, useState, useRef, useCallback, useMemo } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, Pressable,
   ActivityIndicator, Image, Alert, useColorScheme, StyleSheet,
@@ -22,7 +22,6 @@ import Animated, {
   withTiming,
   withDelay,
   useReducedMotion,
-  Easing,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import * as Clipboard from 'expo-clipboard';
@@ -114,7 +113,7 @@ import { GlassSurface, FLOATING_SHADOW } from '../../components/GlassSurface';
 import { RADIUS, ROUND } from '../../lib/radius';
 import { TypingBubble } from '../../components/TypingBubble';
 import { SendMicButton } from '../../components/SendMicButton';
-import { useThreadScroll } from '../../lib/threadScroll';
+import { SEND_GROW, useThreadScroll } from '../../lib/threadScroll';
 import { ProgressiveBlur } from '../../components/ProgressiveBlur';
 import { ChatHeaderShell } from '../../components/ChatHeaderShell';
 import { useHeaderStyle, setHeaderStyle, HEADER_STYLES } from '../../lib/headerStyle';
@@ -388,7 +387,7 @@ const sameGroup = (a?: Message, b?: Message) =>
 
 // Réception : deux ressorts (déplacement et échelle) qui n'arrivent pas au même rythme.
 // ⚠️ ÉCHELLE SANS REBOND (21/12, règle « pas d'overshoot ») : amortissement au-dessus du seuil
-// critique (2·√(raideur·masse) ≈ 24). L'envoi, lui, n'utilise plus de ressort (voir `MessageEnter`).
+// critique (2·√(raideur·masse) ≈ 24). L'envoi, lui, n'utilise pas de ressort (`SEND_GROW`).
 const SPRING_THEIRS = {
   pos: { damping: 17, stiffness: 200, mass: 0.7 }, // réception : plus posée, jamais brusque
   scale: { damping: 26, stiffness: 210, mass: 0.7 },
@@ -487,6 +486,8 @@ type MessageEnterProps = {
   // liste : passé la hauteur d'un écran, VirtualizedList monte les cellules par lots
   // (updateCellsBatchingPeriod), donc plusieurs frames après le setMessages qui les ajoute.
   seenIds: { current: Set<string> };
+  /** Message de MOI qui arrive : le fil lance `start` au moment où il monte (`threadScroll.grow`). */
+  onGrow: (start: () => void) => void;
   isMe: boolean;
   className: string;
   style: StyleProp<ViewStyle>;
@@ -515,6 +516,7 @@ type MessageEnterProps = {
 function MessageEnter({
   messageId,
   seenIds,
+  onGrow,
   isMe,
   className,
   style,
@@ -541,7 +543,7 @@ function MessageEnter({
    * apparaissait sec, et n'était jamais marqué « vu ». À chaque changement d'identité on
    * décide à nouveau : déjà vu → valeurs posées à 1 sans animation ; neuf → entrée jouée.
    */
-  useEffect(() => {
+  useLayoutEffect(() => {
     const fresh = !seenIds.current.has(messageId);
     seenIds.current.add(messageId);
     // « Réduire les animations » (réglage d'accessibilité) : la bulle est posée d'emblée.
@@ -553,13 +555,16 @@ function MessageEnter({
     pos.value = 0;
     sc.value = 0;
     /**
-     * Envoi (21/12, demande de Berke) : arrivée SIMPLE — la bulle monte de quelques pixels en
-     * apparaissant, en durée fixe, sans ressort ni changement de taille. Un « vol » façon
-     * iMessage depuis la zone de saisie a été essayé et abandonné le même jour (trop fragile).
+     * Envoi (23/12, demande de Berke : « comme WhatsApp ») : la bulle GRANDIT, rien d'autre — ni
+     * fondu, ni flou, ni glissement propre. Elle part de son coin HAUT droit pendant que le fil
+     * monte de sa hauteur, sur la même courbe : son bas reste donc immobile au-dessus de la zone
+     * de saisie. C'est le fil qui donne le départ, quand il connaît la place à faire.
      */
     if (isMe) {
-      pos.value = withTiming(1, { duration: 240, easing: Easing.out(Easing.cubic) });
-      sc.value = 1;
+      pos.value = 1;
+      onGrow(() => {
+        sc.value = withTiming(1, SEND_GROW);
+      });
       return;
     }
     pos.value = withSpring(1, SPRING_THEIRS.pos);
@@ -568,9 +573,9 @@ function MessageEnter({
 
   const anim = useAnimatedStyle(() => ({
     // Fade plus rapide que le déplacement : la bulle est lisible avant d'être posée.
-    opacity: Math.min(1, pos.value * 2.4),
+    opacity: isMe ? 1 : Math.min(1, pos.value * 2.4),
     transform: isMe
-      ? [{ translateY: 12 * (1 - pos.value) }, { scale: press.value }]
+      ? [{ scale: sc.value * press.value }]
       : [
           // Reçue : arrive en diagonale depuis son coin d'ancrage, pas d'un simple côté.
           { translateX: -10 * (1 - pos.value) },
@@ -775,9 +780,9 @@ function MessageEnter({
     <Animated.View
       ref={bubbleRef}
       className={className}
-      // La bulle éclot depuis son coin bas (côté expéditeur) au lieu de son centre :
-      // elle semble sortir du fil plutôt que d'apparaître par-dessus.
-      style={[{ transformOrigin: isMe ? 'bottom right' : 'bottom left' }, style, anim]}
+      // La bulle éclot depuis un coin (côté expéditeur), pas depuis son centre. ⚠️ Le coin HAUT
+      // pour les miennes : avec le fil qui monte d'autant, c'est leur bas qui paraît fixe.
+      style={[{ transformOrigin: isMe ? 'top right' : 'bottom left' }, style, anim]}
     >
       <Animated.View
         pointerEvents="none"
@@ -1387,6 +1392,7 @@ type ChatRowProps = {
   t: (k: string, o?: any) => string;
   systemText: (raw?: string | null) => string;
   seenIdsRef: { current: Set<string> };
+  onGrow: (start: () => void) => void;
   openMessageMenu: (messageId: string, anchor: Anchor | null) => void;
   setReplyTo: (q: Quote | null) => void;
   toQuote: (m: Message) => Quote;
@@ -1430,6 +1436,7 @@ const ChatRow = React.memo(
     t,
     systemText,
     seenIdsRef,
+    onGrow,
     openMessageMenu,
     setReplyTo,
     toQuote,
@@ -1560,8 +1567,11 @@ const ChatRow = React.memo(
       {/* Repère de reprise de lecture, posé juste avant le premier message non lu. */}
       {mode === 'list' && !!dividerLabel && <UnreadDivider label={dividerLabel} />}
       <MessageEnter
-        messageId={item.id}
+        // ⚠️ La clé de LIGNE, pas `item.id` : elle ne change pas quand le serveur répond, sinon la
+        // bulle se croirait nouvelle au milieu de sa propre animation.
+        messageId={row.key}
         seenIds={seenIdsRef}
+        onGrow={onGrow}
         isMe={isMe}
         // Pas de menu sur un brouillon : son identifiant est local, épingler ou
         // mettre en favori s'adresserait à un message que le serveur ne connaît pas.
@@ -2301,6 +2311,14 @@ export default function ChatScreen() {
   // Ids déjà affichés : une bulle ne joue son entrée qu'à sa première apparition réelle
   // (message qui arrive), jamais pour l'historique ni au recyclage des lignes par la FlatList.
   const seenIdsRef = useRef<Set<string>>(new Set());
+  /**
+   * Identifiant serveur → clé de la bulle posée à l'envoi (`local-…`).
+   *
+   * ⚠️ La vraie bulle GARDE la clé de son brouillon. Sans cela, la réponse du serveur changeait la
+   * clé de la ligne : pour la liste, un message disparaissait et un autre arrivait — cellule
+   * redessinée et remesurée, souvent en pleine animation d'envoi.
+   */
+  const rowKeysRef = useRef<Map<string, string>>(new Map());
   // ⚠️ Tout ce qui pilotait la POSITION du fil vit désormais dans `useThreadScroll`
   // (`lib/threadScroll.ts`) : une machine à états où un seul propriétaire déplace le fil à
   // un instant donné. Les neuf refs qui se trouvaient ici s'annulaient mutuellement — voir
@@ -2379,12 +2397,11 @@ export default function ChatScreen() {
   // Brouillon local : la bulle est posée AVANT que le serveur ne la connaisse, pour que la
   // mise en page soit définitive dès le premier instant. Voir `write`.
   const pushDraft = useCallback((draft: Message) => {
-    // Marqué vu AVANT le rendu : le brouillon joue l'animation d'entrée, pas la vraie bulle
-    // qui viendra le remplacer — sinon le message clignoterait à l'écho.
-    seenIdsRef.current.add(draft.id);
-    setMessages((prev) => mergeMessages(prev, [draft], 'end'));
+    // ⚠️ Ne PAS le marquer « vu » ici : c'est la bulle qui s'en charge en jouant son entrée. Le
+    // faire avant le rendu supprimait l'animation.
     // Envoyer est une INTENTION : on veut voir son message, où qu'on soit dans le fil.
-    scroll.follow(true);
+    scroll.send();
+    setMessages((prev) => mergeMessages(prev, [draft], 'end'));
   }, [scroll]);
 
 
@@ -2471,6 +2488,7 @@ export default function ChatScreen() {
       if (at === -1) return prev;
       if (prev.some((m) => m.id === msg.id)) return prev.filter((_, i) => i !== at);
       const next = [...prev];
+      rowKeysRef.current.set(msg.id, prev[at].id);
       next[at] = msg.mediaUrl
         ? { ...msg, mediaUrl: prev[at].mediaUrl, serverMediaUrl: msg.mediaUrl }
         : msg;
@@ -2483,7 +2501,8 @@ export default function ChatScreen() {
     () =>
       subscribeOutbox((e) => {
         if (e.conversationId !== id) return;
-        if (e.type === 'sent') settleDraft(e.clientId, e.message as unknown as Message);
+        if (e.type === 'sent')
+          scroll.whenStill(() => settleDraft(e.clientId, e.message as unknown as Message));
         else
           setMessages((prev) =>
             e.type === 'removed'
@@ -2493,6 +2512,7 @@ export default function ChatScreen() {
                 ),
           );
       }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [id, settleDraft],
   );
 
@@ -2984,7 +3004,10 @@ export default function ChatScreen() {
               apiRequest(`/conversations/${id}/read`, { method: 'POST' }).catch(() => {});
               return;
             }
-            setMessages((prev) => {
+            // ⚠️ Écho d'un message envoyé D'ICI : il attend que la bulle ait fini de grandir.
+            const fromHere =
+              mine && !!msg.clientId && seenIdsRef.current.has(`local-${msg.clientId}`);
+            const apply = () => setMessages((prev) => {
               // Écho d'un média qu'on vient d'envoyer : le brouillon cède sa place EXACTE.
               // ⚠️ Remplacer sur place et non « retirer puis ajouter à la fin » : la vraie
               // bulle arrive pendant que les suivantes sont encore en téléversement, et
@@ -2999,6 +3022,7 @@ export default function ChatScreen() {
               if (draft !== -1) {
                 seenIdsRef.current.add(msg.id); // le brouillon a déjà joué l'entrée
                 const next = [...prev];
+                rowKeysRef.current.set(msg.id, prev[draft].id);
                 // ⚠️ On garde le fichier LOCAL comme source affichée. Basculer sur l'URL S3
                 // ferait recharger l'image depuis le réseau, donc clignoter — soit
                 // précisément ce qu'on cherche à supprimer. Tout le reste vient du serveur
@@ -3019,6 +3043,8 @@ export default function ChatScreen() {
               if (hasNewerRef.current) return prev;
               return mergeMessages(prev, [msg], 'end');
             });
+            if (fromHere) scroll.whenStill(apply);
+            else apply();
             // Message reçu alors qu'on lit la conversation → lu immédiatement,
             // sinon il ressortirait comme non lu au retour sur la liste.
             if (msg.sender?.id !== me.id) {
@@ -3035,7 +3061,11 @@ export default function ChatScreen() {
              * apparaît. (À l'ouverture du chat, au contraire, le calage est immédiat — on
              * ne montre pas un défilement au lever de rideau.)
              */
-            if (msg.sender?.id === me.id) scroll.follow(true);
+            // ⚠️ Écho d'un message envoyé D'ICI : le fil est déjà descendu à l'envoi, redéfiler
+            // couperait l'animation. Reste le message parti d'un AUTRE de mes appareils.
+            if (mine) {
+              if (!fromHere) scroll.send();
+            }
             else if (scroll.mode() === 'following') scroll.follow(true);
             else if (msg.type !== 'system') {
               // On lit plus haut : on ne bouge pas le fil, on signale seulement.
@@ -4307,7 +4337,7 @@ export default function ChatScreen() {
       if (groupable && lastGroupable && last.messages[0].batchId === m.batchId) {
         last.messages.push(m);
       } else {
-        out.push({ key: m.id, messages: [m] });
+        out.push({ key: rowKeysRef.current.get(m.id) ?? m.id, messages: [m] });
       }
     }
     return out;
@@ -4715,6 +4745,7 @@ export default function ChatScreen() {
         t={t}
         systemText={systemText}
         seenIdsRef={seenIdsRef}
+        onGrow={scroll.grow}
         openMessageMenu={openMessageMenu}
         setReplyTo={setReplyTo}
         toQuote={toQuote}
@@ -5141,6 +5172,9 @@ export default function ChatScreen() {
            */
           getItemType={(row) => {
             const m = row.messages[0];
+            // ⚠️ Envoyée d'ici : jamais posée sur un support déjà utilisé, qui la montrerait une
+            // image en taille réelle avant que sa croissance commence.
+            if (row.key.startsWith('local-')) return row.key;
             if (m.type === 'system') return 'system';
             if (m.type === 'call') return 'call';
             if (row.messages.length > 1) return 'album';
