@@ -29,6 +29,14 @@ export const DEFAULT_WALLPAPER_ASSET: { light: ImageSourcePropType; dark: ImageS
 export const CHAT_WALLPAPERS: ChatWallpaperPreset[] = [
   { id: 'nexa_light', asset: DEFAULT_WALLPAPER_ASSET.light },
   { id: 'nexa_dark', asset: DEFAULT_WALLPAPER_ASSET.dark },
+  {
+    id: 'nexa_blue_light',
+    asset: require('../assets/images/conversation_bg/light_bg_nexa_blue.png'),
+  },
+  {
+    id: 'nexa_blue_dark',
+    asset: require('../assets/images/conversation_bg/dark_bg_nexa_blue.png'),
+  },
   { id: 'beige', colors: ['#ECE5DD'] }, // beige classique façon WhatsApp
   { id: 'mint', colors: ['#DCF8E8'] },
   { id: 'sky', colors: ['#DCECFB'] },

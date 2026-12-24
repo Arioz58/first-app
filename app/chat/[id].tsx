@@ -695,12 +695,30 @@ function MessageEnter({
          * Retour à l'appui (21/12) : la bulle s'enfonce à 97 % tant que le doigt reste posé.
          * ⚠️ Après 90 ms seulement : un doigt qui fait défiler le fil se pose aussi sur une
          * bulle, et sans ce délai chaque défilement ferait tressaillir la bulle touchée (le
-         * geste échoue alors par `maxDistance`, et `onFinalize` la remet à 100 %).
+         * geste échoue alors par `maxDistance` et la bulle revient à 100 %).
          * Durées fixes, pas de ressort : rien ne dépasse 100 % au relâcher.
+         *
+         * ⚠️ `onFinalize` ne suffit PAS à relâcher (24/12, bulles restées enfoncées) : sur iOS,
+         * un appui long écarté par un autre geste (défilement, lien, bouton de la bulle) est
+         * remis à zéro sans rien signaler. On relâche donc sur les événements du DOIGT, qui
+         * arrivent toujours, et l'animation remonte d'elle-même à l'instant où l'appui long se
+         * déclencherait (300 ms) : même sans aucun signal, la bulle ne peut pas rester enfoncée.
          */
         .onBegin(() => {
           if (reduceMotion) return;
-          press.value = withDelay(90, withTiming(0.97, { duration: 160 }));
+          press.value = withDelay(
+            90,
+            withSequence(
+              withTiming(0.97, { duration: 160 }),
+              withDelay(50, withTiming(1, { duration: 140 })),
+            ),
+          );
+        })
+        .onTouchesUp(() => {
+          press.value = withTiming(1, { duration: 140 });
+        })
+        .onTouchesCancelled(() => {
+          press.value = withTiming(1, { duration: 140 });
         })
         .onStart(() => {
           // Le menu va mesurer la bulle : on la rend à sa taille d'abord.
