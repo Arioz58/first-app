@@ -211,7 +211,7 @@ components/
 ├── AudioMessage.tsx     # Lecteur de message vocal (expo-audio : play/pause + progression + durée)
 └── GiphyPicker.tsx      # Recherche de GIFs Giphy (tendances + recherche débouncée) — désactivé si clé absente
 lib/
-├── api.ts               # Fetch wrapper — JWT Bearer + auto-refresh + handler SESSION_EXPIRED global. ⚠️ Le renouvellement distingue `refused` (le serveur REFUSE le jeton → session effacée) de `unreachable` (requête non aboutie : réseau, **5xx**, serveur qui redémarre → `NETWORK_UNAVAILABLE`, **session intacte**). Les confondre déconnectait pour de bon un utilisateur valide dès qu'un déploiement tombait pendant un renouvellement
+├── api.ts               # Fetch wrapper — JWT Bearer + auto-refresh + handler SESSION_EXPIRED global. ⚠️ Le renouvellement distingue `refused` (le serveur REFUSE le jeton → session effacée) de `unreachable` (requête non aboutie : réseau, **5xx**, serveur qui redémarre → `NETWORK_UNAVAILABLE`, **session intacte**). Les confondre déconnectait pour de bon un utilisateur valide dès qu'un déploiement tombait pendant un renouvellement. ⚠️ `refreshing` doit être vidé dans TOUS les cas (24/12) : un « refused » obtenu sans compte restait en mémoire et déconnectait 15 min après la connexion suivante (même correctif sur le web ; test `~/tools/nexa-tests/client-refresh.js`)
 ├── socket.ts            # Client Socket.io singleton
 ├── storage.ts           # SecureStore : accessToken, refreshToken, userId, language + réglages **locaux** de conversation (fond, surnom/couleur de bulle, horodatage « effacer »)
 ├── useUserSearch.ts     # Hook recherche d'utilisateurs (debounce 300ms + anti-race) → GET /users/search

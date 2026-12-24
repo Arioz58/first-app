@@ -80,10 +80,17 @@ const refreshSession = async (): Promise<RefreshResult> => {
   if (refreshing) return refreshing;
 
   refreshing = (async () => {
-    const refreshToken = await getRefreshToken();
-    // Pas de jeton du tout : il n'y a rien à renouveler, et rien à attendre d'un réessai.
-    if (!refreshToken) return { status: "refused" as const };
+    /**
+     * ⚠️ TOUT est dans le `try`, y compris ce premier retour : le `finally` doit TOUJOURS vider
+     * `refreshing`. Sorti avant lui (jusqu'au 24/12), le « refused » d'une requête partie sans
+     * compte (app ouverte déconnectée) restait en mémoire : on se connectait, et au premier
+     * renouvellement, 15 min plus tard, cette vieille réponse déconnectait l'utilisateur sans
+     * même interroger le serveur — à chaque connexion, tant que l'app n'était pas tuée.
+     */
     try {
+      const refreshToken = await getRefreshToken();
+      // Pas de jeton du tout : il n'y a rien à renouveler, et rien à attendre d'un réessai.
+      if (!refreshToken) return { status: "refused" as const };
       const res = await fetch(`${BASE_URL}/auth/refresh`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
