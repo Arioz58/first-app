@@ -3,6 +3,7 @@ import { clearCache } from './cache';
 import { stopAllLiveShares } from './liveLocation';
 import { unregisterPushToken } from './notifications';
 import { disconnectSocket } from './socket';
+import { clearPins } from './sponsored';
 import { clearTokens, getRefreshToken } from './storage';
 import { clearToasts } from './toasts';
 import { setUnreadCounts } from './unreadMessages';
@@ -43,6 +44,8 @@ export const signOut = async (everywhere: boolean): Promise<boolean> => {
   // Ni ses bandeaux d'alerte à l'écran, qui mèneraient à des conversations
   // devenues inaccessibles.
   clearToasts();
+  // Le sponsor servi l'était pour CE compte (ciblage, tour de rôle).
+  clearPins();
   // ⚠️ La mémoire locale part AVEC le compte : elle contient ses conversations et le
   // texte de ses derniers messages. Attendue, et avant d'effacer la session — le
   // cache est cloisonné par identifiant, qu'il faut donc encore connaître.

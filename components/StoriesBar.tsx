@@ -1,17 +1,17 @@
-import { useState, useCallback, forwardRef, useImperativeHandle, type ReactNode } from 'react';
+import { useState, useCallback, useEffect, forwardRef, useImperativeHandle, type ReactNode } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity,
   Image, ActivityIndicator,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { Icon } from './Icon';
 import { LinearGradient } from 'expo-linear-gradient';
 import { apiRequest } from '../lib/api';
 import { getUserId } from '../lib/storage';
 import { useThemeColors } from '../lib/theme';
-import { loadPins, type SponsoredPin } from '../lib/sponsored';
+import { recordPinEvent, useSponsoredPin, type SponsoredPin } from '../lib/sponsored';
 
 type StoryUser = { id: string; name: string; photoUrl: string | null };
 type Story = { id: string; mediaUrl?: string | null; background?: string | null; expiresAt: string };
@@ -19,8 +19,11 @@ type StoryGroup = { user: StoryUser; stories: Story[]; hasUnviewed: boolean };
 type MyProfile = { name: string; photoUrl: string | null };
 type BarItem = { kind: 'group'; key: string; group: StoryGroup } | { kind: 'pin'; key: string; pin: SponsoredPin };
 
-/** Les stories sponsorisées (21/12) viennent après la première story d'ami (en tête s'il n'y en a pas). */
-const PIN_SLOT = 1;
+/**
+ * La story sponsorisée vient après la 2ᵉ story d'ami (en dernier s'il y en a moins). ⚠️ UNE seule,
+ * quel que soit le nombre d'entreprises (27/12) : elles repoussaient les amis hors de l'écran.
+ */
+const PIN_SLOT = 2;
 
 const RING = 64;   // diamètre de l'anneau
 const INNER = 54;  // diamètre de l'avatar interne
@@ -89,11 +92,15 @@ const StoriesBar = forwardRef<StoriesBarHandle>((_props, ref) => {
   const [myProfile, setMyProfile] = useState<MyProfile | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [pins, setPins] = useState<SponsoredPin[]>([]);
+  const pin = useSponsoredPin('stories');
+  const focused = useIsFocused();
+
+  // La bulle a été à l'écran : au tour de l'entreprise suivante à la prochaine ouverture.
+  useEffect(() => {
+    if (pin && focused && !loading) recordPinEvent(pin.id, 'shown', 'stories');
+  }, [pin, focused, loading]);
 
   const fetchStories = useCallback(async () => {
-    // À part : une story sponsorisée qui ne charge pas ne doit pas priver des stories d'amis.
-    loadPins('stories').then(setPins);
     try {
       const [me, all, mine, uid] = await Promise.all([
         apiRequest<{ id: string } & MyProfile>('/users/me'),
@@ -124,7 +131,7 @@ const StoriesBar = forwardRef<StoriesBarHandle>((_props, ref) => {
 
   const hasMyStory = myStories.length > 0;
   const groupItems: BarItem[] = groups.map((g) => ({ kind: 'group', key: g.user.id, group: g }));
-  const pinItems: BarItem[] = pins.map((p) => ({ kind: 'pin', key: `pin-${p.id}`, pin: p }));
+  const pinItems: BarItem[] = pin ? [{ kind: 'pin', key: `pin-${pin.id}`, pin }] : [];
   const items = [...groupItems.slice(0, PIN_SLOT), ...pinItems, ...groupItems.slice(PIN_SLOT)];
 
   const myStoryItem = (
@@ -223,10 +230,13 @@ function PinBubble({ pin }: { pin: SponsoredPin }) {
         <StoryRing unseen>
           <Avatar photoUrl={pin.imageUrl} name={pin.sponsorName} />
         </StoryRing>
-        <View className="absolute self-center bg-nexa rounded-full px-1.5 border-2 border-white dark:border-zinc-950" style={{ bottom: -4 }}>
-          <Text className="text-white font-semibold" style={{ fontSize: 9 }} numberOfLines={1}>
-            {t('sponsored.label')}
-          </Text>
+        {/* Plus large que l'anneau : limitée à ses 64 px, la pastille affichait « Sponsori… ». */}
+        <View className="absolute items-center" style={{ bottom: -4, left: -8, right: -8 }}>
+          <View className="bg-nexa rounded-full px-1.5 border-2 border-white dark:border-zinc-950">
+            <Text className="text-white font-semibold" style={{ fontSize: 9 }} numberOfLines={1}>
+              {t('sponsored.label')}
+            </Text>
+          </View>
         </View>
       </View>
       <Text className="text-sm text-gray-700 dark:text-zinc-300 mt-1 text-center" style={{ width: RING }} numberOfLines={1}>

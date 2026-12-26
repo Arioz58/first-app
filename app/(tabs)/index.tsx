@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { ActivityIndicator, Alert, FlatList, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../../components/Icon';
 import { apiRequest, clearConversation } from '../../lib/api';
@@ -35,8 +35,8 @@ import { UserAvatar } from '../../components/UserAvatar';
 import { ConversationRow } from '../../components/ConversationRow';
 import { isMissedCall, type CallInfo } from '../../lib/callHistory';
 import { ConversationSwipe } from '../../components/ConversationSwipe';
-import { SponsoredCarousel } from '../../components/SponsoredCarousel';
-import { loadPins, type SponsoredPin } from '../../lib/sponsored';
+import { SponsoredPinRow } from '../../components/SponsoredPinRow';
+import { useSponsoredPin } from '../../lib/sponsored';
 
 const NEXA = '#1E40AF';
 
@@ -127,7 +127,7 @@ type Message = {
 };
 type Member = { userId: string; user: { id: string; name: string; photoUrl: string | null } };
 /**
- * Pins sponsorisés (21/12) : la rangée prend place APRÈS les `SPONSORED_SLOT` premières
+ * Pin sponsorisé (21/12) : la ligne prend place APRÈS les `SPONSORED_SLOT` premières
  * conversations (comme sur la maquette validée par Hakan), sur le filtre « Toutes » seulement.
  */
 const SPONSORED_SLOT = 2;
@@ -184,7 +184,8 @@ export default function ConversationsScreen() {
    */
   const cachedConversations = readCache<Conversation[]>(CACHE_CONVERSATIONS);
   const [conversations, setConversations] = useState<Conversation[]>(cachedConversations ?? []);
-  const [pins, setPins] = useState<SponsoredPin[]>([]);
+  const sponsoredPin = useSponsoredPin('list');
+  const isFocused = useIsFocused();
   // La rangée sponsorisée est-elle à l'écran ? (un affichage ne compte que si elle l'est)
   const [pinsOnScreen, setPinsOnScreen] = useState(false);
   const onListViewable = useRef(({ viewableItems }: { viewableItems: { item: unknown }[] }) => {
@@ -441,7 +442,6 @@ export default function ConversationsScreen() {
         currentUserIdRef.current = id;
       });
       fetchConversations();
-      loadPins('list').then(setPins);
       // ⚠️ Rechargés au focus comme la liste : un filtre créé depuis un autre appareil doit
       // apparaître ici. Échec silencieux — sans filtres, la barre garde ses quatre puces
       // intégrées et l'écran reste utilisable.
@@ -696,7 +696,7 @@ export default function ConversationsScreen() {
   });
 
   const rows: (Conversation | SponsoredRow)[] =
-    filter === 'all' && pins.length > 0 && visible.length > 0
+    filter === 'all' && sponsoredPin && visible.length > 0
       ? [...visible.slice(0, SPONSORED_SLOT), SPONSORED_ROW, ...visible.slice(SPONSORED_SLOT)]
       : visible;
 
@@ -1281,7 +1281,6 @@ export default function ConversationsScreen() {
             onRefresh={() => {
               setRefreshing(true);
               fetchConversations();
-              loadPins('list', true).then(setPins);
             }}
           />
         }
@@ -1294,7 +1293,8 @@ export default function ConversationsScreen() {
         }
         renderItem={({ item }) =>
           'sponsored' in item ? (
-            <SponsoredCarousel pins={pins} onScreen={pinsOnScreen} />
+            // L'onglet caché garde sa liste : sans `isFocused`, un pin jamais vu serait compté.
+            sponsoredPin && <SponsoredPinRow pin={sponsoredPin} onScreen={pinsOnScreen && isFocused} />
           ) : (
           <ConversationSwipe
             // Glissé vers la droite : ce qui touche à l'état de lecture et au rangement en tête.

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Icon } from '../../components/Icon';
-import { cachedPin, loadPins, openPinCta, recordPinEvent, type SponsoredPin } from '../../lib/sponsored';
+import { cachedPin, loadStoryPins, openPinCta, recordPinEvent, type SponsoredPin } from '../../lib/sponsored';
 
 /**
  * Story SPONSORISÉE (Mois 5, 21/12/2026), ouverte depuis la barre des stories. Image entière sur
@@ -27,7 +27,7 @@ export default function SponsoredStory() {
   // Ouvert sans passer par la barre (rare) : on recharge la liste des stories sponsorisées.
   useEffect(() => {
     if (pin) return;
-    loadPins('stories', true).then((pins) => {
+    loadStoryPins().then((pins) => {
       const found = pins.find((p) => p.id === id);
       if (found) setPin(found);
       else router.back();
