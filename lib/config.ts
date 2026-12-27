@@ -14,7 +14,7 @@ export const BASE_URL = __DEV__ ? LOCAL_URL : CLOUD_URL;
 export const PRIVACY_URL = "https://nexatalk.io/privacy";
 // Version de la politique acceptée (envoyée au backend pour tracer le consentement).
 // Incrémenter à chaque révision du texte légal.
-export const PRIVACY_POLICY_VERSION = "1.0";
+export const PRIVACY_POLICY_VERSION = "1.1";
 
 // GIFs — la clé Giphy a été DÉPLACÉE côté serveur (variable d'environnement
 // `GIPHY_API_KEY` du backend, proxy `GET /giphy`). Elle n'a plus rien à faire ici :
