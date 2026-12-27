@@ -187,9 +187,11 @@ export const pauseSocket = () => {
 /**
  * L'app est-elle en arrière-plan ? `inactive` (centre de contrôle, bascule d'app) n'en est pas :
  * l'utilisateur est encore devant l'écran.
+ *
+ * ⚠️ Relu à CHAQUE connexion, jamais mémorisé au chargement du module : avec UIScene (iOS 27),
+ * une app qui s'ouvre peut démarrer « en arrière-plan » le temps que sa scène se connecte.
  */
-let background = AppState.currentState === "background";
-const inBackground = () => background;
+const inBackground = () => AppState.currentState === "background";
 
 /**
  * Passage en arrière-plan PENDANT UN APPEL : le socket reste ouvert, mais le serveur le sait.
@@ -200,7 +202,6 @@ const inBackground = () => background;
  * serveur, prévenu, continue d'envoyer les notifications de messages (`isUserOnMobile`).
  */
 export const setSocketBackground = (value: boolean) => {
-  background = value;
   if (socket?.connected) socket.emit("app_state", { background: value });
 };
 
