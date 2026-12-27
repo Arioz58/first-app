@@ -2,9 +2,10 @@ import { apiRequest } from './api';
 import { clearCache } from './cache';
 import { stopAllLiveShares } from './liveLocation';
 import { unregisterPushToken } from './notifications';
+import { forgetOutbox } from './outbox';
 import { disconnectSocket } from './socket';
 import { clearPins } from './sponsored';
-import { clearTokens, getRefreshToken } from './storage';
+import { clearTokens, getRefreshToken, wipeLocalSettings } from './storage';
 import { clearToasts } from './toasts';
 import { setUnreadCounts } from './unreadMessages';
 import { unregisterVoipPush } from './voipPush';
@@ -35,22 +36,7 @@ export const signOut = async (everywhere: boolean): Promise<boolean> => {
     // appareil et continuerait d'y faire sonner ses appels.
     await unregisterVoipPush();
   }
-  // Aucun partage de position ne doit survivre au changement de compte. Attendu :
-  // l'arrêt prévient le serveur et coupe le suivi, deux choses qui ont besoin de la
-  // session encore valide.
-  await stopAllLiveShares();
-  // Les non-lus du compte quitté ne doivent pas rester sur l'icône de l'app.
-  setUnreadCounts({});
-  // Ni ses bandeaux d'alerte à l'écran, qui mèneraient à des conversations
-  // devenues inaccessibles.
-  clearToasts();
-  // Le sponsor servi l'était pour CE compte (ciblage, tour de rôle).
-  clearPins();
-  // ⚠️ La mémoire locale part AVEC le compte : elle contient ses conversations et le
-  // texte de ses derniers messages. Attendue, et avant d'effacer la session — le
-  // cache est cloisonné par identifiant, qu'il faut donc encore connaître.
-  await clearCache();
-  disconnectSocket();
+  await forgetLocalAccount();
   /**
    * ⚠️ Ferme la session CÔTÉ SERVEUR (23/10) : effacer les jetons du téléphone ne suffisait
    * pas, une copie du jeton restait utilisable 7 jours. Sans `auth` : c'est le jeton de
@@ -67,4 +53,35 @@ export const signOut = async (everywhere: boolean): Promise<boolean> => {
   }
   await clearTokens();
   return true;
+};
+
+/** Ce que l'app garde de ce compte EN MÉMOIRE et dans son cache. Commun aux deux fonctions. */
+const forgetLocalAccount = async () => {
+  // Aucun partage de position ne doit survivre au changement de compte. Attendu :
+  // l'arrêt prévient le serveur et coupe le suivi, deux choses qui ont besoin de la
+  // session encore valide.
+  await stopAllLiveShares();
+  // Les non-lus du compte quitté ne doivent pas rester sur l'icône de l'app.
+  setUnreadCounts({});
+  // Ni ses bandeaux d'alerte à l'écran, qui mèneraient à des conversations
+  // devenues inaccessibles.
+  clearToasts();
+  // Le sponsor servi l'était pour CE compte (ciblage, tour de rôle).
+  clearPins();
+  // ⚠️ La mémoire locale part AVEC le compte : elle contient ses conversations et le
+  // texte de ses derniers messages. Attendue, et avant d'effacer la session — le
+  // cache est cloisonné par identifiant, qu'il faut donc encore connaître.
+  await clearCache();
+  disconnectSocket();
+};
+
+/**
+ * Après la SUPPRESSION du compte (27/12). Le serveur a déjà tout effacé, sessions et jetons push
+ * compris : plus rien à lui demander. Le téléphone oublie davantage qu'à une déconnexion (messages
+ * en attente d'envoi, surnoms, fonds, recherches) : personne ne reviendra les chercher.
+ */
+export const forgetDeletedAccount = async () => {
+  await forgetLocalAccount();
+  await Promise.all([forgetOutbox(), wipeLocalSettings()]);
+  await clearTokens();
 };

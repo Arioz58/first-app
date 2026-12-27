@@ -885,5 +885,33 @@
     "unread_one": "{{count}} unread message",
     "unread_other": "{{count}} unread messages",
     "marked_unread": "marked unread"
+  },
+  "profile_photo": {
+    "title": "Profile photo",
+    "close": "Close",
+    "remove_confirm": "Remove your profile photo?"
+  },
+  "delete_account": {
+    "title": "Delete my account",
+    "name": "Deleted account",
+    "peer": "This account has been deleted.",
+    "intro": "Deletion is immediate and permanent: nobody, not even us, can restore your account.",
+    "reward_warning": "Your {{amount}} reward for {{month}} has not been paid yet. If you delete your account now, it is lost.",
+    "erased_title": "What is erased",
+    "erased_profile": "Your profile: name, photo, bio, city and phone number",
+    "erased_social": "Your friends, your stories and your place in your groups",
+    "erased_points": "Your points and your ranking",
+    "erased_devices": "Access to your account on all your devices, including Nexa Web",
+    "kept_title": "What remains",
+    "kept_messages": "Messages you already sent stay with the people who received them, under the name “Deleted account”.",
+    "kept_hash": "An encrypted fingerprint of your number is kept for 12 months, only to prevent cheating and getting around blocks.",
+    "type_phone": "To confirm, enter your phone number:",
+    "phone_placeholder": "Your number",
+    "button": "Delete permanently",
+    "confirm_title": "Delete your account?",
+    "confirm_body": "This cannot be undone.",
+    "confirm_action": "Delete",
+    "error": "Your account could not be deleted. Check your connection and try again.",
+    "done": "Your account has been deleted."
   }
 }

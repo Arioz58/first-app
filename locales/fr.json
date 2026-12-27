@@ -885,5 +885,33 @@
     "unread_one": "{{count}} message non lu",
     "unread_other": "{{count}} messages non lus",
     "marked_unread": "marquée non lue"
+  },
+  "profile_photo": {
+    "title": "Photo de profil",
+    "close": "Fermer",
+    "remove_confirm": "Supprimer ta photo de profil ?"
+  },
+  "delete_account": {
+    "title": "Supprimer mon compte",
+    "name": "Compte supprimé",
+    "peer": "Ce compte a été supprimé.",
+    "intro": "La suppression est immédiate et définitive : personne, même nous, ne pourra rétablir ton compte.",
+    "reward_warning": "Ta récompense de {{amount}} pour {{month}} n'a pas encore été versée. Si tu supprimes ton compte maintenant, elle est perdue.",
+    "erased_title": "Ce qui est effacé",
+    "erased_profile": "Ton profil : nom, photo, bio, ville et numéro de téléphone",
+    "erased_social": "Tes amis, tes stories et ta place dans tes groupes",
+    "erased_points": "Tes points et ton classement",
+    "erased_devices": "L'accès à ton compte sur tous tes appareils, Nexa Web compris",
+    "kept_title": "Ce qui reste",
+    "kept_messages": "Les messages déjà envoyés restent chez les personnes qui les ont reçus, sous le nom « Compte supprimé ».",
+    "kept_hash": "Une empreinte chiffrée de ton numéro est gardée 12 mois, uniquement pour empêcher la triche et le contournement des blocages.",
+    "type_phone": "Pour confirmer, saisis ton numéro de téléphone :",
+    "phone_placeholder": "Ton numéro",
+    "button": "Supprimer définitivement",
+    "confirm_title": "Supprimer ton compte ?",
+    "confirm_body": "Cette action est irréversible.",
+    "confirm_action": "Supprimer",
+    "error": "Ton compte n'a pas pu être supprimé. Vérifie ta connexion et réessaie.",
+    "done": "Ton compte a été supprimé."
   }
 }

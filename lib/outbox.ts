@@ -164,6 +164,19 @@ export const initOutbox = async (userId: string): Promise<void> => {
   kickOutbox();
 };
 
+/** Compte supprimé : plus rien à envoyer, ni file ni fichiers copiés. */
+export const forgetOutbox = async (): Promise<void> => {
+  if (!owner) return;
+  const previous = dir();
+  owner = null;
+  items = [];
+  running.clear();
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+  await writing; // sinon une écriture en cours recréerait la file
+  await FileSystem.deleteAsync(previous, { idempotent: true }).catch(() => {});
+};
+
 /** Les éléments d'une conversation, dans l'ordre — de quoi poser les bulles « en envoi ». */
 export const outboxFor = (conversationId: string): OutboxItem[] =>
   items.filter((i) => i.conversationId === conversationId);

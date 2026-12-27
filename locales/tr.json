@@ -885,5 +885,33 @@
     "unread_one": "{{count}} okunmamış mesaj",
     "unread_other": "{{count}} okunmamış mesaj",
     "marked_unread": "okunmadı olarak işaretlendi"
+  },
+  "profile_photo": {
+    "title": "Profil fotoğrafı",
+    "close": "Kapat",
+    "remove_confirm": "Profil fotoğrafın kaldırılsın mı?"
+  },
+  "delete_account": {
+    "title": "Hesabımı sil",
+    "name": "Silinmiş hesap",
+    "peer": "Bu hesap silindi.",
+    "intro": "Silme işlemi anında ve kalıcıdır: biz dahil hiç kimse hesabını geri getiremez.",
+    "reward_warning": "{{month}} için {{amount}} tutarındaki ödülün henüz ödenmedi. Hesabını şimdi silersen bu ödülü kaybedersin.",
+    "erased_title": "Silinenler",
+    "erased_profile": "Profilin: adın, fotoğrafın, biyografin, şehrin ve telefon numaran",
+    "erased_social": "Arkadaşların, hikâyelerin ve gruplarındaki yerin",
+    "erased_points": "Puanların ve sıralaman",
+    "erased_devices": "Nexa Web dahil tüm cihazlarında hesabına erişim",
+    "kept_title": "Kalanlar",
+    "kept_messages": "Gönderdiğin mesajlar, alan kişilerde “Silinmiş hesap” adıyla kalır.",
+    "kept_hash": "Numaranın şifrelenmiş bir izi, yalnızca hileyi ve engellerin aşılmasını önlemek için 12 ay saklanır.",
+    "type_phone": "Onaylamak için telefon numaranı gir:",
+    "phone_placeholder": "Numaran",
+    "button": "Kalıcı olarak sil",
+    "confirm_title": "Hesabın silinsin mi?",
+    "confirm_body": "Bu işlem geri alınamaz.",
+    "confirm_action": "Sil",
+    "error": "Hesabın silinemedi. Bağlantını kontrol edip tekrar dene.",
+    "done": "Hesabın silindi."
   }
 }

@@ -864,6 +864,20 @@ Publicités des entreprises partenaires (réponses de Hakan, section 5) : créé
 - **App** : `lib/sponsored.ts` (`useSponsoredPin` : le pin change à chaque ouverture de l'app, 1 min au moins, jamais à l'écran ; un événement par passage), `components/SponsoredPinRow.tsx` (affichage compté seulement si la ligne est visible à 50 % ET l'onglet affiché), `app/sponsored/[id].tsx` (story 7 s), pastille dans `StoriesBar`. Rien de natif : livrable par `eas update`. ⚠️ L'aperçu du tableau de bord (`nexa-admin/src/components/PinPreview.tsx`) reproduit la carte et la story : les garder en accord.
 - Tests : `~/tools/nexa-tests/sponsored.js` (66 vérifications ; téléverse puis efface une image de 1 px dans le bucket), `sponsored-fair.js` (équité, 1 000 personnes simulées), `sponsored-demo.js add|remove` (pins d'exemple locaux).
 
+## Suppression de compte et photo de profil (27 déc. 2026)
+
+Exigée par l'App Store et Google Play. Règle retenue avec Berke : **les messages déjà envoyés restent chez les autres sous « Compte supprimé »**, tout le reste est effacé.
+
+- **Backend** `src/modules/users/deletion.service.ts` : ce qui doit survivre (messages, appels, discussions à deux, signalements, récompenses) passe à un **compte anonyme neuf** (`User.deletedAt`, sans numéro ni profil), puis la vraie ligne `User` est supprimée et les cascades effacent le reste. ⚠️ Toute NOUVELLE relation vers `User` doit être en `onDelete: Cascade` ou reportée dans ce service, sinon la suppression échoue. ⚠️ Toute requête qui liste ou compte des utilisateurs doit filtrer `deletedAt: null`.
+- `blockExistsBetween` rend `true` pour un compte supprimé : profil, message, appel, demande d'ami deviennent impossibles d'un coup.
+- **Récompense non versée** : perdue (motif `account_deleted`), annoncée AVANT la confirmation. Un virement déjà fait garde le nom (comptes de Hakan).
+- **`DeletedAccount`** : empreinte HMAC du numéro, 12 mois. Sans elle, supprimer puis recréer son compte lèverait un gel ou un blocage et rejouerait le parrainage. ⚠️ **À mentionner dans la politique de confidentialité.** ⚠️ L'empreinte dépend de `JWT_SECRET` : le changer l'oublie.
+- **« Compte supprimé »** : nom sentinelle terminé par U+2060, traduit dans le texte brut des réponses (`lib/deletedAccount.ts`, app et web) ; à garder identique à `DELETED_NAME` côté backend.
+- Routes : `GET /users/me/deletion` → `{ pendingRewards }`, `POST /users/me/delete` `{ phone }` (E.164, 400 `WRONG_PHONE`, limite 10/h). `GET /conversations/:id` rend `members[].user.deletedAt`.
+- **App** : `app/delete-account.tsx` (ressaisir son numéro, puis confirmer), `forgetDeletedAccount` dans `lib/signOut.ts`. Discussion : lecture seule, sans appels ni « Bloquer ». **Photo de profil** : `components/ProfilePhotoViewer.tsx`, ouverte depuis l'avatar ; « Changer » et « Supprimer » y vivent. Rien de natif.
+- ⏳ Google Play exige aussi une **page web** pour demander la suppression sans l'app.
+- Tests : `~/tools/nexa-tests/account-deletion.js` (47), et `points.sh` (points + suppression sur une base jetable).
+
 ## Mises à jour à distance (`expo-updates`, 29 oct. 2026)
 
 Le JS d'un build peut être remplacé **sans nouveau build ni validation Apple** : correction en quelques minutes au lieu d'un à deux jours.

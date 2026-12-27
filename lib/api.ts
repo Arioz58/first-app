@@ -1,6 +1,7 @@
 import { threadCacheKey, writeCache } from "./cache";
 import { requestClearThread } from "./chatNav";
 import { BASE_URL } from "./config";
+import { localizeDeletedName } from "./deletedAccount";
 import { deviceInfo } from "./device";
 import {
   clearTokens,
@@ -158,6 +159,9 @@ type RequestOptions = {
   auth?: boolean;
 };
 
+/** Corps JSON d'une réponse, « Compte supprimé » traduit au passage (`lib/deletedAccount.ts`). */
+const readJson = async (res: Response) => JSON.parse(localizeDeletedName(await res.text()));
+
 export const apiRequest = async <T>(
   path: string,
   { method = "GET", body, auth = true }: RequestOptions = {},
@@ -187,7 +191,7 @@ export const apiRequest = async <T>(
         headers,
         body: body ? JSON.stringify(body) : undefined,
       });
-      return retry.json();
+      return readJson(retry);
     }
     /**
      * ⚠️ RENOUVELLEMENT NON ABOUTI : on n'efface RIEN.
@@ -207,7 +211,7 @@ export const apiRequest = async <T>(
     throw new Error("SESSION_EXPIRED");
   }
 
-  const data = await res.json();
+  const data = await readJson(res);
   if (!res.ok) {
     // Le code HTTP est attaché à l'erreur : certains appelants doivent distinguer un refus
     // métier d'une panne réseau (410 = partage de position terminé, par exemple), ce que

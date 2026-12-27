@@ -1,3 +1,4 @@
+import { localizeDeletedName } from '../../lib/deletedAccount';
 import React, { useEffect, useLayoutEffect, useState, useRef, useCallback, useMemo } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, Pressable,
@@ -193,7 +194,7 @@ type ConvMember = {
   // Accusés de ce membre. Servent d'état initial : les events les entretiennent ensuite.
   lastDeliveredAt?: string | null;
   lastReadAt?: string | null;
-  user: { id: string; name: string; photoUrl: string | null };
+  user: { id: string; name: string; photoUrl: string | null; deletedAt?: string | null };
 };
 type ConvMeta = {
   id: string;
@@ -2033,7 +2034,7 @@ export default function ChatScreen() {
     (raw?: string | null): string => {
       if (!raw) return '';
       try {
-        const { k, dur, ...params } = JSON.parse(raw);
+        const { k, dur, ...params } = JSON.parse(localizeDeletedName(raw));
         if (dur) params.duration = t(`ephemeral.${dur}`) as string;
         if (params.role) params.role = t(`roles.${params.role}`) as string;
         return t(`system.${k}`, params) as string;
@@ -2120,6 +2121,8 @@ export default function ChatScreen() {
   const [myRole, setMyRole] = useState<'admin' | 'moderator' | 'member'>('member');
   const [otherUserId, setOtherUserId] = useState<string | null>(null);
   const [header, setHeader] = useState<HeaderProfile | null>(null);
+  /** L'autre a supprimé son compte : le fil se lit, on ne peut plus ni lui écrire ni l'appeler. */
+  const [peerDeleted, setPeerDeleted] = useState(false);
   // ⏳ Temporaire : variante d'apparence de l'en-tête en cours d'arbitrage (lib/headerStyle).
   const headerStyle = useHeaderStyle();
   /**
@@ -2908,6 +2911,8 @@ export default function ChatScreen() {
             if (other) {
               setOtherUserId(other.userId);
               otherUserIdRef.current = other.userId;
+              setPeerDeleted(!!other.user.deletedAt);
+              if (other.user.deletedAt) return; // plus de profil à demander
               // En-tête gated (re-vérifié serveur) : photo, appel, dernière connexion, en ligne.
               apiRequest<HeaderProfile>(`/users/${other.userId}/profile`)
                 .then((p) => {
@@ -4645,7 +4650,7 @@ export default function ChatScreen() {
   };
 
   const openMenu = () => {
-    const direct = convType === 'direct' && !!otherUserId;
+    const direct = convType === 'direct' && !!otherUserId && !peerDeleted;
     Alert.alert(displayName, undefined, [
       {
         text: t('details.search'),
@@ -4843,9 +4848,11 @@ export default function ChatScreen() {
                 size={48}
               />
               {/* vert = en ligne / gris = hors ligne */}
-              <View
-                className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white ${online ? 'bg-green-500' : 'bg-gray-400'}`}
-              />
+              {!peerDeleted && (
+                <View
+                  className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white ${online ? 'bg-green-500' : 'bg-gray-400'}`}
+                />
+              )}
             </View>
           )}
         </TouchableOpacity>
@@ -4882,7 +4889,7 @@ export default function ChatScreen() {
         </TouchableOpacity>
 
         {/* Appel audio branché ; la vidéo reste à venir (elle passera par le même chemin). */}
-        {convType === 'direct' ? (
+        {convType === 'direct' && !peerDeleted ? (
           <>
             <TouchableOpacity
               className="px-2 py-1"
@@ -5398,15 +5405,16 @@ export default function ChatScreen() {
             élément positionné en absolu resterait derrière lors de la translation. */}
         <View>
 
-        {/* Groupe réservé aux admins : simple membre → saisie bloquée */}
-        {convType === 'group' &&
-        whoCanSend === 'admins' &&
-        myRole !== 'admin' &&
-        myRole !== 'moderator' ? (
+        {/* Groupe réservé aux admins (simple membre), ou compte supprimé → saisie bloquée */}
+        {peerDeleted ||
+        (convType === 'group' &&
+          whoCanSend === 'admins' &&
+          myRole !== 'admin' &&
+          myRole !== 'moderator') ? (
           <View className="px-4 pb-3 pt-1 items-center">
             <GlassSurface radius={18} style={{ paddingHorizontal: 16, paddingVertical: 10 }}>
               <Text className="text-sm text-gray-500 dark:text-zinc-400 text-center">
-                {t('group.only_admins_can_send')}
+                {t(peerDeleted ? 'delete_account.peer' : 'group.only_admins_can_send')}
               </Text>
             </GlassSurface>
           </View>

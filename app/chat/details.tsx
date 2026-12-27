@@ -172,13 +172,17 @@ export default function ConversationDetailsScreen() {
     }
   }, [userId]);
 
+  const [peerDeleted, setPeerDeleted] = useState(false);
+
   const loadConvData = useCallback(() => {
     apiRequest<{
+      members: { userId: string; user: { deletedAt?: string | null } }[];
       ephemeralDuration: number | null;
       myMutedUntil: string | null;
       myFavoritedAt: string | null;
     }>(`/conversations/${conversationId}`)
       .then((c) => {
+        setPeerDeleted(c.members.some((m) => m.userId === userId && !!m.user.deletedAt));
         setEphemeralDuration(c.ephemeralDuration);
         setMutedUntil(c.myMutedUntil);
         setFavoritedAt(c.myFavoritedAt);
@@ -191,7 +195,7 @@ export default function ConversationDetailsScreen() {
     apiRequest<MediaCounts>(`/conversations/${conversationId}/media-counts`)
       .then(setMediaCounts)
       .catch(() => {});
-  }, [conversationId]);
+  }, [conversationId, userId]);
 
   const openMedia = (category: string, sectionTitle: string) => {
     router.push({
@@ -689,7 +693,7 @@ export default function ConversationDetailsScreen() {
 
           {notFound && !blockedByMe ? (
             <Text className="text-gray-400 dark:text-zinc-500 text-center text-sm mt-4 px-8">
-              {t('profile_view.not_found')}
+              {t(peerDeleted ? 'delete_account.peer' : 'profile_view.not_found')}
             </Text>
           ) : null}
         </ScrollView>

@@ -1,3 +1,4 @@
+import { localizeDeletedName } from '../lib/deletedAccount';
 import { Icon } from './Icon';
 import { callFacts, callLabel, formatDuration, type CallInfo } from '../lib/callHistory';
 import { useTranslation } from 'react-i18next';
@@ -65,7 +66,7 @@ export function useConversationLabels(currentUserId: string | null) {
   const systemText = (raw?: string | null): string => {
     if (!raw) return '';
     try {
-      const { k, dur, ...params } = JSON.parse(raw);
+      const { k, dur, ...params } = JSON.parse(localizeDeletedName(raw));
       if (dur) params.duration = t(`ephemeral.${dur}`) as string;
       if (params.role) params.role = t(`roles.${params.role}`) as string;
       return t(`system.${k}`, params) as string;

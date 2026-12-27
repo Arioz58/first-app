@@ -5,7 +5,7 @@ import * as ExpoLinking from 'expo-linking';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import {
@@ -27,6 +27,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BottomSheet from '../../components/BottomSheet';
+import { ProfilePhotoViewer, type PhotoOrigin } from '../../components/ProfilePhotoViewer';
 import QrCode from '../../components/QrCode';
 import { toUploadableImage } from '../../lib/upload';
 import { fetchMyPoints } from '../../lib/points';
@@ -338,10 +339,11 @@ export default function ProfileScreen() {
     }
   };
 
-  const handleRemovePhoto = async () => {
+  const removePhoto = async () => {
     setUploading(true);
     try {
       await apiRequest('/users/me', { method: 'PATCH', body: { photoUrl: null } });
+      setPhotoOrigin(null);
       setUser((u) => (u ? { ...u, photoUrl: null } : u));
     } catch {
       Alert.alert(t('error'), t('photo_error'));
@@ -350,16 +352,22 @@ export default function ProfileScreen() {
     }
   };
 
+  // Confirmée : le bouton est désormais à portée de doigt, et la photo ne se récupère pas.
+  const handleRemovePhoto = () =>
+    Alert.alert(t('profile_photo.remove_confirm'), undefined, [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('remove_photo'), style: 'destructive', onPress: removePhoto },
+    ]);
+
+  // Avec une photo : on la VOIT, et c'est là qu'on la change ou la supprime. Sans : on en choisit une.
+  const avatarRef = useRef<View>(null);
+  const [photoOrigin, setPhotoOrigin] = useState<PhotoOrigin | null>(null);
   const handleAvatarPress = () => {
     if (!user?.photoUrl) {
       handleChangePhoto();
       return;
     }
-    Alert.alert('', '', [
-      { text: t('change_photo'), onPress: handleChangePhoto },
-      { text: t('remove_photo'), style: 'destructive', onPress: handleRemovePhoto },
-      { text: t('cancel'), style: 'cancel' },
-    ]);
+    avatarRef.current?.measureInWindow((x, y, size) => setPhotoOrigin({ x, y, size }));
   };
 
   const openEditModal = () => {
@@ -505,7 +513,11 @@ export default function ProfileScreen() {
           <View className="items-center -mt-12 pb-5 px-6">
             <TouchableOpacity onPress={handleAvatarPress} activeOpacity={0.85} disabled={uploading}>
               <View className="rounded-full bg-white dark:bg-zinc-900 p-1">
-                <View className="w-24 h-24 rounded-full overflow-hidden items-center justify-center bg-blue-50 dark:bg-blue-950">
+                <View
+                  ref={avatarRef}
+                  collapsable={false}
+                  className="w-24 h-24 rounded-full overflow-hidden items-center justify-center bg-blue-50 dark:bg-blue-950"
+                >
                   {user?.photoUrl ? (
                     <Image source={{ uri: user.photoUrl }} style={{ width: '100%', height: '100%' }} />
                   ) : (
@@ -520,12 +532,15 @@ export default function ProfileScreen() {
                   )}
                 </View>
               </View>
-              <View
-                className="absolute bottom-1 right-1 w-8 h-8 rounded-full items-center justify-center border-2 border-white dark:border-zinc-900"
-                style={{ backgroundColor: c.nexa }}
-              >
-                <Icon name="camera" size={15} color="white" />
-              </View>
+              {/* Seulement SANS photo : l'appui en choisit alors une. Sinon il l'agrandit. */}
+              {!user?.photoUrl && (
+                <View
+                  className="absolute bottom-1 right-1 w-8 h-8 rounded-full items-center justify-center border-2 border-white dark:border-zinc-900"
+                  style={{ backgroundColor: c.nexa }}
+                >
+                  <Icon name="camera" size={15} color="white" />
+                </View>
+              )}
             </TouchableOpacity>
 
             <View className="flex-row items-center mt-3">
@@ -632,9 +647,25 @@ export default function ProfileScreen() {
         {/* Déconnexion */}
         <Section>
           {/* « Déconnecter tous mes appareils » : dans « Appareils connectés » (29/10). */}
-          <SettingRow icon="log-out-outline" label={t('logout')} onPress={handleLogout} danger last />
+          <SettingRow icon="log-out-outline" label={t('logout')} onPress={handleLogout} danger />
+          <SettingRow
+            icon="trash-outline"
+            label={t('delete_account.title')}
+            onPress={() => router.push('/delete-account' as any)}
+            danger
+            last
+          />
         </Section>
       </ScrollView>
+
+      <ProfilePhotoViewer
+        uri={user?.photoUrl}
+        origin={photoOrigin}
+        busy={uploading}
+        onChange={handleChangePhoto}
+        onRemove={handleRemovePhoto}
+        onClose={() => setPhotoOrigin(null)}
+      />
 
       {/* Modal édition (nom + bio) */}
       <Modal visible={editModal} transparent animationType="fade">

@@ -313,3 +313,12 @@ export const clearTokens = async () => {
   await SecureStore.deleteItemAsync(REFRESH_KEY);
   await SecureStore.deleteItemAsync(USER_ID_KEY);
 };
+
+/** Compte supprimé : réglages de conversation et recherches récentes (noms et numéros d'autres). */
+export const wipeLocalSettings = async () => {
+  wallpapersCache = {};
+  customizationsCache = {};
+  for (const key of [CHAT_WALLPAPERS_KEY, CONV_CUSTOM_KEY, CONV_CLEARED_KEY, RECENT_SEARCHES_KEY]) {
+    await SecureStore.deleteItemAsync(key);
+  }
+};
