@@ -1,11 +1,12 @@
 // URL du backend.
 // - En développement (Metro, `__DEV__` = true) → backend local sur ta machine.
-// - Dans un build release / EAS (`__DEV__` = false) → backend Railway (cloud).
+// - Dans un build release / EAS (`__DEV__` = false) → backend en ligne.
 // Plus besoin de switcher l'IP à la main : le bon backend est choisi automatiquement.
 //
 // ⚠️ En dev local, mets ici ton IP locale (elle change selon le réseau Wi-Fi).
 const LOCAL_URL = "http://192.168.1.3:3000";
-const CLOUD_URL = "https://first-app-backend-production-c2db.up.railway.app";
+// ⚠️ Notre adresse, jamais celle de l'hébergeur : changer d'hébergeur ne demande alors aucune mise à jour de l'app.
+const CLOUD_URL = "https://api.nexatalk.io";
 
 export const BASE_URL = __DEV__ ? LOCAL_URL : CLOUD_URL;
 
