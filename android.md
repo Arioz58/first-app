@@ -56,8 +56,17 @@ Reste (LOT NATIF : change l'empreinte, donc à grouper avec le prochain build iO
 - [ ] Confort : ouvrir un PDF dans le lecteur du téléphone (`expo-intent-launcher`).
 Premiers retours du Galaxy A10 (30/12) : appels audio et vidéo bons, notifications de messages reçues. Corrigé :
 - [✓] **Barre d'onglets sans icônes** dans une version compilée (invisible en développement) : `tabIcon`, `app/(tabs)/_layout.tsx`.
-- [?] **Plantages dans une conversation** : cause probable, le flou du haut du fil, remplacé par un voile sur Android
-  (`ProgressiveBlur`). À confirmer sur le téléphone, ou par son rapport de bug.
+- [x] **Plantages dans une conversation** (30/12, corrigé et VÉRIFIÉ sur le Galaxy A10, cause prouvée par le rapport de bug : 6 fois `API key not found`) :
+  Google Maps sans clé arrête l'app dès qu'une carte s'affiche, donc dès qu'une bulle de position apparaît en remontant
+  le fil. Remplacée par un dessin sur les quatre écrans à carte (`components/MapFallback.tsx`, `MAPS_AVAILABLE`).
+  ⚠️ Passer `ANDROID_MAPS_KEY_READY` à `true` dans le MÊME build que la clé, jamais avant. Penser alors à `liteMode`
+  pour les bulles (une vraie carte par bulle est très lourde sur un petit téléphone). ⚠️ Toute nouvelle carte doit
+  passer par `MAPS_AVAILABLE`. Le flou du haut du fil, accusé d'abord, n'y était pour rien (le voile est gardé, plus léger).
+- [ ] **Lenteur sur le Galaxy A10** (1,7 Go de mémoire) : le rapport montre des blocages de 0,5 à 1 s, surtout au lancement.
+  À mesurer avec un câble de données avant de corriger quoi que ce soit.
+- [ ] À l'ouverture sur un non-lu, le repère « 1 nouveau message » était caché sous la barre de saisie (émulateur, 30/12,
+  une bulle de position). À revérifier, y compris sur iPhone.
+  Compiler une version d'essai : `~/tools/nexa-tests/android-build.sh local|prod arm64-v8a|armeabi-v7a`.
 - [✓] **Appel reçu sur l'iPhone du même compte et pas sur l'Android** : le serveur prévient les deux (`calls.service.ts`), et
   renvoie l'appel en cours quand l'app Android s'ouvre (`replayRingingCall`, `src/lib/socket.ts`). Ce n'est encore qu'une
   notification ordinaire, pas une vraie sonnerie.

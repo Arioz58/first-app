@@ -9,6 +9,7 @@ import { ROUND } from '../lib/radius';
 import { useThemeColors } from '../lib/theme';
 import { ProgressiveBlur } from './ProgressiveBlur';
 import { Icon } from './Icon';
+import { MapFallback, MAPS_AVAILABLE } from './MapFallback';
 import { currentPosition } from '../lib/location';
 
 const NEXA = '#1E40AF';
@@ -133,15 +134,19 @@ export function LocationPicker({
                 bas que le point réellement visé — le pin désignait un endroit, l'envoi en
                 enregistrait un autre. */}
             <View className="flex-1">
-              <MapView
-                style={StyleSheet.absoluteFill}
-                initialRegion={region}
-                showsUserLocation
-                onRegionChangeComplete={(next) => {
-                  centerRef.current = { latitude: next.latitude, longitude: next.longitude };
-                  describe(next);
-                }}
-              />
+              {MAPS_AVAILABLE ? (
+                <MapView
+                  style={StyleSheet.absoluteFill}
+                  initialRegion={region}
+                  showsUserLocation
+                  onRegionChangeComplete={(next) => {
+                    centerRef.current = { latitude: next.latitude, longitude: next.longitude };
+                    describe(next);
+                  }}
+                />
+              ) : (
+                <MapFallback pin={false} />
+              )}
               <View
                 style={StyleSheet.absoluteFill}
                 className="items-center justify-center"
@@ -166,7 +171,7 @@ export function LocationPicker({
                 className="text-gray-500 dark:text-zinc-400 mb-3"
                 numberOfLines={2}
               >
-                {address || t('location.pin_hint')}
+                {address || (MAPS_AVAILABLE ? t('location.pin_hint') : '')}
               </Text>
               <TouchableOpacity
                 style={ROUND.bubble}
@@ -215,23 +220,27 @@ export function LocationBubble({
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.9} style={ROUND.bubble} className="overflow-hidden">
       <View style={{ width: BUBBLE_W, height: BUBBLE_H }}>
-        <MapView
-          style={StyleSheet.absoluteFill}
-          initialRegion={{
-            latitude: latitude - PIN_RISE * ZOOM,
-            longitude,
-            latitudeDelta: ZOOM,
-            longitudeDelta: ZOOM,
-          }}
-          // Carte d'illustration : tout geste appartient à la bulle, pas à la carte.
-          scrollEnabled={false}
-          zoomEnabled={false}
-          rotateEnabled={false}
-          pitchEnabled={false}
-          pointerEvents="none"
-        >
-          <Marker coordinate={{ latitude, longitude }} pinColor={NEXA} />
-        </MapView>
+        {MAPS_AVAILABLE ? (
+          <MapView
+            style={StyleSheet.absoluteFill}
+            initialRegion={{
+              latitude: latitude - PIN_RISE * ZOOM,
+              longitude,
+              latitudeDelta: ZOOM,
+              longitudeDelta: ZOOM,
+            }}
+            // Carte d'illustration : tout geste appartient à la bulle, pas à la carte.
+            scrollEnabled={false}
+            zoomEnabled={false}
+            rotateEnabled={false}
+            pitchEnabled={false}
+            pointerEvents="none"
+          >
+            <Marker coordinate={{ latitude, longitude }} pinColor={NEXA} />
+          </MapView>
+        ) : (
+          <MapFallback lift={INFO_H / 2} />
+        )}
 
         {/* Même dégradé que le haut du fil de discussion, retourné : net en haut, flou en
             bas. Le texte se pose dessus sans qu'aucune bande opaque ne rogne la carte. */}

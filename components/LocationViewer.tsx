@@ -1,4 +1,5 @@
 import { Icon } from './Icon';
+import { MapFallback, MAPS_AVAILABLE } from './MapFallback';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -52,18 +53,22 @@ export function LocationViewer({
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 bg-white dark:bg-zinc-950">
-        <MapView
-          style={StyleSheet.absoluteFill}
-          initialRegion={{
-            latitude,
-            longitude,
-            latitudeDelta: ZOOM,
-            longitudeDelta: ZOOM,
-          }}
-          showsUserLocation
-        >
-          <Marker coordinate={{ latitude, longitude }} pinColor={NEXA} />
-        </MapView>
+        {MAPS_AVAILABLE ? (
+          <MapView
+            style={StyleSheet.absoluteFill}
+            initialRegion={{
+              latitude,
+              longitude,
+              latitudeDelta: ZOOM,
+              longitudeDelta: ZOOM,
+            }}
+            showsUserLocation
+          >
+            <Marker coordinate={{ latitude, longitude }} pinColor={NEXA} />
+          </MapView>
+        ) : (
+          <MapFallback />
+        )}
 
         <TouchableOpacity
           onPress={onClose}

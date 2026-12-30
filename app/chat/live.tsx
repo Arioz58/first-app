@@ -5,11 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { MapFallback, MAPS_AVAILABLE } from '../../components/MapFallback';
 import { UserAvatar } from '../../components/UserAvatar';
 import { LiveLocationDrawer, isStale } from '../../components/LiveLocationDrawer';
 import { apiRequest } from '../../lib/api';
 import { getSocket } from '../../lib/socket';
 import { getUserId } from '../../lib/storage';
+import { openInMaps } from '../../lib/location';
 import { remainingLabel, stopLiveShare, useMyLiveShare } from '../../lib/liveLocation';
 
 const NEXA = '#1E40AF';
@@ -127,26 +129,30 @@ export default function LiveLocationScreen() {
         </View>
       ) : (
         <View className="flex-1">
-          <MapView ref={mapRef} style={{ flex: 1 }} showsUserLocation>
-            {list.map((e) => (
-              <Marker
-                key={e.userId}
-                coordinate={{ latitude: e.latitude, longitude: e.longitude }}
-                title={e.user?.name}
-              >
-                {/* Avatar plutôt qu'une épingle : sur une carte à plusieurs, savoir QUI
-                    est où compte davantage que la précision du point. Grisé quand le
-                    relevé n'est plus frais, pour ne pas faire passer une position figée
-                    pour une position vivante. */}
-                <View
-                  className={`rounded-full border-2 ${isStale(e.updatedAt) ? 'border-amber-400 opacity-60' : 'border-white'}`}
-                  style={{ elevation: 4 }}
+          {MAPS_AVAILABLE ? (
+            <MapView ref={mapRef} style={{ flex: 1 }} showsUserLocation>
+              {list.map((e) => (
+                <Marker
+                  key={e.userId}
+                  coordinate={{ latitude: e.latitude, longitude: e.longitude }}
+                  title={e.user?.name}
                 >
-                  <UserAvatar photoUrl={e.user?.photoUrl} name={e.user?.name} size={40} />
-                </View>
-              </Marker>
-            ))}
-          </MapView>
+                  {/* Avatar plutôt qu'une épingle : sur une carte à plusieurs, savoir QUI
+                      est où compte davantage que la précision du point. Grisé quand le
+                      relevé n'est plus frais, pour ne pas faire passer une position figée
+                      pour une position vivante. */}
+                  <View
+                    className={`rounded-full border-2 ${isStale(e.updatedAt) ? 'border-amber-400 opacity-60' : 'border-white'}`}
+                    style={{ elevation: 4 }}
+                  >
+                    <UserAvatar photoUrl={e.user?.photoUrl} name={e.user?.name} size={40} />
+                  </View>
+                </Marker>
+              ))}
+            </MapView>
+          ) : (
+            <MapFallback />
+          )}
 
           <LiveLocationDrawer
             people={list}
@@ -154,7 +160,12 @@ export default function LiveLocationScreen() {
             myLabel={myExpiry ? t('live.sharing_for', { time: remainingLabel(myExpiry) }) : ''}
             currentUserId={currentUserId}
             onStop={() => stopLiveShare(id)}
-            onFocus={(person) =>
+            onFocus={(person) => {
+              // Sans carte dans l'app : celle du téléphone.
+              if (!MAPS_AVAILABLE) {
+                openInMaps(person.latitude, person.longitude, person.user?.name);
+                return;
+              }
               mapRef.current?.animateToRegion(
                 {
                   latitude: person.latitude,
@@ -163,8 +174,8 @@ export default function LiveLocationScreen() {
                   longitudeDelta: 0.004,
                 },
                 400,
-              )
-            }
+              );
+            }}
           />
         </View>
       )}
