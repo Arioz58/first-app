@@ -19,6 +19,17 @@ const TAB_ICONS = {
   profile: require('../../assets/images/tabs/profile.png'),
 };
 
+/**
+ * ⚠️ Android, app compilée : `react-native-screens` ne retrouve pas une image embarquée (il attend
+ * un nom commençant par « _ », le nôtre commence par « assets_ ») et l'onglet reste SANS icône. On
+ * la désigne donc par son nom de ressource. En développement, Metro sert l'image : `src` marche.
+ * Renommer un fichier de `assets/images/tabs` = renommer ici.
+ */
+const tabIcon = (name: keyof typeof TAB_ICONS) =>
+  Platform.OS === 'android' && !__DEV__
+    ? { drawable: `assets_images_tabs_${name}` }
+    : { src: TAB_ICONS[name] };
+
 export default function TabLayout() {
   const { t } = useTranslation();
   const pendingRequests = usePendingFriendRequests();
@@ -40,7 +51,7 @@ export default function TabLayout() {
     <NativeTabs tintColor={Platform.OS === 'android' ? c.nexa : '#1E40AF'} {...androidColors}>
       <NativeTabs.Trigger name="index">
         <Label>{t('tabs.messages')}</Label>
-        <Icon src={TAB_ICONS.chat} />
+        <Icon {...tabIcon('chat')} />
         {/* Même contrainte que le badge des demandes d'ami plus bas : le nombre, et
             l'élément n'est pas monté du tout tant qu'il n'y a rien à signaler. */}
         {unreadMessages > 0 && (
@@ -52,13 +63,13 @@ export default function TabLayout() {
           dans l'onglet Messages (comme l'onglet « Actus » de WhatsApp). */}
       <NativeTabs.Trigger name="updates">
         <Label>{t('tabs.updates')}</Label>
-        <Icon src={TAB_ICONS.updates} />
+        <Icon {...tabIcon('updates')} />
       </NativeTabs.Trigger>
 
       {/* La route reste `search` (fichier search.tsx) — seul le libellé change. */}
       <NativeTabs.Trigger name="search">
         <Label>{t('tabs.contacts')}</Label>
-        <Icon src={TAB_ICONS.contacts} />
+        <Icon {...tabIcon('contacts')} />
         {/* iOS affiche le badge comme du texte : on met le nombre, pas un point muet.
             `hidden` n'est pas honoré ici (le badge s'affichait avec « 0 ») → on ne
             monte carrément pas l'élément tant qu'il n'y a aucune demande. */}
@@ -69,7 +80,7 @@ export default function TabLayout() {
 
       <NativeTabs.Trigger name="saved">
         <Label>{t('tabs.calls')}</Label>
-        <Icon src={TAB_ICONS.calls} />
+        <Icon {...tabIcon('calls')} />
       </NativeTabs.Trigger>
 
       {/* Onglet « Vous ». La photo de profil réelle n'est pas possible en icône :
@@ -78,7 +89,7 @@ export default function TabLayout() {
           un avatar. */}
       <NativeTabs.Trigger name="profile">
         <Label>{t('tabs.profile')}</Label>
-        <Icon src={TAB_ICONS.profile} />
+        <Icon {...tabIcon('profile')} />
       </NativeTabs.Trigger>
 
     </NativeTabs>

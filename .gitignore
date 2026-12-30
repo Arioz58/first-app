@@ -45,3 +45,9 @@ app-example
 
 # Notes d’étude privées (rétro-ingénierie WhatsApp) — dépôt public
 WA_REA.md
+
+# Clé secrète Firebase (envoi des notifications Android) : jamais ici
+*firebase-adminsdk*.json
+
+# Configuration Firebase Android : hors du dépôt public, envoyée au build par .easignore
+google-services.json

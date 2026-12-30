@@ -238,8 +238,9 @@ export const registerForPushNotifications = async (): Promise<
     await Notifications.deleteNotificationChannelAsync("default").catch(() => {});
   }
 
-  // Le token push REMOTE nécessite un vrai appareil (les notifs locales marchent quand même).
-  if (!Device.isDevice) {
+  // Le jeton demande un vrai iPhone (les notifs locales marchent quand même). L'émulateur
+  // Android, lui, en obtient un s'il embarque les services Google : on le laisse essayer.
+  if (!Device.isDevice && Platform.OS === "ios") {
     console.log("[push] Jeton ignoré (simulateur) — notifs locales OK");
     return null;
   }

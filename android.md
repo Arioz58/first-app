@@ -16,6 +16,10 @@ récents (icône de notification, contacts, audio, thème…). Tout test commenc
 **Lancer** : compilation sur le SSD (`/Volumes/SSDock/Mac/Android/nexa-build`, copie du projet, ~12 min la première fois),
 émulateur `nexa` (ne pas toucher à `cts-widget`, autre projet), `adb reverse tcp:8081 tcp:8081`, Metro habituel.
 
+**Vrai téléphone** (30/12) : Galaxy A10 `SM-A105FN`, Android 9, **32 bits** → `-PreactNativeArchitectures=armeabi-v7a`. Son câble
+ne transmet pas les données et Android 9 n'a pas le débogage sans fil : version **autonome** (`assembleRelease`, serveur en
+ligne) téléchargée par le Wi-Fi. ⚠️ Une version `debug` y reste bloquée sur le logo : elle cherche Metro sur le téléphone.
+
 Vu et bon : accueil, connexion, code, autorisations, les cinq onglets, liste, conversation (envoi, double coche, clavier,
 appui long, album, galerie, GIF, PDF, enregistrement vocal), détails, groupe et ses infos, contacts et répertoire,
 confidentialité, appareils connectés, édition du profil, langue, points et classement, sponsors, story texte et vidéo
@@ -40,12 +44,23 @@ Corrigé (JavaScript, iOS inchangé sauf mention) :
 
 Reste (LOT NATIF : change l'empreinte, donc à grouper avec le prochain build iOS) :
 - [ ] ⚠️ **Sans clé Google Maps, ouvrir une carte fait PLANTER l'app**. Bloquant.
-- [ ] Notifications (projet Firebase, FCM).
+- [✓] **Notifications** (30/12, émulateur) : projet Firebase `nexa-508ba` (compte de Nexa), clé FCM V1 ajoutée dans EAS.
+  Reçue app en arrière-plan et app fermée par le système ; l'appui ouvre la bonne conversation ; petite icône correcte.
+  Test : `~/tools/nexa-tests/push-demo.js`. Reste à voir sur un vrai téléphone (son, téléphone verrouillé).
+- [ ] Notifications, à améliorer : **pas de bouton « Répondre »** (affichée par le système et non par `expo-notifications`,
+  piste à confirmer) ; dépliée, la photo de l'expéditeur s'affiche **en très grand** au lieu d'un petit avatar rond.
 - [ ] Écran d'appel système et sonnerie app fermée : corriger ou remplacer `react-native-callkeep` ; service nommé « Wazo ».
 - [ ] Autorisations à trier avant Google Play : `CALL_PHONE`, `READ_PHONE_STATE`, `SYSTEM_ALERT_WINDOW`, `WRITE_CONTACTS`…
 - [ ] Thème : trait noir sous les champs à bordure, curseur et boutons des alertes verts (couleurs par défaut de Google).
 - [ ] La barre d'onglets remonte au-dessus du clavier pendant une recherche.
 - [ ] Confort : ouvrir un PDF dans le lecteur du téléphone (`expo-intent-launcher`).
+Premiers retours du Galaxy A10 (30/12) : appels audio et vidéo bons, notifications de messages reçues. Corrigé :
+- [✓] **Barre d'onglets sans icônes** dans une version compilée (invisible en développement) : `tabIcon`, `app/(tabs)/_layout.tsx`.
+- [?] **Plantages dans une conversation** : cause probable, le flou du haut du fil, remplacé par un voile sur Android
+  (`ProgressiveBlur`). À confirmer sur le téléphone, ou par son rapport de bug.
+- [✓] **Appel reçu sur l'iPhone du même compte et pas sur l'Android** : le serveur prévient les deux (`calls.service.ts`), et
+  renvoie l'appel en cours quand l'app Android s'ouvre (`replayRingingCall`, `src/lib/socket.ts`). Ce n'est encore qu'une
+  notification ordinaire, pas une vraie sonnerie.
 Reste (JavaScript, mineur) :
 - [ ] Scanner QR : l'image de la caméra dépasse sous le cadre (`ratio="1:1"` et cadre fixe essayés : sans effet ou image noire).
 - [ ] Heure et batterie noires sur fond noir quand une feuille est ouverte (un `StatusBar` dans la feuille ne change rien).
@@ -74,7 +89,7 @@ Le rendu iOS est validé sur iPhone. **Rien n'a été testé sur Android.**
 - [?] **Deep link** : taper la notification doit ouvrir la conversation (`app/_layout.tsx`).
 - [?] **Socket coupé en arrière-plan** (`AppState` → `pauseSocket`) : le correctif vaut pour les deux plateformes, mais le processus Android survit plus longtemps en arrière-plan — la fenêtre sans notification y était potentiellement bien plus large qu'iOS. À mesurer.
 - [ ] **Tâche de fond d'accusé de réception** (`lib/deliveryReceipt.ts`, 6 août 2026) : sur iOS c'est l'extension de notification qui prévient le serveur qu'un message est arrivé ; Android n'a pas d'équivalent, d'où une tâche `expo-notifications` + TaskManager enregistrée au démarrage. **Jamais exécutée pour l'instant.** À vérifier : que la tâche se déclenche app en arrière-plan **et** app tuée ; que la charge utile arrive bien à l'endroit attendu (`extract()` sonde plusieurs emplacements, faute de garantie sur la forme) ; et que le serveur est joignable depuis l'appareil (`PUBLIC_URL` = IP Wi-Fi en dev, pas `localhost`).
-- [ ] **Credentials FCM dans EAS** : contrairement à iOS (clé APNs déjà créée lors des builds TestFlight), Android exige une clé **FCM V1** (compte de service Firebase) côté EAS, et vraisemblablement un `google-services.json` + `android.googleServicesFile` dans `app.json`. Aucun des deux n'existe aujourd'hui. Un projet Firebase existe déjà (il servait à `firebase-admin` avant la bascule sur Expo Push) : il faudra y **ajouter une app Android**.
+- [✓] (30/12) **Credentials FCM dans EAS** : contrairement à iOS (clé APNs déjà créée lors des builds TestFlight), Android exige une clé **FCM V1** (compte de service Firebase) côté EAS, et vraisemblablement un `google-services.json` + `android.googleServicesFile` dans `app.json`. Aucun des deux n'existe aujourd'hui. Un projet Firebase existe déjà (il servait à `firebase-admin` avant la bascule sur Expo Push) : il faudra y **ajouter une app Android**.
 - [ ] **Réponse directe depuis la notification** (22 sept. 2026) : l'action à champ de saisie est déclarée une seule fois pour les deux plateformes (`registerReplyCategory`, `lib/notifications.ts`), et `expo-notifications` la traduit en **`RemoteInput`** sur Android. Rien n'a été vérifié là-bas. À contrôler : que le champ apparaît bien sur la notification développée ; que le texte revient dans `response.userText` ; que l'application **ne passe pas au premier plan** (`opensAppToForeground: false`) ; et surtout **app tuée**, où Android — contrairement à iOS — relance souvent le processus pour délivrer l'action, ce qui pourrait couvrir gratuitement le cas qu'iOS perd. ⚠️ La notification doit porter le canal `messages` **et** la catégorie `message` ; sur Android la catégorie ne sert qu'à porter les actions, elle n'a pas le rôle système qu'elle a sur iOS.
 - [ ] **Grande icône = photo de l'expéditeur** : elle s'affiche **à droite depuis Android 12** (changement de gabarit système), et à gauche seulement jusqu'à Android 11. Pour le rendu « conversation » façon WhatsApp — avatar à gauche, section *Conversations*, bulles — il faut `MessagingStyle` + shortcuts de conversation, **non exposés par `expo-notifications`** → module natif Kotlin à écrire. À chiffrer avant de s'engager.
 - [ ] **Avatars par défaut** : sur iOS, l'extension **dessine** l'avatar manquant — l'initiale sur pastille pour une personne, deux silhouettes (`person.2.fill`) pour un groupe sans photo. Android n'a pas d'équivalent : sa grande icône vient d'une **URL**, donc sans photo il n'y a rien à afficher et l'icône de l'app reste. Deux voies possibles :

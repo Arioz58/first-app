@@ -28,8 +28,6 @@ import { Platform, StyleSheet, View, useColorScheme, type StyleProp, type ViewSt
 // déplace le dégradé (ouverture du clavier). 4 suffisent à ne plus distinguer les paliers
 // sur une bande de cette hauteur ; 6 se voyaient surtout dans les images par seconde.
 const IOS_LAYERS = 4;
-// Le flou d'Android passe par une implémentation nettement plus coûteuse : on allège.
-const ANDROID_LAYERS = 3;
 
 // Rampe d'une couche, échantillonnée sur une courbe en S (3t² − 2t³). Sa pente est nulle
 // aux deux bouts : ni le début ni la fin d'une couche ne laissent d'arête visible, là où
@@ -53,7 +51,25 @@ export function ProgressiveBlur({
 }) {
   const scheme = useColorScheme();
   const tint = scheme === 'dark' ? 'dark' : 'light';
-  const layers = layersProp ?? (Platform.OS === 'ios' ? IOS_LAYERS : ANDROID_LAYERS);
+
+  /**
+   * ⚠️ JAMAIS de flou ici sur Android (30/12, plantages sur un Galaxy A10) : la bibliothèque y
+   * redessine tout l'écran en mémoire, sans la carte graphique, à CHAQUE image et pour CHAQUE
+   * couche, et la moindre erreur pendant ce dessin ferme l'app. Un voile en dégradé suffit.
+   */
+  if (Platform.OS !== 'ios') {
+    const veil = scheme === 'dark' ? '24,24,27' : '255,255,255';
+    const fade = [`rgba(${veil},0.9)`, `rgba(${veil},0.55)`, `rgba(${veil},0)`] as const;
+    return (
+      <LinearGradient
+        pointerEvents="none"
+        colors={edge === 'top' ? fade : [fade[2], fade[1], fade[0]]}
+        style={[{ height }, style]}
+      />
+    );
+  }
+
+  const layers = layersProp ?? IOS_LAYERS;
   const layerIntensity = Math.max(1, intensity / layers);
 
   return (
@@ -95,8 +111,6 @@ export function ProgressiveBlur({
             <BlurView
               intensity={layerIntensity}
               tint={tint}
-              // Sans cette option, Android ne floute rien du contenu situé derrière.
-              experimentalBlurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
               style={StyleSheet.absoluteFill}
             />
           </MaskedView>
