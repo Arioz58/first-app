@@ -49,7 +49,14 @@ Reste (LOT NATIF : change l'empreinte, donc à grouper avec le prochain build iO
   Test : `~/tools/nexa-tests/push-demo.js`. Reste à voir sur un vrai téléphone (son, téléphone verrouillé).
 - [ ] Notifications, à améliorer : **pas de bouton « Répondre »** (affichée par le système et non par `expo-notifications`,
   piste à confirmer) ; dépliée, la photo de l'expéditeur s'affiche **en très grand** au lieu d'un petit avatar rond.
-- [ ] Écran d'appel système et sonnerie app fermée : corriger ou remplacer `react-native-callkeep` ; service nommé « Wazo ».
+- [✓] **Sonnerie et écran d'appel, app fermée ou téléphone verrouillé** (30/12, émulateur) : module `modules/nexa-calls`, qui
+  remplace `react-native-callkeep` sur Android. Vérifié : répondre, refuser (sans ouvrir l'app), renoncement de l'appelant,
+  bandeau téléphone déverrouillé, vidéo, app tuée, écran éteint, micro pas encore autorisé.
+- [?] Sur le Galaxy A10 : sonnerie réelle, voix dans les deux sens, appel de plus d'une minute écran éteint (l'appelant des
+  essais était simulé), Android 9 (l'émulateur est en 16).
+- [ ] Appel, finitions : écran bleu vide quelques secondes après un appel fini téléphone verrouillé ; bandeau avec l'initiale
+  au lieu de la photo si elle tarde ; Google Play demande une déclaration pour `USE_FULL_SCREEN_INTENT`.
+- [ ] `react-native-callkeep` reste dans le manifeste Android (service nommé « Wazo ») : l'exclure.
 - [ ] Autorisations à trier avant Google Play : `CALL_PHONE`, `READ_PHONE_STATE`, `SYSTEM_ALERT_WINDOW`, `WRITE_CONTACTS`…
 - [ ] Thème : trait noir sous les champs à bordure, curseur et boutons des alertes verts (couleurs par défaut de Google).
 - [ ] La barre d'onglets remonte au-dessus du clavier pendant une recherche.
@@ -68,8 +75,7 @@ Premiers retours du Galaxy A10 (30/12) : appels audio et vidéo bons, notificati
   une bulle de position). À revérifier, y compris sur iPhone.
   Compiler une version d'essai : `~/tools/nexa-tests/android-build.sh local|prod arm64-v8a|armeabi-v7a`.
 - [✓] **Appel reçu sur l'iPhone du même compte et pas sur l'Android** : le serveur prévient les deux (`calls.service.ts`), et
-  renvoie l'appel en cours quand l'app Android s'ouvre (`replayRingingCall`, `src/lib/socket.ts`). Ce n'est encore qu'une
-  notification ordinaire, pas une vraie sonnerie.
+  renvoie l'appel en cours quand l'app Android s'ouvre (`replayRingingCall`, `src/lib/socket.ts`).
 Reste (JavaScript, mineur) :
 - [ ] Scanner QR : l'image de la caméra dépasse sous le cadre (`ratio="1:1"` et cadre fixe essayés : sans effet ou image noire).
 - [ ] Heure et batterie noires sur fond noir quand une feuille est ouverte (un `StatusBar` dans la feuille ne change rien).
@@ -173,7 +179,7 @@ Le rendu iOS est validé sur iPhone. **Rien n'a été testé sur Android.**
 
 ## Appel annulé avant le décroché (21/10/2026)
 
-Sur iOS, un push VoIP de fin (`event: 'ended'`) ferme l'écran d'appel système quand l'appelant raccroche avant le décroché. **Rien d'équivalent sur Android** : l'appel y arrive par une notification ordinaire de repli (`call_incoming`), qui n'est pas retirée quand l'appel s'arrête. À faire avec le reste des appels Android (notification de fin, ou retrait de la notification via une tâche de fond).
+Sur iOS, un push VoIP de fin (`event: 'ended'`) ferme l'écran d'appel système quand l'appelant raccroche avant le décroché. **Android** (30/12) : même principe, signal de données `call_stop` traité par `modules/nexa-calls`.
 
 ## Son des notifications au choix (21/10/2026)
 

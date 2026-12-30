@@ -249,6 +249,7 @@ locales/
 ├── fr.json
 └── en.json
 modules/                 # Modules natifs LOCAUX (Expo, autolinkés depuis ce dossier) ⚠️ rebuild natif requis
+├── nexa-calls/          # **Appels sur ANDROID** (30/12) : sonnerie, écran d'appel, appel maintenu écran éteint (voir la section dédiée)
 └── background-time/     # `withBackgroundTime(nom, travail)` : demande à iOS de ne pas geler l'app pendant un travail court (`beginBackgroundTask`), rend TOUJOURS la main. Utilisé par la réponse depuis une notification. Android : sans effet pour l'instant
 ```
 
@@ -377,6 +378,7 @@ POST /calls/:callId/token                         → nouveau jeton Agora pour u
 POST /calls/:callId/end                           → refuser / annuler / raccrocher — **une seule route** pour les trois, qui sont le même geste vu à trois moments. Le statut en découle (`declined` / `cancelled` / `ended`) et la durée court depuis le DÉCROCHÉ, jamais depuis l'émission
 GET  /calls?peerId=                               → historique des deux sens (50 max), `peerId` optionnel = appels avec UNE personne (fiche d'appel) → `outgoing`, `missed`, `duration`, `peer` en `select` ciblé. ⚠️ `missed` = `isMissedFor` : l'APPELÉ, statut `missed` **ou `cancelled`** (l'appelant a renoncé avant qu'on décroche) — **pas `declined`** (on a refusé soi-même). Règle changée le 25/09 ; **répétée** dans `lib/callHistory.ts` (mobile), `src/lib/calls.ts` (web) et le SQL des non-lus (`CALL_UNREAD_SQL`) — les quatre doivent rester alignées
 
+POST /receipts/call-decline                       → refus d'un appel depuis l'écran d'appel Android, app fermée `{ callId, token }` (jeton signé, sans JWT)
 POST /receipts/delivered                          → accusé de RÉCEPTION depuis l'arrière-plan `{ conversationId, token }`. ⚠️ **Sans middleware d'auth, volontairement** : l'appelant est l'extension de notification iOS ou la tâche de fond Android, qui n'ont pas accès au JWT (trousseau de l'app). L'autorisation vient d'un **jeton signé** glissé dans le push (`src/lib/receipts.ts`, HMAC + expiration 7 j) qui n'autorise QUE marquer ce destinataire comme ayant reçu, dans cette conversation — aucune donnée, aucune session. Rejouer ne réécrit que la même date
 
 GET  /giphy?q=                                    → proxy Giphy (recherche, ou tendances si `q` absent) → `{ gifs: [{ id, preview, original }] }`. ⚠️ Existe pour que la **clé d'API reste côté serveur** (`process.env.GIPHY_API_KEY`) : en dur dans le bundle, elle était lisible et irrévocable sans republier l'app. Limite 120/h/utilisateur (le quota Giphy est celui de l'application, pas de l'utilisateur), tendances en cache Redis 10 min, **503** si la clé manque
@@ -866,6 +868,18 @@ Publicités des entreprises partenaires (réponses de Hakan, section 5) : créé
 - Routes app : `GET /sponsored?placement=list|stories`, `POST /sponsored/:id/events` `{ kind: view|click|shown, placement }`. Admin : `GET|POST /admin/pins`, `GET|PUT|DELETE /admin/pins/:id`, `PATCH /admin/pins/:id/pause`, `GET /admin/pins/places`, `POST /admin/pins/image`. Journal `pin_*`.
 - **App** : `lib/sponsored.ts` (`useSponsoredPin` : le pin change à chaque ouverture de l'app, 1 min au moins, jamais à l'écran ; un événement par passage), `components/SponsoredPinRow.tsx` (affichage compté seulement si la ligne est visible à 50 % ET l'onglet affiché), `app/sponsored/[id].tsx` (story 7 s), pastille dans `StoriesBar`. Rien de natif : livrable par `eas update`. ⚠️ L'aperçu du tableau de bord (`nexa-admin/src/components/PinPreview.tsx`) reproduit la carte et la story : les garder en accord.
 - Tests : `~/tools/nexa-tests/sponsored.js` (66 vérifications ; téléverse puis efface une image de 1 px dans le bucket), `sponsored-fair.js` (équité, 1 000 personnes simulées), `sponsored-demo.js add|remove` (pins d'exemple locaux).
+
+## Appels sur Android : sonnerie et écran d'appel (30 déc. 2026)
+
+Module natif local `modules/nexa-calls` (Kotlin), à la place de `react-native-callkeep` (iOS seulement). Sans effet sur iOS.
+
+- **Signal** : le serveur envoie à un Android un push de **données seules** (`sendCallData`, `call_ring` / `call_stop`), jamais un titre : avec un titre, le système affiche une notification ordinaire et ne réveille pas notre code. « Android » = session du dernier jeton push. `CallMessagingService` prolonge le service d'expo-notifications et lui rend tout le reste.
+- **Refuser sans ouvrir l'app** : `POST /receipts/call-decline` `{ callId, token }`, jeton signé 2 min (`makeCallDeclineToken`) qui n'autorise que le refus de cet appel, tant qu'il sonne.
+- ⚠️ **Confidentialité** : `MainActivity` a le droit de s'afficher par-dessus le verrouillage (manifeste du module), et `CallWindow` le RETIRE à chaque ouverture hors appel. Un cache opaque couvre l'app jusqu'à l'écran d'appel (`callScreenReady`), puis de la fin de l'appel au déverrouillage. Sans lui, la liste des conversations se voyait téléphone verrouillé. ⚠️ Cette classe est trouvée par le NOM du fichier (`NexaCallsPackage.kt`) ; `android-build.sh` refuse une compilation où elle manque.
+- ⚠️ **L'appel décroché vit dans `CallWindow.answering`, jamais dans l'intention d'ouverture** : Android recrée une app tuée avec son intention d'origine (ancien appel décroché) et perd la nôtre.
+- ⚠️ **Écran éteint** : React Native suspend `setTimeout`, dont `fetch` dépend pour rendre sa réponse → `JsAwake` (tâche sans interface). Et Android coupe le réseau d'une app invisible sans service : le service d'appel ne se ferme qu'APRÈS l'envoi du raccroché (`afterEnd(pending)`).
+- **Micro pas encore autorisé** : on décroche d'abord, on demande ensuite (`askMicAfterAnswer`) ; téléphone verrouillé, Android réclame alors son code.
+- Essais : `~/tools/nexa-tests/call-demo.js` (l'appelant ne rejoint jamais la voix : l'app raccroche seule à 30 s, c'est normal).
 
 ## Suppression de compte et photo de profil (27 déc. 2026)
 

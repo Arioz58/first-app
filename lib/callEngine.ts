@@ -11,11 +11,18 @@ import {
   type IRtcEngine,
   UserOfflineReasonType,
 } from 'react-native-agora';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { Camera } from 'expo-camera';
 import * as Device from 'expo-device';
 import { apiRequest } from './api';
 import { pauseSocket, resumeSocket } from './socket';
+import {
+  leaveLockScreen,
+  startOngoingCall,
+  stopOngoingCall,
+  stopSystemRinging,
+  type AnsweredCall,
+} from '../modules/nexa-calls';
 import { enterIdleMode } from './audioMode';
 import { playRingback, playRingtone, stopCallSounds } from './callSounds';
 import {
@@ -537,7 +544,24 @@ const renewToken = async () => {
  * on le referme maintenant si l'app n'est toujours pas à l'écran, sinon les messages reçus
  * ensuite ne donneraient plus de notification chez les builds qui ne déclarent pas leur état.
  */
-const afterEnd = () => {
+const afterEnd = (
+  /**
+   * Ce qu'il reste à dire au serveur. ⚠️ Android : le service d'appel ne se ferme qu'APRÈS (5 s
+   * au plus). Écran éteint, le système coupe le réseau d'une app sans service, et le raccroché
+   * ne partait jamais : l'autre restait en ligne une minute.
+   */
+  pending?: Promise<unknown>,
+) => {
+  const endedId = state?.callId;
+  const release = () => {
+    // Un NOUVEL appel a pu commencer entre-temps : le service est désormais le sien.
+    if (state && state.callId !== endedId && state.status !== 'ended') return;
+    stopOngoingCall();
+  };
+  if (pending) Promise.race([pending, new Promise((ok) => setTimeout(ok, 5000))]).then(release, release);
+  else release();
+  // Android : l'app ne doit plus s'afficher par-dessus le verrouillage.
+  leaveLockScreen();
   stopMonitor();
   clearPeerWait();
   if (AppState.currentState === 'background') pauseSocket();
@@ -581,6 +605,7 @@ const join = (
     }),
   });
   joined = true;
+  startOngoingCall(state?.peer.name ?? '', video);
   // L'autre doit arriver dans les 30 s, sinon l'appel n'a pas pu s'établir.
   armPeerWait();
   startMonitor();
@@ -630,6 +655,7 @@ export const startCall = async (
   if (type === 'video' && !(await ensureCameraPermission())) {
     return { ok: false, reason: 'camera_denied' };
   }
+  await ensureMicAndroid();
   try {
     const call = await apiRequest<{
       callId: string;
@@ -655,6 +681,7 @@ export const startCall = async (
     };
     emit();
     if (type === 'video') startVideo(call.appId);
+    startOngoingCall(peer.name, type === 'video');
     // La tonalité d'attente, dès que le serveur a accepté de faire sonner chez l'autre —
     // pas avant : un appel refusé ne doit pas laisser un « brrr » derrière lui.
     playRingback();
@@ -688,11 +715,65 @@ export const startCall = async (
   }
 };
 
+/**
+ * Android : autorisation du micro, AVANT l'appel. Sans elle l'autre n'entendrait rien, et le
+ * service qui maintient l'appel écran éteint serait refusé. ⚠️ iOS la demande de lui-même.
+ */
+const ensureMicAndroid = async () => {
+  if (Platform.OS !== 'android') return;
+  await Camera.requestMicrophonePermissionsAsync().catch(() => {});
+};
+
+/**
+ * Décroché téléphone VERROUILLÉ : le micro se demande APRÈS, l'appel déjà en ligne. ⚠️ Pas avant :
+ * l'écran s'éteint en quelques secondes sous la demande, et l'appel n'était jamais décroché
+ * (essayé le 30/12). Agora a ouvert le canal sans micro : il faut le lui faire reprendre.
+ */
+const askMicAfterAnswer = async (callId: string) => {
+  const before = await Camera.getMicrophonePermissionsAsync().catch(() => null);
+  if (!before || before.granted) return;
+  const after = await Camera.requestMicrophonePermissionsAsync().catch(() => null);
+  if (!after?.granted || !joined || state?.callId !== callId) return;
+  engine?.enableLocalAudio(false);
+  engine?.enableLocalAudio(true);
+  startOngoingCall(state.peer.name, state.type === 'video');
+};
+
+/**
+ * Android : décroché depuis l'écran d'appel du téléphone (`modules/nexa-calls`). L'app n'a
+ * peut-être jamais vu passer cet appel ; on pose son écran tout de suite, sans attendre le
+ * serveur, car c'est lui qu'on doit voir en premier par-dessus le verrouillage.
+ */
+export const answeredFromSystem = (c: AnsweredCall) => {
+  const other = state && state.status !== 'ended' && state.callId !== c.callId;
+  if (other) return;
+  state = {
+    callId: c.callId,
+    peer: { id: c.callerId, name: c.name, photoUrl: c.photoUrl },
+    direction: 'incoming',
+    type: c.video ? 'video' : 'audio',
+    status: 'connecting',
+    remoteUid: null,
+    startedAt: Date.now(),
+    muted: false,
+    speaker: c.video,
+    cameraOff: false,
+    cameraPausedByMinimize: false,
+    remoteCameraOff: false,
+  };
+  emit();
+  acceptCall(c.callId, { answered: true }).then((ok) => {
+    if (ok) return askMicAfterAnswer(c.callId);
+  });
+};
+
 /** Une sonnerie arrive (event socket `call_incoming`). */
 export const incomingCall = (callId: string, peer: CallPeer, type: CallType = 'audio') => {
   // Déjà en ligne : le serveur a normalement refusé l'appel côté appelant, mais deux
   // appels peuvent se croiser. On ignore plutôt que d'écraser l'appel en cours.
   if (state && state.status !== 'ended') return;
+  // Android : l'app ouverte prend le relais du téléphone, qui sonnait peut-être déjà.
+  stopSystemRinging(callId);
   state = {
     callId,
     peer,
@@ -732,7 +813,11 @@ export const incomingCall = (callId: string, peer: CallPeer, type: CallType = 'a
  * sortait immédiatement — l'appel ne s'établissait pas et le téléphone de l'appelant
  * continuait de sonner dans le vide.
  */
-export const acceptCall = async (callIdFromSystem?: string): Promise<boolean> => {
+export const acceptCall = async (
+  callIdFromSystem?: string,
+  /** Android : l'écran est déjà passé en « Connexion… » (`answeredFromSystem`). */
+  opts?: { answered?: boolean },
+): Promise<boolean> => {
   /**
    * ⚠️ NORMALISÉ EN MINUSCULES : CallKit rend les UUID en MAJUSCULES, nos identifiants sont
    * en minuscules. Comparés ou utilisés tels quels, ils ne se rejoignent jamais.
@@ -742,7 +827,8 @@ export const acceptCall = async (callIdFromSystem?: string): Promise<boolean> =>
   // Un appel connu du JavaScript doit être en train de sonner ; un appel connu du seul
   // système n'a pas d'état local à vérifier.
   if (state && state.callId.toLowerCase() === callId) {
-    if (state.direction !== 'incoming' || state.status !== 'ringing') return false;
+    if (state.direction !== 'incoming') return false;
+    if (state.status !== 'ringing' && !opts?.answered) return false;
   }
   /**
    * ⚠️ Décroché depuis l'écran verrouillé : l'app était en arrière-plan, socket FERMÉ. Sans
@@ -750,6 +836,7 @@ export const acceptCall = async (callIdFromSystem?: string): Promise<boolean> =>
    * Hakan (28/10). Il reste ouvert jusqu'à la fin de l'appel (`afterEnd`).
    */
   resumeSocket();
+  if (!opts?.answered) await ensureMicAndroid();
   try {
     const info = await apiRequest<{
       appId: string;
@@ -861,9 +948,10 @@ export const hangUp = async (): Promise<void> => {
   leave();
   pendingJoin = null;
   patch({ status: 'ended' });
-  afterEnd();
+  const told = apiRequest(`/calls/${current.callId}/end`, { method: 'POST' });
+  afterEnd(told);
   try {
-    await apiRequest(`/calls/${current.callId}/end`, { method: 'POST' });
+    await told;
   } catch {
     // Hors ligne : le serveur clôt l'appel de lui-même — fin de sonnerie au bout d'une
     // minute, ou appel décroché resté sans signal de vie (`sweepSilentCalls`).
@@ -963,6 +1051,8 @@ export const toggleSpeaker = () => {
 export const minimizeCall = () => {
   if (!state || state.status === 'ended') return;
   if (state.direction === 'incoming' && state.status === 'ringing') return;
+  // Android : réduit sur un téléphone verrouillé, l'appel laisserait voir les conversations.
+  leaveLockScreen();
   /**
    * ⚠️ En vidéo, la caméra se COUPE à la réduction : on ne voit plus son image, l'autre ne
    * doit plus la recevoir à notre insu. Choix validé par Berke le 06/10, plutôt qu'une

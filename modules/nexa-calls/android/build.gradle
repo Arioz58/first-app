@@ -1,0 +1,29 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.nexacalls'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.nexacalls"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+// expo-notifications est livrée compilée (dépôt Maven local de son paquet npm) : on vise la version
+// réellement installée, sans l'écrire ici.
+def notificationsPackage = ["node", "--print", "require.resolve('expo-notifications/package.json')"].execute(null, rootDir).text.trim()
+def notificationsVersion = new groovy.json.JsonSlurper().parse(new File(notificationsPackage)).version
+
+dependencies {
+  implementation 'com.facebook.react:react-android'
+  // Notre service de réception PROLONGE celui d'expo-notifications (voir CallMessagingService).
+  implementation "host.exp.exponent:expo.modules.notifications:${notificationsVersion}"
+  // Même version que node_modules/expo-notifications/android/build.gradle.
+  implementation 'com.google.firebase:firebase-messaging:24.0.1'
+  implementation 'androidx.core:core-ktx:1.13.1'
+}

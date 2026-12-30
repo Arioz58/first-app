@@ -29,6 +29,7 @@ import {
   useCall,
 } from '../lib/callEngine';
 import { useThemeColors } from '../lib/theme';
+import { callScreenReady } from '../modules/nexa-calls';
 import { UserAvatar } from './UserAvatar';
 
 /**
@@ -204,6 +205,13 @@ export function CallOverlay() {
    * refuser. Sans effet sur iOS, qui n'a pas ce bouton.
    */
   const covering = !!call && !call.minimized;
+  useEffect(() => {
+    if (!covering) return;
+    // Android, décroché téléphone verrouillé : l'app était masquée jusqu'à ce que CET écran soit
+    // dessiné. ⚠️ Pas avant : on verrait la conversation ouverte en dessous.
+    const shown = setTimeout(callScreenReady, 150);
+    return () => clearTimeout(shown);
+  }, [covering, callId]);
   useEffect(() => {
     if (!covering) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {

@@ -41,6 +41,7 @@ import { VoiceMiniPlayer } from "../components/VoiceMiniPlayer";
 import { CallOverlay } from "../components/CallOverlay";
 import {
   acceptCall,
+  answeredFromSystem,
   callEnded,
   hangUp,
   isCallActive,
@@ -53,6 +54,7 @@ import {
 } from "../lib/callEngine";
 import { bindCallKit, setupCallKit } from "../lib/callKit";
 import { registerVoipPush } from "../lib/voipPush";
+import { bindSystemCalls } from "../modules/nexa-calls";
 import { ToastStack } from "../components/ToastStack";
 import { CallBanner } from "../components/CallBanner";
 import ChoicesSheet from "../components/ChoicesSheet";
@@ -309,6 +311,12 @@ const startSession = () => {
   migrateSessionAccessibility();
 
   registerVoipPush();
+
+  // Android : écran d'appel et sonnerie du téléphone (sans effet sur iOS).
+  bindSystemCalls({
+    onAnswer: answeredFromSystem,
+    onHangUp: () => hangUp(),
+  });
 
   setupCallKit().then((ok) => {
     // Trace explicite : sans elle, l'absence d'écran système est indiscernable d'un

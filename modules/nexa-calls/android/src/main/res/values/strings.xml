@@ -1,0 +1,9 @@
+<resources>
+  <string name="nexa_call_audio">Nexa audio call</string>
+  <string name="nexa_call_video">Nexa video call</string>
+  <string name="nexa_call_answer">Answer</string>
+  <string name="nexa_call_decline">Decline</string>
+  <string name="nexa_call_ongoing">Ongoing call</string>
+  <string name="nexa_call_channel_ring">Incoming calls</string>
+  <string name="nexa_call_channel_ongoing">Ongoing calls</string>
+</resources>

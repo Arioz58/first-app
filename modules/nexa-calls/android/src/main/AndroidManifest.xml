@@ -1,0 +1,42 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+
+  <application>
+    <!-- Priorité au-dessus de celle d'expo-notifications (-1) : Firebase ne remet un message
+         qu'à UN service. Le nôtre lui repasse tout ce qui n'est pas un appel. -->
+    <service android:name=".CallMessagingService" android:exported="false">
+      <intent-filter android:priority="1">
+        <action android:name="com.google.firebase.MESSAGING_EVENT" />
+      </intent-filter>
+    </service>
+
+    <!-- L'app elle-même (fusionné avec sa déclaration). Android décide AVANT son ouverture si elle
+         peut passer devant le verrouillage : le demander depuis son code arrive trop tard, elle
+         repartait aussitôt derrière. `CallWindow.attach` RETIRE ce droit s'il n'y a pas d'appel. -->
+    <activity
+      android:name="io.nexatalk.app.MainActivity"
+      android:showWhenLocked="true" />
+
+    <receiver android:name=".CallActionReceiver" android:exported="false" />
+
+    <activity
+      android:name=".RingActivity"
+      android:exported="false"
+      android:excludeFromRecents="true"
+      android:launchMode="singleInstance"
+      android:screenOrientation="portrait"
+      android:showWhenLocked="true"
+      android:taskAffinity=""
+      android:theme="@android:style/Theme.Material.NoActionBar"
+      android:turnScreenOn="true" />
+
+    <service
+      android:name=".OngoingCallService"
+      android:exported="false"
+      android:foregroundServiceType="microphone" />
+  </application>
+</manifest>

@@ -1,0 +1,9 @@
+<resources>
+  <string name="nexa_call_audio">Nexa sesli arama</string>
+  <string name="nexa_call_video">Nexa görüntülü arama</string>
+  <string name="nexa_call_answer">Yanıtla</string>
+  <string name="nexa_call_decline">Reddet</string>
+  <string name="nexa_call_ongoing">Devam eden arama</string>
+  <string name="nexa_call_channel_ring">Gelen aramalar</string>
+  <string name="nexa_call_channel_ongoing">Devam eden aramalar</string>
+</resources>
