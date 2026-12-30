@@ -37,6 +37,7 @@ import { isMissedCall, type CallInfo } from '../../lib/callHistory';
 import { ConversationSwipe } from '../../components/ConversationSwipe';
 import { SponsoredPinRow } from '../../components/SponsoredPinRow';
 import { useSponsoredPin } from '../../lib/sponsored';
+import { showChoices } from '../../lib/choices';
 
 const NEXA = '#1E40AF';
 
@@ -863,7 +864,7 @@ export default function ConversationsScreen() {
       apply(null);
       return;
     }
-    Alert.alert(t('details.mute'), undefined, [
+    showChoices(t('details.mute'), undefined, [
       { text: t('mute.8h'), onPress: () => apply(hoursFromNow(8)) },
       { text: t('mute.week'), onPress: () => apply(hoursFromNow(24 * 7)) },
       { text: t('mute.always'), onPress: () => apply(MUTE_FOREVER) },

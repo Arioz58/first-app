@@ -253,6 +253,7 @@
     "max_selection": "You can attach up to {{count}} media items.",
     "doc_preview_error": "This document can't be displayed here.",
     "download": "Download",
+    "download_error": "File download failed",
     "saved_to_gallery": "{{count}} item(s) saved to your gallery.",
     "library_permission": "Allow gallery access to save media.",
     "save_all_confirm": "Save {{count}} item(s) to your gallery?"

@@ -1,6 +1,6 @@
 import { Icon, type IconName } from './Icon';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Keyboard, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, BackHandler, Keyboard, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { RenderModeType, RtcSurfaceView } from 'react-native-agora';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 import * as Device from 'expo-device';
+import { StatusBar } from 'expo-status-bar';
 import {
   acceptCall,
   clearCall,
@@ -197,6 +198,21 @@ export function CallOverlay() {
     return () => clearTimeout(id);
   }, [status]);
 
+  /**
+   * Android : « retour » RÉDUIT l'appel, comme le chevron. Sans cela, il agissait sur l'écran caché
+   * derrière. Pendant qu'un appel entrant sonne, `minimizeCall` ne fait rien : il faut répondre ou
+   * refuser. Sans effet sur iOS, qui n'a pas ce bouton.
+   */
+  const covering = !!call && !call.minimized;
+  useEffect(() => {
+    if (!covering) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      minimizeCall();
+      return true;
+    });
+    return () => sub.remove();
+  }, [covering]);
+
   if (!call) return null;
 
   const incomingRinging = call.direction === 'incoming' && call.status === 'ringing';
@@ -297,6 +313,8 @@ export function CallOverlay() {
         justifyContent: 'space-between',
       }}
     >
+      {/* Vidéo = fond noir : heure et batterie en blanc. Sur iOS, rien ne change. */}
+      {Platform.OS === 'android' && onVideo && <StatusBar style="light" />}
       {showRemote && !CAN_RENDER_VIDEO && <SimulatorVideoFrame style={StyleSheet.absoluteFill} />}
       {showRemote && CAN_RENDER_VIDEO && (
         <RtcSurfaceView

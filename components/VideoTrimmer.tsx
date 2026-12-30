@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -23,6 +24,9 @@ const N_THUMBS = 8;
 const MIN_TRIM_MS = 1000; // durée minimale d'une sélection
 const HANDLE_W = 16;
 const TRACK_H = 56;
+// ⚠️ Android : glisser depuis le bord de l'écran, c'est « retour ». Poignées à 16 px du bord, vouloir
+// couper le début fermait l'éditeur et perdait la vidéo (29/12). iOS garde la barre pleine largeur.
+const EDGE = Platform.OS === "android" ? 44 : 16;
 
 function fmt(ms: number): string {
   const s = Math.max(0, Math.round(ms / 1000));
@@ -325,7 +329,7 @@ export function VideoTrimmer({
       </View>
 
       {/* Timeline */}
-      <View style={{ paddingBottom: insets.bottom + 20, paddingHorizontal: 16 }}>
+      <View style={{ paddingBottom: insets.bottom + 20, paddingHorizontal: EDGE }}>
         <View className="flex-row justify-between mb-2 px-1">
           <Text className="text-white/60 text-xs">{fmt(startLabel)}</Text>
           <Text className="text-white text-xs font-medium">

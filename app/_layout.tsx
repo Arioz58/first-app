@@ -2,10 +2,11 @@ import { Stack, useRouter, useSegments } from "expo-router";
 import * as Notifications from "expo-notifications";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useRef, useState } from "react";
-import { AppState, View } from "react-native";
+import { AppState, Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 // Fournit la position du clavier, mesurée nativement image par image, aux écrans qui
 // s'y adaptent (barre de saisie du chat).
+import { StatusBar } from "expo-status-bar";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { setSessionExpiredHandler } from "../lib/api";
@@ -54,6 +55,7 @@ import { bindCallKit, setupCallKit } from "../lib/callKit";
 import { registerVoipPush } from "../lib/voipPush";
 import { ToastStack } from "../components/ToastStack";
 import { CallBanner } from "../components/CallBanner";
+import ChoicesSheet from "../components/ChoicesSheet";
 import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context";
 import { showToast } from "../lib/toasts";
 import { getActiveConversation } from "../lib/unreadMessages";
@@ -606,6 +608,8 @@ export default function RootLayout() {
       }}
     >
     <KeyboardProvider>
+    {/* Android : sans ce réglage, l'heure et la batterie restent blanches, donc invisibles en clair. */}
+    {Platform.OS === "android" && <StatusBar style="auto" />}
     <View style={{ flex: 1 }}>
     {/* ⚠️ Hors du `Stack` : un vocal doit continuer d'être signalé quand on QUITTE la
         conversation où il joue — monté dans un écran, ce rappel disparaîtrait avec lui. */}
@@ -616,6 +620,8 @@ export default function RootLayout() {
     {/* ⚠️ Hors du `Stack`, pour la même raison : une alerte annonce ce qui se passe
         AILLEURS que sur l'écran courant, elle ne peut donc pas appartenir à un écran. */}
     <ToastStack />
+    {/* Menus de plus de trois choix sur Android (`lib/choices`). */}
+    {Platform.OS === "android" && <ChoicesSheet />}
     {/* Appel réduit : bandeau vert DANS LE FLUX, qui repousse l'application vers le bas. */}
     <CallBanner />
     {/*

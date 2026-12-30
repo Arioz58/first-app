@@ -1,10 +1,18 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
+import { Platform } from 'react-native';
 
 // Formats que WKWebView rend nativement. Le reste — bureautique surtout — n'est pas
 // garanti : l'icône de la carte annonce alors un téléchargement, et la visionneuse bascule
 // d'elle-même sur son écran de repli si le rendu échoue.
-const VIEWABLE_EXT = ['pdf', 'txt', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'heic'];
+//
+// ⚠️ Android : son composant web n'affiche pas les PDF, il les TÉLÉCHARGE dans le dossier public
+// « Téléchargements » sans rien demander, et la visionneuse attendait sans fin (29/12). On n'y
+// charge donc que ce qu'il sait afficher ; le reste passe directement à l'écran de repli.
+const VIEWABLE_EXT =
+  Platform.OS === 'android'
+    ? ['txt', 'png', 'jpg', 'jpeg', 'gif', 'webp']
+    : ['pdf', 'txt', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'heic'];
 
 /** Extension déduite du nom d'origine, à défaut de l'URL. */
 export const fileExtension = (fileName?: string | null, url?: string | null): string => {

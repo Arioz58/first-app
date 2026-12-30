@@ -253,6 +253,7 @@
     "max_selection": "En fazla {{count}} medya ekleyebilirsiniz.",
     "doc_preview_error": "Bu belge burada görüntülenemiyor.",
     "download": "İndir",
+    "download_error": "Dosya indirilemedi",
     "saved_to_gallery": "{{count}} medya galerinize kaydedildi.",
     "library_permission": "Medyaları kaydetmek için galeri erişimine izin verin.",
     "save_all_confirm": "{{count}} medya galerinize kaydedilsin mi?"

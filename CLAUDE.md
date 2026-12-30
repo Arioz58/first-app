@@ -813,6 +813,7 @@ Construction **par phases livrables**, toutes les règles de confidentialité **
 - Logs centralisés via AWS CloudWatch (en prod).
 - **Priorité features > finitions UI** — les polissages (tri, timestamps, animations) sont pour Mois 5/QA.
 - Médias : jamais stockés en BDD — uniquement URLs vers S3/CDN.
+- **Règles Android** (29/12, premier tour sur émulateur, détail en tête d'`android.md`) : plus de trois choix = `showChoices` (`lib/choices.ts`), jamais `Alert.alert` ; mesurer une vue à l'écran = `measureOnScreen` (`lib/measure.ts`) ; relever la position = `currentPosition` (`lib/location.ts`) ; tout `Modal` a un `onRequestClose` ; rien à faire glisser à moins de 40 px des bords gauche et droit (geste « retour »). ⚠️ `react-native-callkeep` n'est chargé que sur iOS : sur Android il empêchait les écrans de se charger. ⚠️ Toute modification native, même Android seulement, change l'empreinte iOS et coupe les `eas update` des builds installés.
 - **Backlog** : le fichier **`todo`** à la racine du repo mobile fait foi pour ce qui reste à faire (items barrés = livrés, avec un résumé de ce qui a été fait). Le tenir à jour en même temps que ce fichier.
 - **Android** : le fichier **`android.md`** à la racine recense tout ce qui n'a pas été vérifié sur Android ou y demande un travail à part (le dev se fait sur iOS). À compléter dès qu'une livraison laisse un écart entre les deux plateformes.
 

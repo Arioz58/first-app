@@ -1,10 +1,10 @@
 import { Icon } from './Icon';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Modal, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Platform, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
-import { saveDocument } from '../lib/documents';
+import { isViewableDocument, saveDocument } from '../lib/documents';
 import { formatFileSize } from '../lib/upload';
 
 const NEXA = '#1E40AF';
@@ -32,7 +32,8 @@ export function DocumentViewer({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  // Android : ne jamais donner au composant web un format qu'il téléchargerait (voir `VIEWABLE_EXT`).
+  const [failed, setFailed] = useState(Platform.OS === 'android' && !isViewableDocument(fileName, url));
   const [busy, setBusy] = useState(false);
 
   // ⚠️ Pas de <SafeAreaView> ici : dans un <Modal> natif, il mesure une fenêtre distincte
@@ -48,7 +49,7 @@ export function DocumentViewer({
     setBusy(true);
     const result = await saveDocument(url, fileName);
     setBusy(false);
-    if (!result) Alert.alert('', t('media.upload_error'));
+    if (!result) Alert.alert('', t('media.download_error'));
     else if (result === 'saved') Alert.alert('', t('media.downloaded', { count: 1 }));
   };
 

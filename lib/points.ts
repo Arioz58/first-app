@@ -1,5 +1,6 @@
 import * as Location from 'expo-location';
 import { apiRequest } from './api';
+import { currentPosition } from './location';
 
 /**
  * Nexa Points (Mois 5, 09/12/2026) : l'app AFFICHE, le serveur décide de tout
@@ -94,7 +95,7 @@ export const joinLeaderboard = async (): Promise<JoinOutcome> => {
     return { ok: false, reason: 'denied', canAskAgain: permission.canAskAgain };
   }
   try {
-    const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+    const { coords } = await currentPosition();
     const r = await apiRequest<{ cityName: string; countryCode: string; appliesFrom: 'now' | 'next_month' }>(
       '/points/leaderboard/join',
       { method: 'POST', body: { lat: coords.latitude, lon: coords.longitude } },

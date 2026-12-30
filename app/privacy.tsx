@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SWITCH_THUMB } from '../lib/layout';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BottomSheet from '../components/BottomSheet';
 import { UserAvatar } from '../components/UserAvatar';
@@ -273,6 +274,7 @@ export default function PrivacyScreen() {
               value={privacy.locationEnabled}
               onValueChange={(v) => patch({ locationEnabled: v })}
               trackColor={{ true: NEXA }}
+              thumbColor={SWITCH_THUMB}
             />
           </View>
           {privacy.locationEnabled && <Row field="privacyLocation" />}
@@ -291,6 +293,7 @@ export default function PrivacyScreen() {
               value={privacy.readReceipts}
               onValueChange={(v) => patch({ readReceipts: v })}
               trackColor={{ true: NEXA }}
+              thumbColor={SWITCH_THUMB}
             />
           </View>
 
@@ -312,6 +315,7 @@ export default function PrivacyScreen() {
                   setLeaderboardOptOut(!v).catch(() => setBoardOptOut(v));
                 }}
                 trackColor={{ true: NEXA }}
+                thumbColor={SWITCH_THUMB}
               />
             </View>
           )}

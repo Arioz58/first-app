@@ -11,6 +11,49 @@ Trois états sont utilisés :
 État du dossier natif au 1er août 2026 : `android/` date du **5 juin** et ne contient donc **aucun** des changements
 récents (icône de notification, contacts, audio, thème…). Tout test commence par `npx expo prebuild -p android`.
 
+## Premier passage sur émulateur (29/12/2026, Android 16, serveur local)
+
+**Lancer** : compilation sur le SSD (`/Volumes/SSDock/Mac/Android/nexa-build`, copie du projet, ~12 min la première fois),
+émulateur `nexa` (ne pas toucher à `cts-widget`, autre projet), `adb reverse tcp:8081 tcp:8081`, Metro habituel.
+
+Vu et bon : accueil, connexion, code, autorisations, les cinq onglets, liste, conversation (envoi, double coche, clavier,
+appui long, album, galerie, GIF, PDF, enregistrement vocal), détails, groupe et ses infos, contacts et répertoire,
+confidentialité, appareils connectés, édition du profil, langue, points et classement, sponsors, story texte et vidéo
+(rognage, publication, lecture), appel entrant audio et vidéo app ouverte (décroché, réduit, raccroché ; correspondant
+simulé par `~/tools/nexa-tests/call-demo.js`, donc voix et image reçues non vérifiées), mode sombre, icône.
+
+Corrigé (JavaScript, iOS inchangé sauf mention) :
+- [✓] **`react-native-callkeep` empêchait les écrans de se charger** (méthodes natives en double, refusées par la New
+  Architecture) : plus chargé sur Android (`lib/callKit.ts`).
+- [✓] **Menus de plus de trois choix** : l'alerte d'Android n'en montre que trois, « Annuler » disparaissait et on restait
+  coincé. → `showChoices` (`lib/choices.ts`). ⚠️ Ne plus utiliser `Alert.alert` au-delà de trois boutons.
+- [✓] **PDF** : le composant web d'Android les télécharge sans rien demander et l'app attendait sans fin → écran
+  « Télécharger » direct (`VIEWABLE_EXT`, `lib/documents.ts`). Message d'échec corrigé (iOS aussi : `media.download_error`).
+- [✓] **Position** refusée à tort sans la « précision Google » (`currentPosition`, `lib/location.ts`).
+- [✓] **Rognage** : tirer la poignée du début déclenchait « retour » et perdait la vidéo → marge de 44 (`VideoTrimmer`).
+  ⚠️ Rien à faire glisser à moins de 40 px des bords gauche et droit sur Android.
+- [✓] **Bouton retour** : réduit l'appel au lieu d'agir derrière lui ; ferme « Modifier le profil ». ⚠️ Tout `Modal` doit
+  avoir un `onRequestClose`.
+- [✓] Affichage : heure invisible (écrans clairs, story), bouton « + » coupé, barre d'onglets mauve, menu d'un message
+  décalé (`lib/measure.ts`), interrupteurs verts (`SWITCH_THUMB`).
+- [✓] Langue (iOS aussi) : le profil affichait la langue du compte et non celle de l'app, et la choisir ne faisait rien.
+
+Reste (LOT NATIF : change l'empreinte, donc à grouper avec le prochain build iOS) :
+- [ ] ⚠️ **Sans clé Google Maps, ouvrir une carte fait PLANTER l'app**. Bloquant.
+- [ ] Notifications (projet Firebase, FCM).
+- [ ] Écran d'appel système et sonnerie app fermée : corriger ou remplacer `react-native-callkeep` ; service nommé « Wazo ».
+- [ ] Autorisations à trier avant Google Play : `CALL_PHONE`, `READ_PHONE_STATE`, `SYSTEM_ALERT_WINDOW`, `WRITE_CONTACTS`…
+- [ ] Thème : trait noir sous les champs à bordure, curseur et boutons des alertes verts (couleurs par défaut de Google).
+- [ ] La barre d'onglets remonte au-dessus du clavier pendant une recherche.
+- [ ] Confort : ouvrir un PDF dans le lecteur du téléphone (`expo-intent-launcher`).
+Reste (JavaScript, mineur) :
+- [ ] Scanner QR : l'image de la caméra dépasse sous le cadre (`ratio="1:1"` et cadre fixe essayés : sans effet ou image noire).
+- [ ] Heure et batterie noires sur fond noir quand une feuille est ouverte (un `StatusBar` dans la feuille ne change rien).
+- [ ] Après un appel réduit, le titre de l'écran reste sous l'heure jusqu'au premier toucher.
+- [ ] Appel manqué pendant que l'onglet Appels est affiché : n'apparaît qu'en y revenant (à vérifier sur iOS aussi).
+À voir sur un VRAI téléphone : voix et vidéo réelles, notifications, caméra et scan d'un QR, connexion Nexa Web, position
+en arrière-plan, fluidité.
+
 ---
 
 ## 0. Avant de pouvoir tester quoi que ce soit
@@ -83,7 +126,7 @@ Le rendu iOS est validé sur iPhone. **Rien n'a été testé sur Android.**
 
 ## 4. Cartes (localisation, Mois 3)
 
-- [ ] **Clé API Google Maps obligatoire** : `react-native-maps` utilise Apple Maps sur iOS (aucune clé), mais **Google Maps sur Android**. Sans clé, la carte s'affiche **grise et vide** — l'app ne plante pas, ce qui rend le symptôme facile à mal interpréter. La clé se crée sur un compte Google Cloud (côté client), avec l'API « Maps SDK for Android » activée, puis se déclare dans `app.json` sous `android.config.googleMaps.apiKey`. ⚠️ Ne pas l'écrire en dur dans le dépôt : passer par une variable d'environnement EAS, la règle du projet valant aussi ici (cf. `GIPHY_API_KEY`, déjà commitée par erreur).
+- [ ] **Clé API Google Maps obligatoire** : `react-native-maps` utilise Apple Maps sur iOS (aucune clé), mais **Google Maps sur Android**. Sans clé, l'app **PLANTE** à l'ouverture de la carte (constaté le 29/12). La clé se crée sur un compte Google Cloud (côté client), avec l'API « Maps SDK for Android » activée, puis se déclare dans `app.json` sous `android.config.googleMaps.apiKey`. ⚠️ Ne pas l'écrire en dur dans le dépôt : passer par une variable d'environnement EAS, la règle du projet valant aussi ici (cf. `GIPHY_API_KEY`, déjà commitée par erreur).
 - [ ] Restreindre la clé côté Google Cloud (empreinte SHA-1 du certificat de release + nom de paquet), sinon elle est utilisable par n'importe qui une fois l'APK distribué.
 - [?] Vérifier le rendu de l'aperçu de position dans une bulle : sur Android, une `MapView` non interactive dans une liste peut être coûteuse — `liteMode` existe précisément pour ce cas et n'a pas d'équivalent iOS.
 - [?] **Flou dégradé posé SUR la carte** (bande d'infos de l'aperçu de position) : `expo-blur` y utilise `dimezisBlurView`, dont le rendu au-dessus d'une **vue native** comme une carte n'est pas garanti — il peut ne rien flouter, voire afficher un rectangle opaque. Si c'est le cas, replier sur un dégradé translucide (`LinearGradient` du transparent vers la couleur de fond), visuellement proche et sans coût.

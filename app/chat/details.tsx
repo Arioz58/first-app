@@ -31,6 +31,7 @@ import {
   resolveBubbleColor,
 } from '../../lib/bubbleColors';
 import type { ChatWallpaper } from '../../lib/chatWallpapers';
+import { showChoices } from '../../lib/choices';
 import {
   getChatWallpaper,
   getConversationCustomization,
@@ -305,7 +306,7 @@ export default function ConversationDetailsScreen() {
   };
   const muteMenu = () => {
     const h = (hours: number) => new Date(Date.now() + hours * 3600 * 1000);
-    Alert.alert(t('details.mute'), undefined, [
+    showChoices(t('details.mute'), undefined, [
       { text: t('mute.8h'), onPress: () => applyMute(h(8)) },
       { text: t('mute.week'), onPress: () => applyMute(h(24 * 7)) },
       { text: t('mute.always'), onPress: () => applyMute(MUTE_FOREVER) },
@@ -335,7 +336,7 @@ export default function ConversationDetailsScreen() {
   };
   const ephemeralMenu = () => {
     const DAY = 24 * 3600;
-    Alert.alert(t('details.ephemeral'), undefined, [
+    showChoices(t('details.ephemeral'), undefined, [
       { text: t('ephemeral.24h'), onPress: () => applyEphemeral(DAY) },
       { text: t('ephemeral.7d'), onPress: () => applyEphemeral(7 * DAY) },
       { text: t('ephemeral.30d'), onPress: () => applyEphemeral(30 * DAY) },
@@ -411,7 +412,7 @@ export default function ConversationDetailsScreen() {
       .catch((e: any) => Alert.alert(t('error'), e.message));
   const openReport = () => {
     const cats = ['spam', 'impersonation', 'inappropriate', 'other'];
-    Alert.alert(t('moderation.report_category'), '', [
+    showChoices(t('moderation.report_category'), '', [
       ...cats.map((c) => ({ text: t(`moderation.${c}`), onPress: () => sendReport(c) })),
       { text: t('cancel'), style: 'cancel' as const },
     ]);

@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import { apiRequest } from './api';
 import { getSocket } from './socket';
 import { getLiveShares, setLiveShares } from './storage';
+import { currentPosition } from './location';
 
 /** Durées proposées, en secondes. Le serveur les borne de son côté. */
 export const LIVE_DURATIONS = [15 * 60, 60 * 60, 8 * 60 * 60] as const;
@@ -221,9 +222,7 @@ export const startLiveShare = async (
   }
   const background = await Location.requestBackgroundPermissionsAsync().catch(() => null);
 
-  const position = await Location.getCurrentPositionAsync({
-    accuracy: Location.Accuracy.Balanced,
-  });
+  const position = await currentPosition();
 
   shares = { ...shares, [conversationId]: Date.now() + durationSec * 1000 };
   // ⚠️ Attendu : `publish` relit la liste depuis le disque (la tâche de fond n'a que ça).

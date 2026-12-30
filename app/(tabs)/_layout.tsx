@@ -1,6 +1,8 @@
 import { Badge, Icon, Label, NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useTranslation } from 'react-i18next';
+import { Platform } from 'react-native';
 import { usePendingFriendRequests } from '../../lib/friendRequests';
+import { useThemeColors } from '../../lib/theme';
 import { useUnreadMessages } from '../../lib/unreadMessages';
 import '../../lib/i18n';
 
@@ -21,9 +23,21 @@ export default function TabLayout() {
   const { t } = useTranslation();
   const pendingRequests = usePendingFriendRequests();
   const unreadMessages = useUnreadMessages();
+  const c = useThemeColors();
+  // ⚠️ Android seulement : sans ces couleurs, la barre prend le mauve par défaut de Material. Sur
+  // iOS, un `backgroundColor` remplacerait le verre de la barre système.
+  const androidColors =
+    Platform.OS === 'android'
+      ? {
+          backgroundColor: c.canvas,
+          indicatorColor: c.line,
+          iconColor: { default: c.muted, selected: c.nexa },
+          rippleColor: c.line,
+        }
+      : {};
 
   return (
-    <NativeTabs tintColor="#1E40AF">
+    <NativeTabs tintColor={Platform.OS === 'android' ? c.nexa : '#1E40AF'} {...androidColors}>
       <NativeTabs.Trigger name="index">
         <Label>{t('tabs.messages')}</Label>
         <Icon src={TAB_ICONS.chat} />

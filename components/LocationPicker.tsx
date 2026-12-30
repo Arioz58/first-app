@@ -9,6 +9,7 @@ import { ROUND } from '../lib/radius';
 import { useThemeColors } from '../lib/theme';
 import { ProgressiveBlur } from './ProgressiveBlur';
 import { Icon } from './Icon';
+import { currentPosition } from '../lib/location';
 
 const NEXA = '#1E40AF';
 // Fenêtre d'environ 500 m de côté : assez serré pour situer une rue, assez large pour se
@@ -59,9 +60,7 @@ export function LocationPicker({
           if (!cancelled) setDenied(true);
           return;
         }
-        const position = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
-        });
+        const position = await currentPosition();
         if (cancelled) return;
         const next = {
           latitude: position.coords.latitude,

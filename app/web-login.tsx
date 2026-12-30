@@ -8,6 +8,7 @@ import QrScanner, { type ScanOrigin } from '../components/QrScanner';
 import { apiRequest } from '../lib/api';
 import { ROUND } from '../lib/radius';
 import { useThemeColors } from '../lib/theme';
+import { measureOnScreen } from '../lib/measure';
 
 const NEXA = '#1E40AF';
 
@@ -36,7 +37,7 @@ export default function WebLoginScreen() {
   const scanBtnRef = useRef<View>(null);
 
   const openScanner = () => {
-    scanBtnRef.current?.measureInWindow?.((x, y, w, h) => setOrigin({ x, y, w, h }));
+    measureOnScreen(scanBtnRef.current, (x, y, w, h) => setOrigin({ x, y, w, h }));
     setScanning(true);
   };
   const [pending, setPending] = useState<{ token: string; peek: Peek } | null>(null);

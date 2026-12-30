@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Image, Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Platform, Pressable, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -49,6 +49,8 @@ export default function SponsoredStory() {
 
   return (
     <Pressable className="flex-1 bg-black" onPress={() => router.back()}>
+      {/* Android : sombre sur l'image, l'heure y était illisible (masquée aussi dans les stories). */}
+      {Platform.OS === 'android' && <StatusBar hidden />}
       <Image source={{ uri: pin.imageUrl }} blurRadius={30} style={{ position: 'absolute', inset: 0, opacity: 0.6 }} resizeMode="cover" />
       <Image source={{ uri: pin.imageUrl }} style={{ position: 'absolute', inset: 0 }} resizeMode="contain" />
 

@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { initialWindowMetrics } from 'react-native-safe-area-context';
 
 /**
  * Valeurs de mise en page partagées.
@@ -26,7 +27,13 @@ import { Platform } from 'react-native';
  * ⚠️ Généreux plutôt que juste : en réserver trop n'ajoute qu'un peu de vide en fin de liste,
  * en réserver trop peu rend un élément inatteignable.
  */
-export const TAB_BAR_CLEARANCE = 96;
+export const TAB_BAR_CLEARANCE =
+  Platform.OS === 'android'
+    ? // Android (29/12) : barre Material OPAQUE de 80 dp, posée au-dessus de la barre de navigation
+      // du téléphone (24 dp en gestes, 48 avec les trois boutons), sous laquelle le contenu passe
+      // aussi. 96 y coupait le bouton « + » de l'onglet Discussion.
+      80 + (initialWindowMetrics?.insets.bottom ?? 24) + 16
+    : 96;
 
 /**
  * Défilement SOUS un en-tête flottant (en-tête en verre de l'onglet Actus, 12/12/2026).
@@ -46,3 +53,6 @@ export const underHeaderScroll = (top: number, bottom = 0) =>
         contentContainerStyle: { paddingBottom: bottom },
       }
     : { contentContainerStyle: { paddingTop: top, paddingBottom: bottom } };
+
+/** Rond des interrupteurs : Android le peint en vert par défaut, iOS en blanc. */
+export const SWITCH_THUMB = Platform.OS === 'android' ? '#FFFFFF' : undefined;

@@ -19,6 +19,7 @@ import {
   type CallGroup,
   type CallItem,
 } from '../../lib/callHistory';
+import { TAB_BAR_CLEARANCE } from '../../lib/layout';
 import { useThemeColors } from '../../lib/theme';
 
 /**
@@ -206,7 +207,7 @@ export default function CallsScreen() {
           )}
           // La tab bar native flotte au-dessus du contenu : sans cette marge, le dernier
           // appel se retrouve dessous.
-          contentContainerStyle={{ paddingBottom: 96 }}
+          contentContainerStyle={{ paddingBottom: TAB_BAR_CLEARANCE }}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}

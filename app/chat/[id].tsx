@@ -122,6 +122,8 @@ import { useHeaderStyle, setHeaderStyle, HEADER_STYLES } from '../../lib/headerS
 import ChatWallpaperPicker from '../../components/ChatWallpaperPicker';
 import { UserAvatar } from '../../components/UserAvatar';
 import { BubbleGestureContext } from '../../lib/bubbleGesture';
+import { measureOnScreen } from '../../lib/measure';
+import { showChoices } from '../../lib/choices';
 import { MessageText } from '../../components/MessageText';
 import { LinkPreviewCard, type LinkPreview } from '../../components/LinkPreviewCard';
 import { QuotedMessage, quoteSummary, type Quote } from '../../components/QuotedMessage';
@@ -679,7 +681,7 @@ function MessageEnter({
    * geste doit vivre dans RNGH.
    */
   const fire = useCallback(() => {
-    bubbleRef.current?.measureInWindow?.((x, y, width, height) =>
+    measureOnScreen(bubbleRef.current, (x, y, width, height) =>
       onLongPress?.({ x, y, width, height }),
     );
   }, [onLongPress]);
@@ -3688,7 +3690,7 @@ export default function ChatScreen() {
    * n'est pas anodin, autant que ce soit un choix conscient.
    */
   const askLiveDuration = () => {
-    Alert.alert(t('live.action'), t('live.duration_question'), [
+    showChoices(t('live.action'), t('live.duration_question'), [
       ...LIVE_DURATIONS.map((seconds) => ({
         text: t(`live.duration_${seconds}`),
         onPress: async () => {
@@ -3815,7 +3817,7 @@ export default function ChatScreen() {
   };
   const muteMenu = () => {
     const h = (hours: number) => new Date(Date.now() + hours * 3600 * 1000);
-    Alert.alert(t('details.mute'), undefined, [
+    showChoices(t('details.mute'), undefined, [
       { text: t('mute.8h'), onPress: () => applyMute(h(8)) },
       { text: t('mute.week'), onPress: () => applyMute(h(24 * 7)) },
       { text: t('mute.always'), onPress: () => applyMute(MUTE_FOREVER) },
@@ -3833,7 +3835,7 @@ export default function ChatScreen() {
   };
   const ephemeralMenu = () => {
     const DAY = 24 * 3600;
-    Alert.alert(t('details.ephemeral'), undefined, [
+    showChoices(t('details.ephemeral'), undefined, [
       { text: t('ephemeral.24h'), onPress: () => applyEphemeral(DAY) },
       { text: t('ephemeral.7d'), onPress: () => applyEphemeral(7 * DAY) },
       { text: t('ephemeral.30d'), onPress: () => applyEphemeral(30 * DAY) },
@@ -4602,7 +4604,7 @@ export default function ChatScreen() {
   const openReport = () => {
     if (!otherUserId) return;
     const cats = ['spam', 'impersonation', 'inappropriate', 'other'];
-    Alert.alert(t('moderation.report_category'), '', [
+    showChoices(t('moderation.report_category'), '', [
       ...cats.map((c) => ({
         text: t(`moderation.${c}`),
         onPress: () =>
@@ -4651,7 +4653,7 @@ export default function ChatScreen() {
 
   const openMenu = () => {
     const direct = convType === 'direct' && !!otherUserId && !peerDeleted;
-    Alert.alert(displayName, undefined, [
+    showChoices(displayName, undefined, [
       {
         text: t('details.search'),
         onPress: () =>
@@ -4664,7 +4666,7 @@ export default function ChatScreen() {
       {
         text: t('header_style.title'),
         onPress: () =>
-          Alert.alert(t('header_style.title'), undefined, [
+          showChoices(t('header_style.title'), undefined, [
             ...HEADER_STYLES.map((v) => ({
               // La variante active est cochée : sans repère, on ne sait plus laquelle on
               // regarde après deux ou trois essais.

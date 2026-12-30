@@ -1,9 +1,9 @@
 import { Platform } from 'react-native';
 import * as Device from 'expo-device';
-import RNCallKeep from 'react-native-callkeep';
+import type CallKeep from 'react-native-callkeep';
 
 /**
- * L'écran d'appel du SYSTÈME (CallKit sur iOS, ConnectionService sur Android).
+ * L'écran d'appel du SYSTÈME (CallKit, iOS seulement pour l'instant — voir `RNCallKeep`).
  *
  * Demande du client (22/09) : « quand on appelle quelqu'un qui a le téléphone verrouillé,
  * que ça s'affiche comme un appel normal provenant de Nexa, exactement comme WhatsApp ».
@@ -36,6 +36,16 @@ type Handlers = {
   onAudioSessionActivated: () => void;
 };
 
+/**
+ * ⚠️ JAMAIS chargé sur Android (29/12) : le module y déclare deux méthodes natives du même nom
+ * (`displayIncomingCall`, `startCall`), ce que la New Architecture refuse. Le seul `import`
+ * levait une exception, et tous les écrans qui en dépendent disparaissaient. Android garde donc
+ * l'écran d'appel de l'application ; l'écran système y demande un travail natif (`android.md`).
+ */
+const RNCallKeep: typeof CallKeep | null =
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  Platform.OS === 'ios' ? require('react-native-callkeep').default : null;
+
 let handlers: Handlers | null = null;
 let ready = false;
 /** L'appel actuellement connu du système, pour ne jamais en clore un autre. */
@@ -52,6 +62,7 @@ let endingOurselves = false;
  */
 export const setupCallKit = async (): Promise<boolean> => {
   if (ready) return true;
+  if (!RNCallKeep) return false;
   /**
    * ⚠️ APPAREIL RÉEL UNIQUEMENT. Le simulateur n'a pas de téléphonie : CallKit y accepte
    * `setup` et `displayIncomingCall` sans broncher, n'affiche rien, puis émet un `endCall`
@@ -105,6 +116,7 @@ export const setupCallKit = async (): Promise<boolean> => {
 /** Les actions déclenchées depuis l'écran système reviennent ici. */
 export const bindCallKit = (h: Handlers) => {
   handlers = h;
+  if (!RNCallKeep) return;
   RNCallKeep.addEventListener('answerCall', ({ callUUID }) => {
     console.log('[callkit] décroché depuis l\'écran système, uuid =', callUUID);
     currentUuid = callUUID ?? currentUuid;
@@ -152,7 +164,7 @@ export const bindCallKit = (h: Handlers) => {
  * propre sonnerie en plus, sans quoi on entendrait les deux superposées.
  */
 export const displayIncomingCall = (callId: string, callerName: string, video = false) => {
-  if (!ready) return false;
+  if (!ready || !RNCallKeep) return false;
   try {
     currentUuid = callId;
     // `video` : le système l'annonce comme un appel vidéo (« Appel vidéo Nexa »).
@@ -165,7 +177,7 @@ export const displayIncomingCall = (callId: string, callerName: string, video = 
 
 /** Un appel sortant, pour qu'il apparaisse dans l'historique téléphonique du système. */
 export const startOutgoingCall = (callId: string, calleeName: string, video = false) => {
-  if (!ready) return;
+  if (!ready || !RNCallKeep) return;
   try {
     currentUuid = callId;
     RNCallKeep.startCall(callId, calleeName, calleeName, 'generic', video);
@@ -186,7 +198,7 @@ export const startOutgoingCall = (callId: string, calleeName: string, video = fa
  * Renvoie `false` si le système n'a pas cet appel : l'appelant décroche alors lui-même.
  */
 export const answerNativeCall = (callId: string) => {
-  if (!ready || !currentUuid || currentUuid.toLowerCase() !== callId.toLowerCase()) return false;
+  if (!ready || !RNCallKeep || !currentUuid || currentUuid.toLowerCase() !== callId.toLowerCase()) return false;
   try {
     RNCallKeep.answerIncomingCall(currentUuid);
     return true;
@@ -197,7 +209,7 @@ export const answerNativeCall = (callId: string) => {
 
 /** Le correspondant a décroché : le système passe l'appel en « en cours ». */
 export const reportConnected = (callId: string) => {
-  if (!ready) return;
+  if (!ready || !RNCallKeep) return;
   try {
     RNCallKeep.setCurrentCallActive(callId);
   } catch {
@@ -217,7 +229,7 @@ export const reportConnected = (callId: string) => {
  * qu'on raccroche).
  */
 export const endNativeCall = (callId?: string) => {
-  if (!ready) return;
+  if (!ready || !RNCallKeep) return;
   const uuid = callId ?? currentUuid;
   if (!uuid) return;
   try {
@@ -234,7 +246,7 @@ export const endNativeCall = (callId?: string) => {
  * ⚠️ Sans cela, l'historique téléphonique d'iOS garderait un « appel audio ».
  */
 export const setNativeVideo = (callId: string, name: string) => {
-  if (!ready || Platform.OS !== 'ios') return;
+  if (!ready || !RNCallKeep) return;
   try {
     RNCallKeep.updateDisplay(callId, name, name, { hasVideo: true });
   } catch {
@@ -244,7 +256,7 @@ export const setNativeVideo = (callId: string, name: string) => {
 
 /** Reflète dans l'écran système la sourdine décidée dans l'application, et inversement. */
 export const setNativeMuted = (callId: string, muted: boolean) => {
-  if (!ready || Platform.OS !== 'ios') return;
+  if (!ready || !RNCallKeep) return;
   try {
     RNCallKeep.setMutedCall(callId, muted);
   } catch {

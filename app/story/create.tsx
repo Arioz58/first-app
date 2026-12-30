@@ -3,6 +3,7 @@ import { permissionDeniedAlert } from '../../lib/permissionAlert';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -763,6 +764,8 @@ export default function CreateStoryScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-black">
+      {/* Fond noir : heure et batterie en blanc. Sur iOS, rien ne change. */}
+      {Platform.OS === 'android' && <StatusBar style="light" />}
       <View className="flex-row items-center px-4 py-3">
         <TouchableOpacity onPress={() => router.back()} className="mr-3">
           <Icon name="arrow-back" size={24} color="white" />

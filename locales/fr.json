@@ -253,6 +253,7 @@
     "max_selection": "Vous pouvez joindre {{count}} médias au maximum.",
     "doc_preview_error": "Ce document ne peut pas être affiché ici.",
     "download": "Télécharger",
+    "download_error": "Échec du téléchargement du fichier",
     "saved_to_gallery": "{{count}} média(s) enregistré(s) dans votre galerie.",
     "library_permission": "Autorisez l'accès à la galerie pour enregistrer les médias.",
     "save_all_confirm": "Enregistrer {{count}} média(s) dans votre galerie ?"

@@ -27,6 +27,7 @@ import { toUploadableImage } from '../../lib/upload';
 import { apiRequest } from '../../lib/api';
 import { ROUND } from '../../lib/radius';
 import { getUserId } from '../../lib/storage';
+import { showChoices } from '../../lib/choices';
 
 const NEXA = '#1E40AF';
 const MUTE_FOREVER = new Date('2999-12-31T00:00:00Z');
@@ -231,7 +232,7 @@ export default function GroupDetailsScreen() {
     if (isAdmin || (canManage && target.role !== 'admin'))
       options.push({ text: t('group.remove'), style: 'destructive', onPress: () => removeMember(target) });
     options.push({ text: t('cancel'), style: 'cancel' });
-    Alert.alert(target.user.name, undefined, options);
+    showChoices(target.user.name, undefined, options);
   };
 
   // --- Éphémères / Mute / Paramètre ---
@@ -242,7 +243,7 @@ export default function GroupDetailsScreen() {
   };
   const ephemeralMenu = () => {
     const DAY = 24 * 3600;
-    Alert.alert(t('details.ephemeral'), undefined, [
+    showChoices(t('details.ephemeral'), undefined, [
       { text: t('ephemeral.24h'), onPress: () => applyEphemeral(DAY) },
       { text: t('ephemeral.7d'), onPress: () => applyEphemeral(7 * DAY) },
       { text: t('ephemeral.30d'), onPress: () => applyEphemeral(30 * DAY) },
@@ -269,7 +270,7 @@ export default function GroupDetailsScreen() {
   };
   const muteMenu = () => {
     const h = (hours: number) => new Date(Date.now() + hours * 3600 * 1000);
-    Alert.alert(t('details.mute'), undefined, [
+    showChoices(t('details.mute'), undefined, [
       { text: t('mute.8h'), onPress: () => applyMute(h(8)) },
       { text: t('mute.week'), onPress: () => applyMute(h(24 * 7)) },
       { text: t('mute.always'), onPress: () => applyMute(MUTE_FOREVER) },

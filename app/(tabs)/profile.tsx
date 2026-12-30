@@ -35,7 +35,7 @@ import { MyPointsSheet } from '../../components/PointsSheets';
 import { apiRequest } from '../../lib/api';
 import { signOut } from '../../lib/signOut';
 import { ROUND } from '../../lib/radius';
-import { TAB_BAR_CLEARANCE } from '../../lib/layout';
+import { SWITCH_THUMB, TAB_BAR_CLEARANCE } from '../../lib/layout';
 import { setSoundsEnabled, useSoundsEnabled } from '../../lib/sounds';
 import {
   NOTIFICATION_SOUNDS,
@@ -54,6 +54,7 @@ import {
   type ProfileLocation,
 } from '../../lib/location';
 import { getThemePref, setThemePref, useThemeColors, type ThemePref } from '../../lib/theme';
+import { measureOnScreen } from '../../lib/measure';
 
 /**
  * Version affichée, suivie du début de l'identifiant de la MISE À JOUR à distance en service
@@ -152,6 +153,7 @@ function SettingRow({
           value={toggle.value}
           onValueChange={toggle.onChange}
           trackColor={{ true: c.nexa }}
+          thumbColor={SWITCH_THUMB}
         />
       ) : (
         <>
@@ -173,7 +175,7 @@ const SOUND_SHEET_HEIGHT = Math.round(Dimensions.get('window').height * 0.75);
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const c = useThemeColors();
   const [user, setUser] = useState<User | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -367,7 +369,7 @@ export default function ProfileScreen() {
       handleChangePhoto();
       return;
     }
-    avatarRef.current?.measureInWindow((x, y, size) => setPhotoOrigin({ x, y, size }));
+    measureOnScreen(avatarRef.current, (x, y, size) => setPhotoOrigin({ x, y, size }));
   };
 
   const openEditModal = () => {
@@ -396,7 +398,9 @@ export default function ProfileScreen() {
 
   const selectLanguage = async (code: string) => {
     setLangVisible(false);
-    if (code === user?.language) return;
+    // La langue AFFICHÉE peut différer de celle du compte (nouveau téléphone dans une autre langue) :
+    // ne comparer qu'au compte rendait le choix sans effet.
+    if (code === i18n.language && code === user?.language) return;
     await setAppLanguage(code);
     setUser((u) => (u ? { ...u, language: code } : u));
     apiRequest('/users/me', { method: 'PATCH', body: { language: code } }).catch(() => {});
@@ -466,7 +470,7 @@ export default function ProfileScreen() {
     );
   }
 
-  const currentLang = SUPPORTED_LANGUAGES.find((l) => l.code === user?.language);
+  const currentLang = SUPPORTED_LANGUAGES.find((l) => l.code === i18n.language);
   const themeLabel =
     themePref === 'light' ? t('theme.light') : themePref === 'dark' ? t('theme.dark') : t('theme.system');
   // Lien deep link avec le scheme de l'app (nexa://user/<id> en build) →
@@ -668,7 +672,7 @@ export default function ProfileScreen() {
       />
 
       {/* Modal édition (nom + bio) */}
-      <Modal visible={editModal} transparent animationType="fade">
+      <Modal visible={editModal} transparent animationType="fade" onRequestClose={() => setEditModal(false)}>
         <Pressable className="flex-1 justify-center items-center bg-black/40 px-8" onPress={() => setEditModal(false)}>
           <Pressable style={ROUND.bubble} className="w-full bg-white dark:bg-zinc-900 p-5" onPress={() => Keyboard.dismiss()}>
             <Text className="text-xl font-bold text-gray-900 dark:text-zinc-100 mb-3">{t('edit_profile')}</Text>
@@ -714,7 +718,7 @@ export default function ProfileScreen() {
       <BottomSheet visible={langVisible} onClose={() => setLangVisible(false)}>
         <Text className="text-xl font-bold text-gray-900 dark:text-zinc-100 px-5 pt-1 pb-2">{t('language')}</Text>
         {SUPPORTED_LANGUAGES.map((l) => {
-          const active = l.code === user?.language;
+          const active = l.code === i18n.language;
           return (
             <TouchableOpacity key={l.code} className="flex-row items-center px-5 py-4" onPress={() => selectLanguage(l.code)}>
               <Text className="text-3xl mr-3">{l.flag}</Text>

@@ -11,6 +11,7 @@ import { FriendsPanel } from '../../components/FriendsPanel';
 import QrScanner, { ScanOrigin } from '../../components/QrScanner';
 import { usePendingFriendRequests } from '../../lib/friendRequests';
 import { consumeContactsSegment } from '../../lib/tabsNav';
+import { measureOnScreen } from '../../lib/measure';
 
 export default function SearchScreen() {
   const router = useRouter();
@@ -24,7 +25,7 @@ export default function SearchScreen() {
 
   // Le bouton scan est dans le header (pas dans un Modal) → ouverture directe.
   const openScan = () => {
-    scanBtnRef.current?.measureInWindow((x, y, w, h) => {
+    measureOnScreen(scanBtnRef.current, (x, y, w, h) => {
       setScanOrigin({ x, y, w, h });
       setScanOpen(true);
     });

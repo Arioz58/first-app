@@ -2,6 +2,28 @@ import * as Location from 'expo-location';
 import { Linking, Platform } from 'react-native';
 import { apiRequest } from './api';
 
+/**
+ * Un relevé de position.
+ *
+ * ⚠️ Android : par défaut, une fenêtre de Google propose d'activer la « précision de la position »,
+ * et la refuser fait ÉCHOUER le relevé, alors que l'autorisation est donnée : l'app annonçait à
+ * tort qu'elle n'avait pas accès à la position (29/12). On ne l'ouvre donc que si la position du
+ * téléphone est éteinte. ⚠️ Sans cette précision, il ne reste que le GPS : `Balanced` attendrait
+ * indéfiniment la position par le réseau, d'où `High`. Rien ne change sur iOS.
+ */
+export const currentPosition = async () => {
+  let accuracy = Location.Accuracy.Balanced;
+  let mayShowUserSettingsDialog = true;
+  if (Platform.OS === 'android') {
+    const status = await Location.getProviderStatusAsync().catch(() => null);
+    if (status?.locationServicesEnabled) {
+      mayShowUserSettingsDialog = false;
+      if (!status.networkAvailable) accuracy = Location.Accuracy.High;
+    }
+  }
+  return Location.getCurrentPositionAsync({ accuracy, mayShowUserSettingsDialog });
+};
+
 export type ProfileLocation = {
   city: string;
   country: string | null;
@@ -43,9 +65,7 @@ export const detectAndSaveCity = async (): Promise<LocateOutcome> => {
 
   try {
     // `Balanced` suffit largement pour une ville, et évite de solliciter le GPS.
-    const position = await Location.getCurrentPositionAsync({
-      accuracy: Location.Accuracy.Balanced,
-    });
+    const position = await currentPosition();
     const [place] = await Location.reverseGeocodeAsync(position.coords);
 
     // Selon les pays, la ville remonte dans `city`, `subregion` ou `region`.
