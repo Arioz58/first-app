@@ -6,4 +6,8 @@
   <string name="nexa_call_ongoing">Ongoing call</string>
   <string name="nexa_call_channel_ring">Incoming calls</string>
   <string name="nexa_call_channel_ongoing">Ongoing calls</string>
+  <string name="nexa_msg_reply">Reply</string>
+  <string name="nexa_msg_placeholder">Message</string>
+  <string name="nexa_msg_me">You</string>
+  <string name="nexa_msg_channel">Messages</string>
 </resources>

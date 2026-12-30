@@ -9,6 +9,7 @@ import { clearTokens, getRefreshToken, wipeLocalSettings } from './storage';
 import { clearToasts } from './toasts';
 import { setUnreadCounts } from './unreadMessages';
 import { unregisterVoipPush } from './voipPush';
+import { clearAllMessageNotifications } from '../modules/nexa-calls';
 
 /**
  * Déconnexion. `everywhere` = « Déconnecter tous mes appareils » (téléphone perdu ou volé).
@@ -63,6 +64,8 @@ const forgetLocalAccount = async () => {
   await stopAllLiveShares();
   // Les non-lus du compte quitté ne doivent pas rester sur l'icône de l'app.
   setUnreadCounts({});
+  // Android : ni ses notifications, ni ses conversations en raccourci sur l'icône.
+  clearAllMessageNotifications();
   // Ni ses bandeaux d'alerte à l'écran, qui mèneraient à des conversations
   // devenues inaccessibles.
   clearToasts();

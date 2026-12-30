@@ -3,7 +3,10 @@ import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 
 /**
- * Accusé de RÉCEPTION depuis l'arrière-plan, côté Android.
+ * Accusé de RÉCEPTION depuis l'arrière-plan, pour les pushes SILENCIEUX d'iOS.
+ *
+ * Android ne passe plus par ici depuis le 30/12 : cette tâche n'y était réveillée ni par une
+ * notification affichée, ni app fermée. C'est `modules/nexa-calls` (`MessageNotifier.kt`) qui répond.
  *
  * ⚠️ L'app ferme son socket dès qu'elle passe en arrière-plan — c'est ce qui permet aux
  * notifications d'exister (le serveur ne pousse qu'aux utilisateurs qu'il croit hors
@@ -60,9 +63,7 @@ TaskManager.defineTask(TASK, async ({ data, error }) => {
 });
 
 /**
- * Enregistrée sur LES DEUX plateformes.
- *
- * Sur iOS elle ne double pas l'extension, elle couvre ce que l'extension ne peut pas
+ * iOS uniquement. Elle ne double pas l'extension, elle couvre ce que l'extension ne peut pas
  * atteindre : les pushes SILENCIEUX, envoyés aux conversations en sourdine ou en attente
  * d'acceptation. L'extension ne s'exécute que pour les notifications destinées à être
  * affichées — donc jamais pour celles-là.
@@ -71,7 +72,7 @@ TaskManager.defineTask(TASK, async ({ data, error }) => {
  * réveille pas l'app pour un push silencieux.
  */
 export const registerDeliveryReceiptTask = async () => {
-  if (Platform.OS === 'web') return;
+  if (Platform.OS !== 'ios') return;
   try {
     await Notifications.registerTaskAsync(TASK);
   } catch {

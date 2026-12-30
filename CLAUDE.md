@@ -881,6 +881,18 @@ Module natif local `modules/nexa-calls` (Kotlin), à la place de `react-native-c
 - **Micro pas encore autorisé** : on décroche d'abord, on demande ensuite (`askMicAfterAnswer`) ; téléphone verrouillé, Android réclame alors son code.
 - Essais : `~/tools/nexa-tests/call-demo.js` (l'appelant ne rejoint jamais la voix : l'app raccroche seule à 30 s, c'est normal).
 
+## Notifications sur Android (30 déc. 2026)
+
+Affichées par NOTRE code (`MessageNotifier.kt`, même module `modules/nexa-calls`), jamais par le système. iOS inchangé.
+
+- ⚠️ **Données seules vers Android** (`androidMessage`, `src/lib/push.ts`) : avec un `title`, le système affiche lui-même la notification app fermée sans réveiller l'app → une seule coche chez l'expéditeur, ni vibration ni « Répondre ». Une version de l'app d'avant le 30/12 n'affiche donc plus rien.
+- **Accusé de réception** envoyé en natif avec le jeton signé, sourdine comprise (`type: receipt`). `lib/deliveryReceipt.ts` ne sert plus qu'à iOS.
+- ⚠️ **Canaux `msg_<son>`** : son ET vibration sont figés à la création d'un canal. Changer l'un des deux = nouveau nom de canal.
+- **« Répondre »** : `ReplyService` démarre le JavaScript sans interface → tâche `NexaReply`, déclarée dans **`index.js`** (entrée de l'app, qui remplace `expo-router/entry`) car aucun écran n'est chargé dans ce cas. Envoi par la session de l'app : aucun droit d'écrire ne voyage dans la notification. ⚠️ `finishReply` obligatoire à la fin : React Native ne ferme pas la tâche seul, et le téléphone ne dormirait plus.
+- **Ouverture** : `OpenActivity` retient les données puis lance l'app (`bindNotificationOpen`), pour la même raison que les appels (intention d'origine rendue par Android).
+- Une notification par conversation, retirée à la lecture (`clearUnread`, `setActiveConversation`) et à la déconnexion.
+- Essais : `~/tools/nexa-tests/message-demo.js` (message, 2 coches, réponse).
+
 ## Suppression de compte et photo de profil (27 déc. 2026)
 
 Exigée par l'App Store et Google Play. Règle retenue avec Berke : **les messages déjà envoyés restent chez les autres sous « Compte supprimé »**, tout le reste est effacé.

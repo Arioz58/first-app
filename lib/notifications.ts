@@ -8,6 +8,8 @@ import { enqueue, newClientId } from "./outbox";
 import { clearUnread } from "./unreadMessages";
 import * as SecureStore from "expo-secure-store";
 import { withBackgroundTime } from "../modules/background-time";
+import { clearMessageNotifications, messageChannel } from "../modules/nexa-calls";
+import { getNotificationSound } from "./notificationSounds";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -83,6 +85,12 @@ export const registerReplyCategory = async (): Promise<void> => {
  * répondu.
  */
 const HANDLED_REPLY_KEY = "lastHandledReply";
+
+/** Notification locale : sur Android, dans le canal des messages (son choisi, vibration). */
+const localTrigger = () => {
+  const channelId = Platform.OS === "android" ? messageChannel(getNotificationSound()) : null;
+  return channelId ? { channelId } : null;
+};
 
 /**
  * ⚠️ TOUT l'envoi se fait sous `withBackgroundTime` (26/09) — c'est le correctif du « Message
@@ -162,6 +170,8 @@ const sendReplyNow = async (
      * Un REFUS du serveur (4xx : bloqué, plus membre…), lui, reste un échec : renvoyer ne
      * changerait rien.
      */
+    // Android : la notification montre déjà la réponse comme écrite ; l'avertissement la remplace.
+    clearMessageNotifications(conversationId);
     const status = (e as { status?: number }).status;
     const message = (e as Error).message;
     // ⚠️ Session expirée : rien ne partirait non plus plus tard, c'est un échec.
@@ -181,7 +191,7 @@ const sendReplyNow = async (
             body: i18n.t("notifications.reply_queued_body"),
             data: { conversationId },
           },
-          trigger: null,
+          trigger: localTrigger(),
         });
         return;
       }
@@ -194,7 +204,7 @@ const sendReplyNow = async (
         // le même chemin sur une notification qui n'appartient à aucune conversation.
         data: { conversationId },
       },
-      trigger: null,
+      trigger: localTrigger(),
     });
   }
 };
@@ -216,27 +226,8 @@ export const registerForPushNotifications = async (): Promise<
     return null;
   }
 
-  if (Platform.OS === "android") {
-    /**
-     * ⚠️ NOUVEAU CANAL, et pas une modification de l'ancien : Android REFUSE de changer le son
-     * d'un canal déjà créé. Le réglage appartient à l'utilisateur une fois le canal posé, et
-     * `setNotificationChannelAsync` sur un identifiant existant ignore silencieusement le
-     * nouveau son. Les appareils qui ont déjà installé l'app seraient donc restés sur le son
-     * système, sans que rien ne le signale.
-     *
-     * ⚠️ `sound` sans extension : Android nomme la ressource d'après le fichier déposé dans
-     * `res/raw` par le plugin `expo-notifications`, et une ressource ne porte pas son
-     * extension. Sur iOS, à l'inverse, le serveur envoie bien `notification.wav`.
-     */
-    await Notifications.setNotificationChannelAsync("messages", {
-      name: "Messages",
-      importance: Notifications.AndroidImportance.MAX,
-      sound: "notification",
-    });
-    // L'ancien canal n'a plus d'emploi : le laisser afficherait deux entrées dans les
-    // réglages système, dont une qui ne sert plus à rien.
-    await Notifications.deleteNotificationChannelAsync("default").catch(() => {});
-  }
+  // Android : canal du son choisi, avec vibration (`modules/nexa-calls`, `MessageNotifier.kt`).
+  if (Platform.OS === "android") messageChannel(getNotificationSound());
 
   // Le jeton demande un vrai iPhone (les notifs locales marchent quand même). L'émulateur
   // Android, lui, en obtient un s'il embarque les services Google : on le laisse essayer.

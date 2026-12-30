@@ -13,7 +13,7 @@ class NexaCallsModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("NexaCalls")
-    Events("answer", "hangup")
+    Events("answer", "hangup", "open")
 
     OnCreate { instance = WeakReference(this@NexaCallsModule) }
     OnDestroy { if (instance?.get() === this@NexaCallsModule) instance = null }
@@ -28,6 +28,16 @@ class NexaCallsModule : Module() {
       context?.let { OngoingCallService.start(it, name, video) }
       Unit
     }
+    /** Notification touchée : ses données (JSON), rendues UNE fois. */
+    Function("takeOpened") { opening?.also { opening = null } }
+    Function("clearMessages") { conversationId: String -> context?.let { MessageNotifier.clear(it, conversationId) }; Unit }
+    Function("clearAllMessages") { context?.let { MessageNotifier.clearAll(it) }; Unit }
+    Function("finishReply") { replyId: String ->
+      (appContext.reactContext as? ReactContext)?.let { ReplyService.finish(it, replyId) }
+      Unit
+    }
+    /** Crée le canal du son choisi ; rend son identifiant. */
+    Function("messageChannel") { sound: String -> context?.let { MessageNotifier.channel(it, sound) } }
     Function("stopOngoing") { JsAwake.stop(); context?.let { OngoingCallService.stop(it) }; Unit }
   }
 
@@ -42,6 +52,13 @@ class NexaCallsModule : Module() {
     fun answered(call: CallInfo) {
       pending = call
       emit("answer")
+    }
+
+    @Volatile private var opening: String? = null
+
+    fun opened(data: String) {
+      opening = data
+      emit("open")
     }
 
     private fun describe(c: CallInfo) = mapOf(

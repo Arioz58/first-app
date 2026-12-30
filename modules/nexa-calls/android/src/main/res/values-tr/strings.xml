@@ -6,4 +6,8 @@
   <string name="nexa_call_ongoing">Devam eden arama</string>
   <string name="nexa_call_channel_ring">Gelen aramalar</string>
   <string name="nexa_call_channel_ongoing">Devam eden aramalar</string>
+  <string name="nexa_msg_reply">Yanıtla</string>
+  <string name="nexa_msg_placeholder">Mesaj</string>
+  <string name="nexa_msg_me">Siz</string>
+  <string name="nexa_msg_channel">Mesajlar</string>
 </resources>

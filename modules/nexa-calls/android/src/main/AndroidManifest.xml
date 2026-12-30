@@ -21,6 +21,15 @@
       android:name="io.nexatalk.app.MainActivity"
       android:showWhenLocked="true" />
 
+    <!-- Messages : ouverture depuis une notification, et réponse sans ouvrir l'app. -->
+    <activity
+      android:name=".OpenActivity"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:taskAffinity=""
+      android:theme="@android:style/Theme.NoDisplay" />
+    <service android:name=".ReplyService" android:exported="false" />
+
     <receiver android:name=".CallActionReceiver" android:exported="false" />
 
     <activity

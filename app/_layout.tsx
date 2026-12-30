@@ -54,7 +54,7 @@ import {
 } from "../lib/callEngine";
 import { bindCallKit, setupCallKit } from "../lib/callKit";
 import { registerVoipPush } from "../lib/voipPush";
-import { bindSystemCalls } from "../modules/nexa-calls";
+import { bindNotificationOpen, bindSystemCalls } from "../modules/nexa-calls";
 import { ToastStack } from "../components/ToastStack";
 import { CallBanner } from "../components/CallBanner";
 import ChoicesSheet from "../components/ChoicesSheet";
@@ -428,7 +428,12 @@ export default function RootLayout() {
 
     // App déjà lancée (arrière-plan ou premier plan).
     const sub = Notifications.addNotificationResponseReceivedListener(handle);
-    return () => sub.remove();
+    // Android : nos notifications sont affichées par `modules/nexa-calls`, pas par Expo.
+    const unbind = bindNotificationOpen(open);
+    return () => {
+      sub.remove();
+      unbind();
+    };
   }, [router]);
 
   // Ouverture différée : le navigateur vient d'être monté, la conversation mise de côté

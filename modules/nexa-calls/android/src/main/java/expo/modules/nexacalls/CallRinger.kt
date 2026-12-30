@@ -119,22 +119,8 @@ object CallRinger {
    */
   fun sendDecline(call: CallInfo) {
     val url = call.declineUrl ?: return
-    try {
-      val c = URL(url).openConnection() as HttpURLConnection
-      c.requestMethod = "POST"
-      c.connectTimeout = 6000
-      c.readTimeout = 6000
-      c.doOutput = true
-      c.setRequestProperty("Content-Type", "application/json")
-      c.outputStream.use {
-        it.write(JSONObject().put("callId", call.callId).put("token", call.declineToken).toString().toByteArray())
-      }
-      if (c.responseCode !in 200..299) Log.w(TAG, "refus : réponse ${c.responseCode}")
-      c.disconnect()
-    } catch (e: Exception) {
-      // Sans réseau : l'appelant entendra sonner jusqu'au bout, comme un appel sans réponse.
-      Log.w(TAG, "refus non transmis", e)
-    }
+    // Sans réseau : l'appelant entendra sonner jusqu'au bout, comme un appel sans réponse.
+    postJson(url, JSONObject().put("callId", call.callId).put("token", call.declineToken))
   }
 
   fun decline(context: Context, call: CallInfo, done: () -> Unit = {}) {
@@ -165,7 +151,7 @@ object CallRinger {
     context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
   }
 
-  private fun download(url: String): Bitmap? {
+  internal fun download(url: String): Bitmap? {
     if (!url.startsWith("https://")) return null
     val c = URL(url).openConnection() as HttpURLConnection
     c.connectTimeout = 6000

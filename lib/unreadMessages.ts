@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { useSyncExternalStore } from 'react';
+import { clearMessageNotifications } from '../modules/nexa-calls';
 
 /**
  * Total des messages non lus, pour le badge de l'onglet Discussion.
@@ -72,6 +73,8 @@ export const bumpUnread = (conversationId: string) => {
 
 /** Conversation lue : ouverture du chat, ou action « marquer comme lu ». */
 export const clearUnread = (conversationId: string) => {
+  // Android : avant la garde, le compte peut être à zéro alors qu'une notification est affichée.
+  clearMessageNotifications(conversationId);
   if (!counts[conversationId]) return;
   delete counts[conversationId];
   recompute();

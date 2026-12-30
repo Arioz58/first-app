@@ -18,6 +18,9 @@ import com.facebook.react.jstasks.HeadlessJsTaskContext
 object JsAwake {
   /** Même nom dans `modules/nexa-calls/index.ts`. */
   private const val TASK = "NexaCall"
+  /** Vrai pendant notre propre `startTask` (voir `ReplyService.onHeadlessJsTaskStart`). */
+  var starting = false
+    private set
   private var running: Pair<HeadlessJsTaskContext, Int>? = null
 
   private val release = Runnable {
@@ -28,12 +31,15 @@ object JsAwake {
   fun start(context: ReactContext) = UiThreadUtil.runOnUiThread {
     UiThreadUtil.removeOnUiThread(release)
     if (running != null) return@runOnUiThread
+    starting = true
     try {
       val tasks = HeadlessJsTaskContext.getInstance(context)
       // Durée 0 = sans limite ; autorisée app à l'écran.
       running = tasks to tasks.startTask(HeadlessJsTaskConfig(TASK, Arguments.createMap(), 0, true))
     } catch (e: Exception) {
       Log.w(CallRinger.TAG, "JavaScript non maintenu", e)
+    } finally {
+      starting = false
     }
   }
 

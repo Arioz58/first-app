@@ -1,11 +1,11 @@
 import { createAudioPlayer, type AudioPlayer, type AudioSource } from 'expo-audio';
-import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import { apiRequest } from './api';
 import { isCallActive } from './callEngine';
 import i18n from './i18n';
+import { messageChannel } from '../modules/nexa-calls';
 
 /**
  * Son des notifications, au choix de l'utilisateur (demande de Hakan du 03/10, livrée le 21/10).
@@ -95,39 +95,14 @@ const snapshot = () => current;
 export const useNotificationSound = () => useSyncExternalStore(subscribe, snapshot, snapshot);
 
 /**
- * Le canal Android du son choisi.
+ * Le canal Android du son choisi, créé par `modules/nexa-calls` (`MessageNotifier.channel`).
  *
- * ⚠️ Depuis Android 8, le son appartient au CANAL et ne change plus une fois le canal créé :
- * un canal par son (`messages_<son>`), le serveur désignant celui qui correspond au choix.
- * `messages` (le défaut) est créé par `registerForPushNotifications` et n'est jamais retiré —
- * les notifications envoyées avant un changement de son y arrivent encore.
- *
- * ⚠️ Les canaux des sons abandonnés sont SUPPRIMÉS : chacun ajouterait une entrée « Messages »
- * de plus dans les réglages système de l'app.
+ * ⚠️ Depuis Android 8, le son ET la vibration appartiennent au CANAL et ne changent plus une fois
+ * le canal créé : un canal par son, les autres sont supprimés pour ne pas empiler les entrées
+ * « Messages » dans les réglages du téléphone.
  */
 const ensureAndroidChannel = async (id: NotificationSoundId) => {
-  if (Platform.OS !== 'android') return;
-  try {
-    const keep = id === 'nexa' ? 'messages' : `messages_${id}`;
-    if (id !== 'nexa') {
-      await Notifications.setNotificationChannelAsync(keep, {
-        name: `Messages (${notificationSoundName(id)})`,
-        importance: Notifications.AndroidImportance.MAX,
-        // Sans extension : Android désigne une ressource, nommée d'après le fichier.
-        // `default` : le son de notification réglé sur le téléphone.
-        sound: id === 'system' ? 'default' : `notif_${id}`,
-      });
-    }
-    const channels = await Notifications.getNotificationChannelsAsync();
-    await Promise.all(
-      channels
-        .filter((c) => c.id.startsWith('messages_') && c.id !== keep)
-        .map((c) => Notifications.deleteNotificationChannelAsync(c.id)),
-    );
-  } catch {
-    // Sans canal, Android retombe sur le canal de repli d'expo-notifications : la
-    // notification arrive, avec un autre son.
-  }
+  if (Platform.OS === 'android') messageChannel(id);
 };
 
 /** Restaure la copie locale au démarrage (même principe qu'`initSounds`). */

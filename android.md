@@ -47,13 +47,16 @@ Reste (LOT NATIF : change l'empreinte, donc à grouper avec le prochain build iO
 - [✓] **Notifications** (30/12, émulateur) : projet Firebase `nexa-508ba` (compte de Nexa), clé FCM V1 ajoutée dans EAS.
   Reçue app en arrière-plan et app fermée par le système ; l'appui ouvre la bonne conversation ; petite icône correcte.
   Test : `~/tools/nexa-tests/push-demo.js`. Reste à voir sur un vrai téléphone (son, téléphone verrouillé).
-- [ ] Notifications, à améliorer : **pas de bouton « Répondre »** (affichée par le système et non par `expo-notifications`,
-  piste à confirmer) ; dépliée, la photo de l'expéditeur s'affiche **en très grand** au lieu d'un petit avatar rond.
+- [✓] **Notifications affichées par notre code** (30/12, émulateur) : module `modules/nexa-calls`, voir la section 1. Vérifié app
+  fermée : 2 coches chez l'expéditeur en 1 à 2 s, vibration (écran éteint compris), avatar rond, « Répondre », groupe,
+  sourdine (2 coches sans notification), réponse sans réseau (mise en attente puis partie), ouverture de la conversation.
+- [?] La même chose sur le Galaxy A10 (Android 9) : son, vibration, 2 coches, « Répondre ».
+- [ ] Notification de récompense touchée app FERMÉE : l'app s'ouvre sur Discussions au lieu d'Actus (bon app en arrière-plan).
+  Vient de `pendingRewards` (`app/_layout.tsx`), à vérifier aussi sur iPhone.
 - [✓] **Sonnerie et écran d'appel, app fermée ou téléphone verrouillé** (30/12, émulateur) : module `modules/nexa-calls`, qui
   remplace `react-native-callkeep` sur Android. Vérifié : répondre, refuser (sans ouvrir l'app), renoncement de l'appelant,
   bandeau téléphone déverrouillé, vidéo, app tuée, écran éteint, micro pas encore autorisé.
-- [?] Sur le Galaxy A10 : sonnerie réelle, voix dans les deux sens, appel de plus d'une minute écran éteint (l'appelant des
-  essais était simulé), Android 9 (l'émulateur est en 16).
+- [✓] Même chose sur le Galaxy A10 (Android 9), testé par Berke le 30/12 avec un vrai appelant (version v6).
 - [ ] Appel, finitions : écran bleu vide quelques secondes après un appel fini téléphone verrouillé ; bandeau avec l'initiale
   au lieu de la photo si elle tarde ; Google Play demande une déclaration pour `USE_FULL_SCREEN_INTENT`.
 - [ ] `react-native-callkeep` reste dans le manifeste Android (service nommé « Wazo ») : l'exclure.
@@ -103,14 +106,11 @@ Le rendu iOS est validé sur iPhone. **Rien n'a été testé sur Android.**
 - [?] **Permission `POST_NOTIFICATIONS`** (Android 13+) : `requestPermissionsAsync()` est censé la demander à l'exécution. À vérifier sur une version récente.
 - [?] **Deep link** : taper la notification doit ouvrir la conversation (`app/_layout.tsx`).
 - [?] **Socket coupé en arrière-plan** (`AppState` → `pauseSocket`) : le correctif vaut pour les deux plateformes, mais le processus Android survit plus longtemps en arrière-plan — la fenêtre sans notification y était potentiellement bien plus large qu'iOS. À mesurer.
-- [ ] **Tâche de fond d'accusé de réception** (`lib/deliveryReceipt.ts`, 6 août 2026) : sur iOS c'est l'extension de notification qui prévient le serveur qu'un message est arrivé ; Android n'a pas d'équivalent, d'où une tâche `expo-notifications` + TaskManager enregistrée au démarrage. **Jamais exécutée pour l'instant.** À vérifier : que la tâche se déclenche app en arrière-plan **et** app tuée ; que la charge utile arrive bien à l'endroit attendu (`extract()` sonde plusieurs emplacements, faute de garantie sur la forme) ; et que le serveur est joignable depuis l'appareil (`PUBLIC_URL` = IP Wi-Fi en dev, pas `localhost`).
 - [✓] (30/12) **Credentials FCM dans EAS** : contrairement à iOS (clé APNs déjà créée lors des builds TestFlight), Android exige une clé **FCM V1** (compte de service Firebase) côté EAS, et vraisemblablement un `google-services.json` + `android.googleServicesFile` dans `app.json`. Aucun des deux n'existe aujourd'hui. Un projet Firebase existe déjà (il servait à `firebase-admin` avant la bascule sur Expo Push) : il faudra y **ajouter une app Android**.
-- [ ] **Réponse directe depuis la notification** (22 sept. 2026) : l'action à champ de saisie est déclarée une seule fois pour les deux plateformes (`registerReplyCategory`, `lib/notifications.ts`), et `expo-notifications` la traduit en **`RemoteInput`** sur Android. Rien n'a été vérifié là-bas. À contrôler : que le champ apparaît bien sur la notification développée ; que le texte revient dans `response.userText` ; que l'application **ne passe pas au premier plan** (`opensAppToForeground: false`) ; et surtout **app tuée**, où Android — contrairement à iOS — relance souvent le processus pour délivrer l'action, ce qui pourrait couvrir gratuitement le cas qu'iOS perd. ⚠️ La notification doit porter le canal `messages` **et** la catégorie `message` ; sur Android la catégorie ne sert qu'à porter les actions, elle n'a pas le rôle système qu'elle a sur iOS.
-- [ ] **Grande icône = photo de l'expéditeur** : elle s'affiche **à droite depuis Android 12** (changement de gabarit système), et à gauche seulement jusqu'à Android 11. Pour le rendu « conversation » façon WhatsApp — avatar à gauche, section *Conversations*, bulles — il faut `MessagingStyle` + shortcuts de conversation, **non exposés par `expo-notifications`** → module natif Kotlin à écrire. À chiffrer avant de s'engager.
-- [ ] **Avatars par défaut** : sur iOS, l'extension **dessine** l'avatar manquant — l'initiale sur pastille pour une personne, deux silhouettes (`person.2.fill`) pour un groupe sans photo. Android n'a pas d'équivalent : sa grande icône vient d'une **URL**, donc sans photo il n'y a rien à afficher et l'icône de l'app reste. Deux voies possibles :
-  - jeu de PNG statiques (A-Z + caractères turcs + `?` + un avatar de groupe) sur S3/CloudFront, l'URL se déduisant de l'initiale — zéro CPU, zéro dépendance, mais un upload à faire dans le bucket ;
-  - route backend générant l'image à la volée — plus souple, mais ajoute une dépendance de rendu et une URL publique à configurer (pénible en dev, où l'IP change avec le Wi-Fi).
-- [ ] **Messages de groupe — nom de l'expéditeur** : iOS affiche le groupe en titre, l'expéditeur en **sous-titre** et le message seul en corps ; l'extension reconstitue ça à partir de `senderName` / `messageBody` envoyés dans les données du push. Android n'a pas de sous-titre équivalent via `expo-notifications` : il reçoit le corps complet, **« Alice : salut »**, ce qui reste lisible mais met le nom sur la même ligne. `NotificationCompat` a bien `setSubText`, mais il n'est pas exposé — même piste que `MessagingStyle` ci-dessus (module natif).
+- [✓] (30/12) **Accusé de réception, réponse directe, avatar, nom de l'expéditeur en groupe** : faits par `MessageNotifier.kt` et
+  `ReplyService.kt` (`modules/nexa-calls`). Le serveur n'envoie plus de titre à Android, seulement des données (`src/lib/push.ts`).
+- [ ] Limites : une conversation lue sur un AUTRE appareil garde sa notification sur le téléphone jusqu'à son ouverture ;
+  « Répondre » est dans la langue du téléphone, pas dans celle choisie dans l'app.
 
 ---
 
@@ -140,7 +140,6 @@ Le rendu iOS est validé sur iPhone. **Rien n'a été testé sur Android.**
 - [?] **expo-camera** (`StoryCamera`) : le zoom continu et la bascule vers l'ultra grand angle reposent sur `getAvailableLensesAsync()`, dont le comportement diffère (et manque souvent) sur Android. Prévoir un repli propre : zoom numérique seul, sans sélecteur 0,5×.
 - [?] **react-native-video-trim** (rognage des vidéos de story) : vérifier que `enablePreciseTrimming` donne le même résultat.
 - [?] **expo-audio** : le routage audio. `enterPlaybackMode()` pose `shouldRouteThroughEarpiece: false` pour Android, à confirmer après un enregistrement vocal.
-- [?] **Répondre depuis une notification, app en arrière-plan** (26/09). Sur iOS, l'app était gelée ~100 ms après l'action, avant d'avoir lu la réponse du serveur : le message partait, mais l'app affichait « Message non envoyé » (prouvé par les `499 client has closed the request` des logs Railway). Corrigé côté iOS par `beginBackgroundTask` (module local `modules/background-time`). **Sur Android, le module ne fait rien** : Android ne suspend pas l'app de la même façon, mais depuis Android 11 il **gèle les processus en arrière-plan mis en cache** (« cached apps freezer »), donc le même symptôme reste possible. À tester : répondre depuis une notification, app en arrière-plan, contre Railway (pas le backend local, trop rapide pour révéler le problème). S'il se reproduit, la protection se fait dans `BackgroundTimeModule.kt` (tâche WorkManager « expedited » ou service de premier plan court), sans toucher au JavaScript.
 - [?] **Décrocher depuis la bulle d'appel** (25/09) : `answerNativeCall` (`lib/callKit.ts`) appelle `RNCallKeep.answerIncomingCall`, qui doit renvoyer l'événement `answerCall`. Vérifié par la lecture du code sur iOS (CallKit) ; sur Android, ConnectionService peut se comporter autrement — vérifier que la sonnerie s'arrête et que l'appel démarre.
 - [?] **Bandeau d'appel réduit** (`CallBanner`) : il occupe la barre d'état, dont la hauteur et la transparence diffèrent sur Android (edge-to-edge). Vérifier qu'il n'est ni masqué ni doublé.
 - [?] **expo-audio pendant un appel** (24/09) : le correctif du son à sens unique (`keepAudioSessionActive` sur la tonalité et la sonnerie, `lib/callSounds.ts`) est une option **iOS seulement**. Sur Android, `expo-audio` gère le *focus audio* et non une session : vérifier qu'après le décroché les deux personnes s'entendent, dans les deux sens d'appel, et que les sons de messages reviennent après un appel.
@@ -183,4 +182,4 @@ Sur iOS, un push VoIP de fin (`event: 'ended'`) ferme l'écran d'appel système 
 
 ## Son des notifications au choix (21/10/2026)
 
-Android : un canal par son (`messages_<son>`), créé au moment du choix, les anciens supprimés ; `messages` (son par défaut) reste toujours. **Non vérifié sur Android.** À contrôler : le son choisi s'applique, et la liste des catégories dans les réglages système de l'app reste propre.
+Android : un canal par son (`msg_<son>`, créé par `MessageNotifier.channel`), les autres supprimés. Vérifié sur émulateur (30/12) : un seul canal actif, avec vibration. Reste à écouter le son choisi sur un vrai téléphone.

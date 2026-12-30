@@ -24,7 +24,12 @@ type Native = {
   stopRinging(callId: string): void;
   startOngoing(name: string, video: boolean): void;
   stopOngoing(): void;
-  addListener(event: 'answer' | 'hangup', listener: () => void): { remove(): void };
+  takeOpened(): string | null;
+  clearMessages(conversationId: string): void;
+  clearAllMessages(): void;
+  finishReply(replyId: string): void;
+  messageChannel(sound: string): string | null;
+  addListener(event: 'answer' | 'hangup' | 'open', listener: () => void): { remove(): void };
 };
 
 const native = requireOptionalNativeModule<Native>('NexaCalls');
@@ -40,6 +45,28 @@ export const leaveLockScreen = () => native?.leaveLockScreen();
 export const stopSystemRinging = (callId: string) => native?.stopRinging(callId);
 export const startOngoingCall = (name: string, video: boolean) => native?.startOngoing(name, video);
 export const stopOngoingCall = () => native?.stopOngoing();
+
+/** Conversation lue : sa notification disparaît. */
+export const clearMessageNotifications = (conversationId: string) => native?.clearMessages(conversationId);
+/** Déconnexion : notifications et raccourcis du compte quitté. */
+export const clearAllMessageNotifications = () => native?.clearAllMessages();
+/** Réponse depuis une notification traitée : le service qui tenait l'app éveillée se ferme. */
+export const finishReply = (replyId: string) => native?.finishReply(replyId);
+/** Le canal Android du son choisi (créé au besoin, les autres supprimés). */
+export const messageChannel = (sound: string) => native?.messageChannel(sound) ?? null;
+
+/** Notification de message touchée (Android). Rend de quoi se désabonner. */
+export const bindNotificationOpen = (open: (data: Record<string, unknown>) => void) => {
+  if (!native) return () => {};
+  const take = () => {
+    const raw = native.takeOpened();
+    if (raw) open(JSON.parse(raw));
+  };
+  const sub = native.addListener('open', take);
+  // Touchée avant le démarrage du JavaScript.
+  take();
+  return () => sub.remove();
+};
 
 let bound = false;
 export const bindSystemCalls = (h: {
