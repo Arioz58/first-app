@@ -1,4 +1,4 @@
-import { Stack, useRouter, useSegments } from "expo-router";
+import { Stack, useNavigationContainerRef, useRouter, useSegments } from "expo-router";
 import * as Notifications from "expo-notifications";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useRef, useState } from "react";
@@ -343,6 +343,7 @@ setSessionStarter(startSession);
 
 export default function RootLayout() {
   const router = useRouter();
+  const navigation = useNavigationContainerRef();
   const segments = useSegments();
   const [checked, setChecked] = useState(false);
   // Miroir du drapeau, lisible depuis les écouteurs de notification : eux sont posés une
@@ -441,13 +442,32 @@ export default function RootLayout() {
   useEffect(() => {
     if (checked && pendingRewards.current) {
       pendingRewards.current = false;
-      router.navigate("/(tabs)/updates" as any);
+      const openUpdates = () => router.navigate("/(tabs)/updates" as any);
+      if (Platform.OS !== "android") openUpdates();
+      else {
+        /**
+         * ⚠️ Android : à son premier affichage, la barre d'onglets native annonce elle-même
+         * « Discussions sélectionné » (action `JUMP_TO`), APRÈS nous : ouvrir Actus tout de
+         * suite était aussitôt annulé. On attend donc cette annonce. Le délai n'est qu'un filet,
+         * si une version future de la barre ne l'envoyait plus.
+         */
+        const go = () => {
+          stop();
+          clearTimeout(fallback);
+          // Après l'action en cours, pas pendant.
+          setTimeout(openUpdates, 0);
+        };
+        const stop = navigation.addListener("__unsafe_action__", (e) => {
+          if (e.data.action.type === "JUMP_TO") go();
+        });
+        const fallback = setTimeout(go, 3000);
+      }
     }
     if (!checked || !pendingChat.current) return;
     const params = pendingChat.current;
     pendingChat.current = null;
     router.push({ pathname: "/chat/[id]" as any, params });
-  }, [checked, router]);
+  }, [checked, router, navigation]);
 
   // Le serveur ne notifie que les utilisateurs hors ligne : on ferme donc le socket dès
   // que l'app passe en arrière-plan, plutôt que d'attendre que la coupure se voie d'elle-même

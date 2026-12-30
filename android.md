@@ -50,9 +50,10 @@ Reste (LOT NATIF : change l'empreinte, donc à grouper avec le prochain build iO
 - [✓] **Notifications affichées par notre code** (30/12, émulateur) : module `modules/nexa-calls`, voir la section 1. Vérifié app
   fermée : 2 coches chez l'expéditeur en 1 à 2 s, vibration (écran éteint compris), avatar rond, « Répondre », groupe,
   sourdine (2 coches sans notification), réponse sans réseau (mise en attente puis partie), ouverture de la conversation.
-- [?] La même chose sur le Galaxy A10 (Android 9) : son, vibration, 2 coches, « Répondre ».
-- [ ] Notification de récompense touchée app FERMÉE : l'app s'ouvre sur Discussions au lieu d'Actus (bon app en arrière-plan).
-  Vient de `pendingRewards` (`app/_layout.tsx`), à vérifier aussi sur iPhone.
+- [✓] La même chose sur le Galaxy A10 (Android 9), testé par Berke le 30/12 (version v7) : son, vibration, 2 coches, « Répondre ».
+- [✓] Notification de récompense touchée app FERMÉE : ouvrait Discussions au lieu d'Actus (30/12, corrigé et vérifié sur émulateur ;
+  iPhone jamais concerné, vérifié). La barre d'onglets native annonce « Discussions » à son premier affichage et annulait notre
+  navigation : `app/_layout.tsx` attend cette annonce (`JUMP_TO`). ⚠️ Vaut pour tout changement d'onglet au lancement à froid.
 - [✓] **Sonnerie et écran d'appel, app fermée ou téléphone verrouillé** (30/12, émulateur) : module `modules/nexa-calls`, qui
   remplace `react-native-callkeep` sur Android. Vérifié : répondre, refuser (sans ouvrir l'app), renoncement de l'appelant,
   bandeau téléphone déverrouillé, vidéo, app tuée, écran éteint, micro pas encore autorisé.
