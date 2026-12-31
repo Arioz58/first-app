@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dimensions, Linking, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Dimensions, Linking, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -17,11 +17,18 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useDarkStatusBar } from '../lib/darkStatusBar';
 
 const WIN = Dimensions.get('window');
 const SIZE = Math.min(WIN.width * 0.82, 340); // côté du carré scanner ouvert
 const TARGET_LEFT = (WIN.width - SIZE) / 2;
 const TARGET_TOP = (WIN.height - SIZE) / 2 - 24; // un peu au-dessus du centre
+
+/**
+ * ⚠️ Android : fond OPAQUE. L'image de la caméra y est une surface placée DERRIÈRE la fenêtre, que le
+ * cadre ne découpe pas : plus haute que lui, elle se voyait à travers un fond translucide.
+ */
+const BACKDROP = Platform.OS === 'android' ? 1 : 0.72;
 
 export type ScanOrigin = { x: number; y: number; w: number; h: number };
 
@@ -56,6 +63,8 @@ export default function QrScanner({
   const [permission, requestPermission] = useCameraPermissions();
   const [status, setStatus] = useState<Status>('idle');
   const [torch, setTorch] = useState(false);
+  const [closing, setClosing] = useState(false);
+  useDarkStatusBar(visible);
   const handledRef = useRef(false);
   const busyRef = useRef(false);
 
@@ -79,6 +88,7 @@ export default function QrScanner({
       busyRef.current = false;
       setStatus('idle');
       setTorch(false);
+      setClosing(false);
       progress.value = withTiming(1, { duration: 340, easing: Easing.out(Easing.cubic) });
       scanY.value = withRepeat(
         withTiming(SIZE - 35, { duration: 2200, easing: Easing.inOut(Easing.ease) }),
@@ -91,6 +101,7 @@ export default function QrScanner({
   }, [visible]);
 
   const close = () => {
+    setClosing(true);
     progress.value = withTiming(0, { duration: 240, easing: Easing.in(Easing.cubic) }, (fin) => {
       if (fin) runOnJS(onClose)();
     });
@@ -104,7 +115,7 @@ export default function QrScanner({
     ],
     borderRadius: interpolate(progress.value, [0, 1], [radius0, 28]),
   }));
-  const backdropStyle = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0, 1], [0, 0.72]) }));
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0, 1], [0, BACKDROP]) }));
   const chromeStyle = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0.55, 1], [0, 1]) }));
   const frameStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0.5, 1], [0, 1]),
@@ -196,13 +207,16 @@ export default function QrScanner({
       >
         {granted ? (
           <>
-            <CameraView
-              style={StyleSheet.absoluteFill}
-              facing="back"
-              enableTorch={torch}
-              barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-              onBarcodeScanned={onScanned}
-            />
+            {/* Android : retirée dès la fermeture, elle déborderait pendant que le fond s'efface. */}
+            {!(closing && Platform.OS === 'android') && (
+              <CameraView
+                style={StyleSheet.absoluteFill}
+                facing="back"
+                enableTorch={torch}
+                barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+                onBarcodeScanned={onScanned}
+              />
+            )}
             {/* Coins en L + ligne de scan */}
             <Animated.View style={[StyleSheet.absoluteFill, frameStyle]}>
               <View style={[styles.corner, styles.tl, { borderColor: cornerColor }]} />

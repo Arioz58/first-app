@@ -82,16 +82,21 @@ Premiers retours du Galaxy A10 (30/12) : appels audio et vidéo bons, notificati
   passer par `MAPS_AVAILABLE`. Le flou du haut du fil, accusé d'abord, n'y était pour rien (le voile est gardé, plus léger).
 - [ ] **Lenteur sur le Galaxy A10** (1,7 Go de mémoire) : le rapport montre des blocages de 0,5 à 1 s, surtout au lancement.
   À mesurer avec un câble de données avant de corriger quoi que ce soit.
-- [ ] À l'ouverture sur un non-lu, le repère « 1 nouveau message » était caché sous la barre de saisie (émulateur, 30/12,
-  une bulle de position). À revérifier, y compris sur iPhone.
+- [✓] À l'ouverture sur un non-lu, le repère « nouveau message » était caché, sous la barre de saisie ou derrière l'en-tête
+  (31/12, `lib/threadScroll.ts` ; **iPhone aussi**, vérifié sur simulateur avant et après). Deux pièges de FlashList :
+  `viewOffset` s'AJOUTE (l'inverse de FlatList), et `scrollToIndex` oublie le pied du fil → `missedBy` corrige avant l'affichage.
   Compiler une version d'essai : `~/tools/nexa-tests/android-build.sh local|prod arm64-v8a|armeabi-v7a`.
 - [✓] **Appel reçu sur l'iPhone du même compte et pas sur l'Android** : le serveur prévient les deux (`calls.service.ts`), et
   renvoie l'appel en cours quand l'app Android s'ouvre (`replayRingingCall`, `src/lib/socket.ts`).
 Reste (JavaScript, mineur) :
-- [ ] Scanner QR : l'image de la caméra dépasse sous le cadre (`ratio="1:1"` et cadre fixe essayés : sans effet ou image noire).
-- [ ] Heure et batterie noires sur fond noir quand une feuille est ouverte (un `StatusBar` dans la feuille ne change rien).
-- [ ] Après un appel réduit, le titre de l'écran reste sous l'heure jusqu'au premier toucher.
-- [ ] Appel manqué pendant que l'onglet Appels est affiché : n'apparaît qu'en y revenant (à vérifier sur iOS aussi).
+- [✓] Scanner QR : l'image dépassait du cadre (31/12) : fond opaque sur Android, la caméra y étant dessinée derrière la fenêtre.
+- [✓] Heure noire sur fond noir quand une feuille est ouverte (31/12, `lib/darkStatusBar.ts`). ⚠️ Un `Modal` Android copie la
+  couleur de la barre d'état à son OUVERTURE : la changer avant, jamais dedans.
+- [✓] Appel manqué pendant que l'onglet Appels est affiché : apparaît aussitôt (31/12, `saved.tsx`, code commun à l'iPhone).
+- [ ] Après un appel réduit, titre sous l'heure : NON reproduit le 31/12 (8 essais) ; rien changé, à signaler s'il revient.
+- [ ] Rechercher un message ANCIEN depuis la liste, app tout juste ouverte : la conversation s'ouvre ailleurs que sur lui, et le
+  fil est dans le désordre (31/12, 7 essais sur 7 ; déjà là avant les corrections du jour). iPhone à vérifier. Piste non
+  vérifiée : le chargement d'ouverture et celui du saut (`around`) se marchent dessus dans `chat/[id].tsx`.
 À voir sur un VRAI téléphone : voix et vidéo réelles, notifications, caméra et scan d'un QR, connexion Nexa Web, position
 en arrière-plan, fluidité.
 

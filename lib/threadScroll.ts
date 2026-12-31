@@ -106,6 +106,8 @@ const MAX_SHIFT = 280;
 const REVEAL_CAP_MS = 1400;
 /** Délai après la dernière mesure avant de considérer le calage terminé. */
 const REVEAL_SETTLE_MS = 160;
+/** Corrections de la position avant de dévoiler le fil (voir `missedBy`). */
+const MAX_FIXES = 4;
 
 type Target = {
   key: string;
@@ -152,6 +154,7 @@ export function useThreadScroll({
    */
   const [atBottom, setAtBottom] = useState(true);
   const targetRef = useRef<Target | null>(null);
+  const fixesRef = useRef(0);
   const draggingRef = useRef(false);
   /** Dernière distance au bas mesurée. Une OBSERVATION, jamais une décision. */
   const distanceRef = useRef(0);
@@ -315,6 +318,30 @@ export function useThreadScroll({
     reveal.value = withTiming(1, { duration: REVEAL_MS });
   }, [reveal]);
 
+  /**
+   * Où le fil devrait être pour montrer la ligne visée, s'il n'y est pas déjà.
+   *
+   * ⚠️ `scrollToIndex` ne suffit pas : FlashList OUBLIE le pied du fil (la place sous la zone de
+   * saisie) en calculant jusqu'où descendre. Le fil s'arrêtait 288 px trop haut, et un repère posé
+   * près du dernier message restait caché derrière la zone de saisie (31/12).
+   */
+  const missedBy = useCallback(
+    (t: Target) => {
+      const index = rowsRef.current?.findIndex((r) => r.key === t.key) ?? -1;
+      const row = index < 0 ? undefined : listRef.current?.getLayout(index);
+      const view = viewportHRef.current;
+      if (!row || !view) return null;
+      const wanted =
+        row.y +
+        (listRef.current?.getFirstItemOffset() ?? 0) +
+        t.viewOffset -
+        (view - row.height) * t.viewPosition;
+      const offset = Math.min(Math.max(0, wanted), Math.max(0, contentHRef.current - view));
+      return Math.abs(offset - offsetRef.current) > 4 ? offset : null;
+    },
+    [listRef, rowsRef],
+  );
+
   /** Le calage semble terminé : on dévoile, sauf si une reprise est encore en vol. */
   const scheduleReveal = useCallback(() => {
     if (revealedRef.current) return;
@@ -324,9 +351,18 @@ export function useThreadScroll({
         scheduleReveal(); // une reprise court encore : la montrer serait montrer le saut
         return;
       }
+      const offset = targetRef.current && missedBy(targetRef.current);
+      if (offset != null && fixesRef.current < MAX_FIXES) {
+        fixesRef.current += 1;
+        listRef.current?.scrollToOffset({ offset, animated: false });
+        // Déjà en place, la liste n'annonce aucun défilement : sans cela on redemanderait pour rien.
+        offsetRef.current = offset;
+        scheduleReveal();
+        return;
+      }
       finishOpening();
     }, REVEAL_SETTLE_MS);
-  }, [finishOpening]);
+  }, [finishOpening, listRef, missedBy]);
 
   // --- Primitives de déplacement ---
 
@@ -400,12 +436,14 @@ export function useThreadScroll({
     (key: string | null) => {
       modeRef.current = 'opening';
       revealedRef.current = false;
+      fixesRef.current = 0;
       reveal.value = 0;
       targetRef.current = key
         ? // Liste non inversée : `viewPosition: 0` = haut de l'écran, là où l'on veut le
-          // repère pour lire vers le bas. Le décalage positif le dégage de la carte
-          // d'en-tête flottante.
-          { key, viewPosition: 0, viewOffset: anchorOffset, animated: false, tries: 0 }
+          // repère pour lire vers le bas. ⚠️ Décalage NÉGATIF pour le dégager de la carte d'en-tête :
+          // FlashList l'AJOUTE à la position visée, à l'inverse de FlatList. Positif, il
+          // cachait le repère derrière l'en-tête (31/12).
+          { key, viewPosition: 0, viewOffset: -anchorOffset, animated: false, tries: 0 }
         : null;
       if (capTimerRef.current) clearTimeout(capTimerRef.current);
       // Plafond dur : un écran resté vide serait bien pire que le saut qu'on corrige.
@@ -451,6 +489,7 @@ export function useThreadScroll({
     (key: string) => {
       modeRef.current = 'opening';
       revealedRef.current = false;
+      fixesRef.current = 0;
       reveal.value = 0;
       setAtBottom(false);
       // Centré (0.5), là où l'ouverture vise le haut : on REJOINT un message, on ne

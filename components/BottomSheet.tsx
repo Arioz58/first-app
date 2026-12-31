@@ -14,6 +14,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { useKeyboardContext } from "react-native-keyboard-controller";
+import { darkenStatusBar } from "../lib/darkStatusBar";
 import { claimRecede, releaseRecede, sheetRecede } from "../lib/sheetRecede";
 
 // Ressort partagé de tous les drawers de l'app (identique au « Vu par » des stories).
@@ -92,15 +93,20 @@ export default function BottomSheet({
   // ne doit pas réserver deux fois, sans quoi le compteur ne redescendrait jamais à zéro et
   // toutes les feuilles suivantes se croiraient imbriquées.
   const claimedRef = useRef(false);
+  const restoreBarRef = useRef<(() => void) | null>(null);
   const claimRecedeOnce = () => {
     if (claimedRef.current) return;
     claimedRef.current = true;
+    // L'écran recule sur un fond noir : l'heure passe en blanc.
+    restoreBarRef.current = darkenStatusBar();
     droveRecede.current = claimRecede();
     drivesRecede.value = droveRecede.current;
   };
   const releaseRecedeOnce = () => {
     if (!claimedRef.current) return;
     claimedRef.current = false;
+    restoreBarRef.current?.();
+    restoreBarRef.current = null;
     drivesRecede.value = false;
     releaseRecede(droveRecede.current);
     droveRecede.current = false;
@@ -124,8 +130,8 @@ export default function BottomSheet({
     if (visible) {
       opened.current = false;
       sheetY.value = sheetH.value; // caché en attendant la mesure / l'anim
-      setRenderedSync(true);
       claimRecedeOnce();
+      setRenderedSync(true);
       if (height) {
         // hauteur connue → on anime tout de suite
         opened.current = true;

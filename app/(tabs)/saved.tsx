@@ -20,6 +20,7 @@ import {
   type CallItem,
 } from '../../lib/callHistory';
 import { TAB_BAR_CLEARANCE } from '../../lib/layout';
+import { getSocket } from '../../lib/socket';
 import { useThemeColors } from '../../lib/theme';
 
 /**
@@ -50,13 +51,23 @@ export default function CallsScreen() {
     } catch {
       // ⚠️ `[]` et non `null` : sans cela l'écran resterait sur son indicateur de
       // chargement indéfiniment, et rien ne dirait que quelque chose a échoué.
-      setCalls([]);
+      // Une liste déjà affichée reste : ce chargement peut n'être qu'un rafraîchissement.
+      setCalls((prev) => prev ?? []);
     }
   }, []);
 
   useFocusEffect(
     useCallback(() => {
       load();
+      // Appel reçu, manqué ou terminé pendant qu'on regarde la liste. `connect` : ce qui s'est passé
+      // app en arrière-plan ou sans réseau. ⚠️ Écouteurs NOMMÉS, d'autres écrans écoutent les mêmes.
+      const socket = getSocket();
+      socket?.on('call_message_updated', load);
+      socket?.on('connect', load);
+      return () => {
+        socket?.off('call_message_updated', load);
+        socket?.off('connect', load);
+      };
     }, [load]),
   );
 
