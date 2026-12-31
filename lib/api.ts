@@ -101,11 +101,12 @@ const refreshSession = async (): Promise<RefreshResult> => {
       });
       if (!res.ok) {
         /**
-         * ⚠️ Un 5xx n'est PAS un refus du jeton : c'est le serveur qui est en peine
-         * (redémarrage, déploiement, passerelle). Le traiter comme une session morte
-         * déconnecterait tout le monde à chaque mise en production.
+         * ⚠️ SEUL un 401 dit que la session est fermée (`refreshToken`, `auth.controller.ts`).
+         * Tout le reste ne dit rien d'elle : serveur en peine (5xx), trop de demandes (429),
+         * pare-feu ou passerelle (403, 404…). Le traiter comme une session morte déconnecterait
+         * à tort, jusqu'à tout le monde à la fois pendant une mise en production.
          */
-        return { status: res.status >= 500 ? "unreachable" : "refused" } as const;
+        return { status: res.status === 401 ? "refused" : "unreachable" } as const;
       }
       const data = await res.json();
       /**
@@ -175,24 +176,23 @@ export const apiRequest = async <T>(
     if (token) headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  const send = () =>
+    fetch(`${BASE_URL}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
 
-  if (res.status === 401 && auth) {
-    // Tenter un refresh uniquement pour les requêtes authentifiées.
-    const refreshed = await refreshSession();
-    if (refreshed.status === "ok") {
-      headers["Authorization"] = `Bearer ${refreshed.token}`;
-      const retry = await fetch(`${BASE_URL}${path}`, {
-        method,
-        headers,
-        body: body ? JSON.stringify(body) : undefined,
-      });
-      return readJson(retry);
-    }
+  let res = await send();
+
+  // Tenter un refresh uniquement pour les requêtes authentifiées.
+  const refreshed = res.status === 401 && auth ? await refreshSession() : null;
+  if (refreshed?.status === "ok") {
+    headers["Authorization"] = `Bearer ${refreshed.token}`;
+    // ⚠️ Vérifiée plus bas comme n'importe quelle réponse : rendue telle quelle (jusqu'au
+    // 01/01/2027), une erreur du serveur passait pour une vraie réponse.
+    res = await send();
+  } else if (refreshed) {
     /**
      * ⚠️ RENOUVELLEMENT NON ABOUTI : on n'efface RIEN.
      *
