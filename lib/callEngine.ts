@@ -561,7 +561,7 @@ const afterEnd = (
   if (pending) Promise.race([pending, new Promise((ok) => setTimeout(ok, 5000))]).then(release, release);
   else release();
   // Android : l'app ne doit plus s'afficher par-dessus le verrouillage.
-  leaveLockScreen();
+  leaveLockScreen(true);
   stopMonitor();
   clearPeerWait();
   if (AppState.currentState === 'background') pauseSocket();
@@ -1052,7 +1052,7 @@ export const minimizeCall = () => {
   if (!state || state.status === 'ended') return;
   if (state.direction === 'incoming' && state.status === 'ringing') return;
   // Android : réduit sur un téléphone verrouillé, l'appel laisserait voir les conversations.
-  leaveLockScreen();
+  leaveLockScreen(false);
   /**
    * ⚠️ En vidéo, la caméra se COUPE à la réduction : on ne voit plus son image, l'autre ne
    * doit plus la recevoir à notre insu. Choix validé par Berke le 06/10, plutôt qu'une

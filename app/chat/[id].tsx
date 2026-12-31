@@ -29,6 +29,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Icon } from '../../components/Icon';
 import * as ImagePicker from 'expo-image-picker';
+import { askGallery } from '../../lib/gallery';
 import * as DocumentPicker from 'expo-document-picker';
 import * as Linking from 'expo-linking';
 import { AudioModule } from 'expo-audio';
@@ -3625,7 +3626,7 @@ export default function ChatScreen() {
     setPending((prev) => prev.filter((p) => p.id !== pendingId));
 
   const pickFromGallery = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const perm = await askGallery();
     if (!perm.granted) return;
     const room = MAX_PENDING - pending.length;
     if (room <= 0) {

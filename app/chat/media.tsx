@@ -12,8 +12,7 @@ import {
   FlatList,
   Text,
   TouchableOpacity,
-  View,
-} from 'react-native';
+  View, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AudioMessage } from '../../components/AudioMessage';
 import { MediaViewer } from '../../components/MediaViewer';
@@ -112,7 +111,8 @@ export default function MediaScreen() {
     const withMedia = items.filter((m) => m.mediaUrl);
     if (!withMedia.length) return;
 
-    const perm = await MediaLibrary.requestPermissionsAsync();
+    // Android : écriture seule, l'app n'a pas le droit de LIRE la galerie (voir `lib/gallery`).
+    const perm = await MediaLibrary.requestPermissionsAsync(Platform.OS === 'android');
     if (!perm.granted) {
       permissionDeniedAlert('', t('media.library_permission'));
       return;

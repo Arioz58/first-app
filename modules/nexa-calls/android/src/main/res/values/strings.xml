@@ -4,6 +4,7 @@
   <string name="nexa_call_answer">Answer</string>
   <string name="nexa_call_decline">Decline</string>
   <string name="nexa_call_ongoing">Ongoing call</string>
+  <string name="nexa_call_ended">Call ended</string>
   <string name="nexa_call_channel_ring">Incoming calls</string>
   <string name="nexa_call_channel_ongoing">Ongoing calls</string>
   <string name="nexa_msg_reply">Reply</string>

@@ -1,6 +1,7 @@
 import { Icon, type IconName } from '../../components/Icon';
 import { permissionDeniedAlert } from '../../lib/permissionAlert';
 import * as ImagePicker from 'expo-image-picker';
+import { askGallery } from '../../lib/gallery';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -131,7 +132,7 @@ export default function GroupDetailsScreen() {
   };
 
   const changePhoto = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const perm = await askGallery();
     if (!perm.granted) {
       // ⚠️ Ne renvoyait rien du tout : le bouton devenait muet, sans que rien n'explique
       // pourquoi la galerie ne s'ouvrait pas.

@@ -21,7 +21,7 @@ class NexaCallsModule : Module() {
     /** L'appel décroché avant que le JavaScript n'écoute (app fermée). Rendu UNE fois. */
     Function("takeAnswer") { pending?.let { c -> pending = null; describe(c) } }
     Function("ready") { CallWindow.ready(); Unit }
-    Function("leaveLockScreen") { CallWindow.leave(); Unit }
+    Function("leaveLockScreen") { ended: Boolean -> CallWindow.leave(ended); Unit }
     Function("stopRinging") { callId: String -> context?.let { CallRinger.stop(it, callId) }; Unit }
     Function("startOngoing") { name: String, video: Boolean -> 
       (appContext.reactContext as? ReactContext)?.let { JsAwake.start(it) }

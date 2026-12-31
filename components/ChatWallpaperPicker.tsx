@@ -3,6 +3,7 @@ import { permissionDeniedAlert } from '../lib/permissionAlert';
 import { Image } from 'expo-image';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as ImagePicker from 'expo-image-picker';
+import { askGallery } from '../lib/gallery';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Text, TouchableOpacity, View, useColorScheme } from 'react-native';
@@ -44,7 +45,7 @@ export default function ChatWallpaperPicker({ visible, current, onClose, onSelec
   const isPhoto = current?.kind === 'photo';
 
   const pickPhoto = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const perm = await askGallery();
     if (!perm.granted) {
       permissionDeniedAlert(t('chat.wallpaper'), t('chat.wallpaper_permission'));
       return;

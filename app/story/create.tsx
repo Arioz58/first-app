@@ -2,6 +2,7 @@ import { Icon } from '../../components/Icon';
 import { permissionDeniedAlert } from '../../lib/permissionAlert';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import { askGallery } from '../../lib/gallery';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -568,8 +569,8 @@ export default function CreateStoryScreen() {
   };
 
   const pickMedia = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
+    const { granted } = await askGallery();
+    if (!granted) {
       permissionDeniedAlert(t('stories.permission_denied'), t('stories.gallery_permission'));
       return;
     }

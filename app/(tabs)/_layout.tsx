@@ -1,6 +1,9 @@
+import { useFocusEffect } from 'expo-router';
 import { Badge, Icon, Label, NativeTabs } from 'expo-router/unstable-native-tabs';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
+import { AndroidSoftInputModes, KeyboardController } from 'react-native-keyboard-controller';
 import { usePendingFriendRequests } from '../../lib/friendRequests';
 import { useThemeColors } from '../../lib/theme';
 import { useUnreadMessages } from '../../lib/unreadMessages';
@@ -35,6 +38,17 @@ export default function TabLayout() {
   const pendingRequests = usePendingFriendRequests();
   const unreadMessages = useUnreadMessages();
   const c = useThemeColors();
+
+  // Android : le clavier passe PAR-DESSUS les onglets, comme sur iOS. Par défaut il rétrécit l'app, et la
+  // barre d'onglets remontait juste au-dessus de lui. ⚠️ Le temps des onglets seulement : les autres
+  // écrans (inscription, groupe…) comptent sur ce rétrécissement.
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') return;
+      KeyboardController.setInputMode(AndroidSoftInputModes.SOFT_INPUT_ADJUST_NOTHING);
+      return () => KeyboardController.setDefaultMode();
+    }, []),
+  );
   // ⚠️ Android seulement : sans ces couleurs, la barre prend le mauve par défaut de Material. Sur
   // iOS, un `backgroundColor` remplacerait le verre de la barre système.
   const androidColors =

@@ -58,12 +58,18 @@ Reste (LOT NATIF : change l'empreinte, donc à grouper avec le prochain build iO
   remplace `react-native-callkeep` sur Android. Vérifié : répondre, refuser (sans ouvrir l'app), renoncement de l'appelant,
   bandeau téléphone déverrouillé, vidéo, app tuée, écran éteint, micro pas encore autorisé.
 - [✓] Même chose sur le Galaxy A10 (Android 9), testé par Berke le 30/12 avec un vrai appelant (version v6).
-- [ ] Appel, finitions : écran bleu vide quelques secondes après un appel fini téléphone verrouillé ; bandeau avec l'initiale
-  au lieu de la photo si elle tarde ; Google Play demande une déclaration pour `USE_FULL_SCREEN_INTENT`.
-- [ ] `react-native-callkeep` reste dans le manifeste Android (service nommé « Wazo ») : l'exclure.
-- [ ] Autorisations à trier avant Google Play : `CALL_PHONE`, `READ_PHONE_STATE`, `SYSTEM_ALERT_WINDOW`, `WRITE_CONTACTS`…
-- [ ] Thème : trait noir sous les champs à bordure, curseur et boutons des alertes verts (couleurs par défaut de Google).
-- [ ] La barre d'onglets remonte au-dessus du clavier pendant une recherche.
+- [✓] Écran bleu vide après un appel fini téléphone verrouillé (30/12, émulateur) : 5 s → environ 0,1 s, avec « Appel terminé ».
+  ⚠️ `moveTaskToBack` AVANT de retirer le droit d'affichage (`CallWindow.leaveNow`) : dans l'autre ordre, Android attend 5 s.
+- [ ] Appel : bandeau avec l'initiale au lieu de la photo si elle tarde ; Google Play demande une déclaration pour
+  `USE_FULL_SCREEN_INTENT`.
+- [✓] `react-native-callkeep` (« Wazo ») exclu d'Android (30/12) : `react-native.config.js` + `plugins/withAndroidCleanup.js`.
+- [✓] 12 autorisations inutiles retirées (30/12, `android.blockedPermissions`) : téléphone, écriture des contacts, lecture de la
+  galerie, partage d'écran… Vérifié sur émulateur : photo (discussion, story, profil), enregistrement en galerie, répertoire.
+  ⚠️ Ouvrir la galerie passe par `askGallery` (`lib/gallery.ts`), jamais `requestMediaLibraryPermissionsAsync` directement :
+  sur Android la réponse serait toujours « refusé ».
+- [✓] Thème : plus de trait noir sous les champs, curseur et boutons des alertes en bleu (30/12, `withAndroidCleanup.js`).
+- [✓] La barre d'onglets ne remonte plus au-dessus du clavier (30/12, `app/(tabs)/_layout.tsx`). ⚠️ Dans un composant présent sur
+  un onglet, `useKeyboardContext()` et non `useReanimatedKeyboardAnimation()`, qui change le mode clavier de toute l'app.
 - [ ] Confort : ouvrir un PDF dans le lecteur du téléphone (`expo-intent-launcher`).
 Premiers retours du Galaxy A10 (30/12) : appels audio et vidéo bons, notifications de messages reçues. Corrigé :
 - [✓] **Barre d'onglets sans icônes** dans une version compilée (invisible en développement) : `tabIcon`, `app/(tabs)/_layout.tsx`.

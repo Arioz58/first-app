@@ -13,7 +13,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
-import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
+import { useKeyboardContext } from "react-native-keyboard-controller";
 import { claimRecede, releaseRecede, sheetRecede } from "../lib/sheetRecede";
 
 // Ressort partagé de tous les drawers de l'app (identique au « Vu par » des stories).
@@ -64,7 +64,9 @@ export default function BottomSheet({
   avoidKeyboard = false,
   children,
 }: Props) {
-  const keyboard = useReanimatedKeyboardAnimation();
+  // ⚠️ Pas `useReanimatedKeyboardAnimation` : mêmes valeurs, mais il change le mode clavier d'Android pour
+  // toute l'app, et la barre d'onglets remontait au-dessus du clavier (voir `(tabs)/_layout.tsx`).
+  const keyboard = useKeyboardContext().reanimated;
   const [rendered, setRendered] = useState(false);
   const renderedRef = useRef(false);
   const opened = useRef(false);

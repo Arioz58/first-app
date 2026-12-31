@@ -20,7 +20,7 @@ export type AnsweredCall = {
 type Native = {
   takeAnswer(): AnsweredCall | null;
   ready(): void;
-  leaveLockScreen(): void;
+  leaveLockScreen(ended: boolean): void;
   stopRinging(callId: string): void;
   startOngoing(name: string, video: boolean): void;
   stopOngoing(): void;
@@ -40,8 +40,8 @@ if (native) AppRegistry.registerHeadlessTask('NexaCall', () => () => new Promise
 
 /** L'écran d'appel est dessiné : le cache posé par-dessus l'app peut partir. */
 export const callScreenReady = () => native?.ready();
-/** L'app repasse derrière le verrouillage du téléphone. ⚠️ Appel fini OU réduit. */
-export const leaveLockScreen = () => native?.leaveLockScreen();
+/** L'app repasse derrière le verrouillage du téléphone : appel fini (`ended`) ou réduit. */
+export const leaveLockScreen = (ended: boolean) => native?.leaveLockScreen(ended);
 export const stopSystemRinging = (callId: string) => native?.stopRinging(callId);
 export const startOngoingCall = (name: string, video: boolean) => native?.startOngoing(name, video);
 export const stopOngoingCall = () => native?.stopOngoing();

@@ -9,9 +9,11 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.TextView
 import java.lang.ref.WeakReference
 
 /**
@@ -27,6 +29,7 @@ object CallWindow {
   private var cover: View? = null
   private val ui = Handler(Looper.getMainLooper())
   private val giveUp = Runnable { leaveNow() }
+  private val revoke = Runnable { main?.get()?.let { over(it, false) } }
 
   /**
    * L'appel auquel on vient de répondre, jusqu'à ce que son écran soit dessiné.
@@ -50,6 +53,7 @@ object CallWindow {
   /** Fil principal. */
   fun prepare() {
     val activity = main?.get() ?: return
+    ui.removeCallbacks(revoke)
     over(activity, true)
     if (isLocked(activity)) hide(activity)
     // Verrouillé, l'écran s'éteint en quelques secondes : pas pendant que l'app démarre. ⚠️ Sans effet
@@ -82,14 +86,15 @@ object CallWindow {
     removeCover()
   }
 
-  fun leave() = ui.post { leaveNow() }
+  /** [ended] : l'appel est fini (et non réduit), on l'écrit sur le cache. */
+  fun leave(ended: Boolean) = ui.post { leaveNow(ended) }
 
   /**
    * ⚠️ Téléphone verrouillé : le cache d'ABORD, et il RESTE jusqu'au déverrouillage (`resumed`).
    * Retirer seulement le droit d'affichage laissait la liste des conversations à l'écran, appel
    * fini et téléphone verrouillé (constaté le 30/12). D'où aussi `moveTaskToBack`.
    */
-  private fun leaveNow() {
+  private fun leaveNow(ended: Boolean = false) {
     ui.removeCallbacks(giveUp)
     answering = null
     val activity = main?.get() ?: return
@@ -99,9 +104,11 @@ object CallWindow {
       removeCover()
       return
     }
-    hide(activity)
-    over(activity, false)
+    hide(activity, if (ended) activity.getString(R.string.nexa_call_ended) else null)
+    // ⚠️ L'app part d'ABORD derrière, le droit est retiré ENSUITE : dans l'autre ordre, Android
+    // attendait 5 s avant de rendre le verrouillage (mesuré le 30/12). Le cache couvre l'intervalle.
     activity.moveTaskToBack(true)
+    ui.postDelayed(revoke, 700)
   }
 
   /** L'app revient à l'écran : le cache part si le téléphone est déverrouillé. */
@@ -112,9 +119,13 @@ object CallWindow {
   private fun isLocked(activity: Activity) =
     (activity.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).isKeyguardLocked
 
-  private fun hide(activity: Activity) {
+  private fun hide(activity: Activity, label: String? = null) {
     if (cover != null) return
-    cover = View(activity).apply {
+    cover = TextView(activity).apply {
+      text = label
+      textSize = 22f
+      gravity = Gravity.CENTER
+      setTextColor(0xFFFFFFFF.toInt())
       background = GradientDrawable(
         GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xFF2563EB.toInt(), 0xFF1E3A8A.toInt())
       )
