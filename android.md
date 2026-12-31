@@ -70,6 +70,7 @@ Reste (LOT NATIF : change l'empreinte, donc à grouper avec le prochain build iO
 - [✓] Thème : plus de trait noir sous les champs, curseur et boutons des alertes en bleu (30/12, `withAndroidCleanup.js`).
 - [✓] La barre d'onglets ne remonte plus au-dessus du clavier (30/12, `app/(tabs)/_layout.tsx`). ⚠️ Dans un composant présent sur
   un onglet, `useKeyboardContext()` et non `useReanimatedKeyboardAnimation()`, qui change le mode clavier de toute l'app.
+- [✓] Ces finitions (fin d'appel, autorisations, couleurs, clavier) sur le Galaxy A10, testées par Berke le 31/12 (version v8).
 - [ ] Confort : ouvrir un PDF dans le lecteur du téléphone (`expo-intent-launcher`).
 Premiers retours du Galaxy A10 (30/12) : appels audio et vidéo bons, notifications de messages reçues. Corrigé :
 - [✓] **Barre d'onglets sans icônes** dans une version compilée (invisible en développement) : `tabIcon`, `app/(tabs)/_layout.tsx`.
