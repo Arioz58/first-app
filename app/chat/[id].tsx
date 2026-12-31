@@ -2434,6 +2434,20 @@ export default function ChatScreen() {
   // ⚠️ Minuterie du surlignage tenue dans une ref : rendue par l'effet, elle était purgée
   // par son propre nettoyage au rendu suivant, avant d'avoir pu s'exécuter.
   const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /**
+   * Message sur lequel OUVRIR la conversation (résultat de recherche), tant que le fil n'est pas chargé.
+   *
+   * ⚠️ C'est alors `init` qui s'en charge, à la place de la dernière page. Lancer le saut à côté
+   * faisait deux chargements concurrents : le dernier arrivé effaçait l'autre, et la
+   * conversation s'ouvrait en bas (31/12).
+   */
+  const openAtRef = useRef<string | null>(null);
+
+  const highlightMessage = useCallback((messageId: string) => {
+    setHighlightId(messageId);
+    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = setTimeout(() => setHighlightId(null), HIGHLIGHT_MS);
+  }, []);
 
   // Brouillon local : la bulle est posée AVANT que le serveur ne la connaisse, pour que la
   // mise en page soit définitive dès le premier instant. Voir `write`.
@@ -2686,7 +2700,18 @@ export default function ChatScreen() {
   const scrollActiveRef = useRef(false);
   const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  /**
+   * Numéro du fil affiché, augmenté à chaque remplacement.
+   *
+   * ⚠️ Une page demandée pour l'ANCIEN fil peut répondre après son remplacement : collée au
+   * nouveau, elle mettait la conversation dans le désordre et faussait la pagination (31/12).
+   */
+  const threadGenRef = useRef(0);
+
   const replaceMessages = useCallback((next: Message[]) => {
+    threadGenRef.current += 1;
+    loadingOlderRef.current = false;
+    loadingNewerRef.current = false;
     // Un remplacement du fil (saut, retour au présent) périme ce qui attendait : ces pages
     // prolongeaient un contenu qui n'existe plus.
     pendingNewerRef.current = [];
@@ -2717,12 +2742,14 @@ export default function ChatScreen() {
     const oldest = messagesRef.current[0];
     if (!oldest) return;
 
+    const gen = threadGenRef.current;
     loadingOlderRef.current = true;
     olderOpacity.value = withTiming(1, { duration: 120 });
     try {
       const page = await apiRequest<Message[]>(
         `/conversations/${id}/messages?cursor=${oldest.id}`,
       );
+      if (gen !== threadGenRef.current) return;
       // Page incomplète = début de la conversation atteint, on ne redemandera plus.
       if (page.length < MESSAGES_PAGE) hasOlderRef.current = false;
       if (page.length) {
@@ -2733,8 +2760,8 @@ export default function ChatScreen() {
     } catch {
       // Réseau : on laisse `hasOlderRef` à vrai, le prochain passage près du haut réessaiera.
     } finally {
-      loadingOlderRef.current = false;
-      olderOpacity.value = withTiming(0, { duration: 120 });
+      if (gen === threadGenRef.current) loadingOlderRef.current = false;
+      if (!loadingOlderRef.current) olderOpacity.value = withTiming(0, { duration: 120 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -2759,11 +2786,13 @@ export default function ChatScreen() {
       : messagesRef.current[messagesRef.current.length - 1];
     if (!newest) return;
 
+    const gen = threadGenRef.current;
     loadingNewerRef.current = true;
     try {
       const page = await apiRequest<Message[]>(
         `/conversations/${id}/messages?newerCursor=${newest.id}`,
       );
+      if (gen !== threadGenRef.current) return;
       if (page.length < MESSAGES_PAGE) hasNewerRef.current = false;
       if (page.length) {
         for (const m of page) seenIdsRef.current.add(m.id);
@@ -2778,7 +2807,7 @@ export default function ChatScreen() {
     } catch {
       // Réseau : on garde `hasNewerRef` à vrai, le prochain passage réessaiera.
     } finally {
-      loadingNewerRef.current = false;
+      if (gen === threadGenRef.current) loadingNewerRef.current = false;
     }
   }, [id]);
 
@@ -2805,7 +2834,8 @@ export default function ChatScreen() {
       loadFlags();
       if (consumeClearThread(id)) setMessages([]);
       const target = consumeScrollTarget(id);
-      if (target) setScrollTarget(target);
+      if (target && !serverSyncedRef.current) openAtRef.current = target;
+      else if (target) setScrollTarget(target);
       // « Rechercher » touché dans le panneau de détails.
       if (consumeOpenSearch(id)) {
         setSearch({ term: '', applied: '', results: [], index: 0, loading: false });
@@ -2865,9 +2895,16 @@ export default function ChatScreen() {
          * réutilisée : elle porte la fin de la conversation, alors qu'il faut ouvrir sur le
          * premier message non lu, parfois très en amont.
          */
-        const lastPagePromise = apiRequest<Message[]>(`/conversations/${id}/messages`).catch(
-          () => null,
-        );
+        const openAt = openAtRef.current;
+        const lastPagePromise = openAt
+          ? null
+          : apiRequest<Message[]>(`/conversations/${id}/messages`).catch(() => null);
+        // Refus (message supprimé ou effacé entre-temps) : on ouvrira normalement.
+        const openAtPromise = openAt
+          ? apiRequest<AroundPage>(
+              `/conversations/${id}/messages/around/${openAt}?before=${JUMP_BEFORE}&after=${JUMP_AFTER}`,
+            ).catch(() => null)
+          : null;
 
         /**
          * Applique les métadonnées (nom, photo, membres, réglages). `fresh` = venues du serveur :
@@ -2955,7 +2992,8 @@ export default function ChatScreen() {
             (m) => new Date(m.createdAt).getTime() > cutoff,
           ) ?? null;
         // Pas une seconde fois quand `init` est rejoué à la reconnexion : il est déjà à l'écran.
-        if (cached?.length && listed && !listed.unreadCount && !posedFromCacheRef.current) {
+        // Ni quand on ouvre sur un message précis : la fin du fil n'est pas ce qu'on veut voir.
+        if (cached?.length && listed && !listed.unreadCount && !posedFromCacheRef.current && !openAt) {
           poseCachedThread(cached);
         }
 
@@ -2975,7 +3013,10 @@ export default function ChatScreen() {
          * manqué soit là et se lise d'une traite en descendant. Au-delà de cette borne,
          * `hasNewer` prend le relais et la suite se charge en défilant.
          */
-        const history = meta.firstUnreadId
+        const openPage = await openAtPromise;
+        const history = openPage
+          ? openPage.messages
+          : meta.firstUnreadId
           ? await (async () => {
               const page = await apiRequest<AroundPage>(
                 `/conversations/${id}/messages/around/${meta.firstUnreadId}?before=${UNREAD_BEFORE}&after=${UNREAD_AFTER}`,
@@ -2997,6 +3038,14 @@ export default function ChatScreen() {
             })();
         // Marqué AVANT le rendu : sinon tout l'historique s'animerait à l'ouverture.
         for (const m of history) seenIdsRef.current.add(m.id);
+        openAtRef.current = null;
+        if (openPage && openAt) {
+          hasOlderRef.current = openPage.hasOlder;
+          hasNewerRef.current = openPage.hasNewer;
+          openDecidedRef.current = true; // la position est décidée : ni le bas, ni le repère
+          pendingJumpRef.current = openAt;
+          highlightMessage(openAt);
+        }
         replaceMessages(history.reverse());
         setHistoryLoaded(true);
         serverSyncedRef.current = true;
@@ -3006,7 +3055,7 @@ export default function ChatScreen() {
          * décision d'ouverture, qui visera le repère. Sans cela, le fil resterait en mode
          * « suivre le bas » sur une fenêtre qui n'est pas la fin — le défaut du 11/09.
          */
-        if (posedFromCacheRef.current && meta.firstUnreadId) {
+        if (posedFromCacheRef.current && meta.firstUnreadId && !openPage) {
           openDecidedRef.current = false;
           setReopenTick((n) => n + 1);
         }
@@ -3411,6 +3460,12 @@ export default function ChatScreen() {
         // défaut un fil vide — les messages en attente de la file s'affichent dans les deux cas.
         if (!posedFromCacheRef.current) {
           if (cached?.length) {
+            const openAt = openAtRef.current;
+            if (openAt && cached.some((m) => m.id === openAt)) {
+              openDecidedRef.current = true;
+              pendingJumpRef.current = openAt;
+              highlightMessage(openAt);
+            }
             poseCachedThread(cached);
           } else {
             replaceMessages([]);
@@ -4505,18 +4560,12 @@ export default function ChatScreen() {
     setScrollTarget(null);
     jumpRequestRef.current = targetId;
 
-    const highlight = () => {
-      setHighlightId(targetId);
-      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
-      highlightTimerRef.current = setTimeout(() => setHighlightId(null), HIGHLIGHT_MS);
-    };
-
     // Cible en mémoire : on défile. Plus de seuil de distance — le `scrollToIndex` de
     // FlashList est fiable vers n'importe quel index, les cellules étant mesurées.
     const at = displayRows.findIndex((r) => r.messages.some((m) => m.id === targetId));
     if (at >= 0) {
       scroll.jumpTo(displayRows[at].key);
-      highlight();
+      highlightMessage(targetId);
       return;
     }
 
@@ -4541,10 +4590,10 @@ export default function ChatScreen() {
         // Calage en deux temps : le saut cherche son index dans `displayRows`, qui n'existera
         // qu'au rendu suivant le remplacement des messages.
         pendingJumpRef.current = targetId;
-        highlight();
+        highlightMessage(targetId);
       })
       .catch(() => {});
-  }, [scrollTarget, displayRows, scroll, replaceMessages, id]);
+  }, [scrollTarget, displayRows, scroll, replaceMessages, highlightMessage, id]);
 
   const openDetails = () => {
     if (convType === 'group') {

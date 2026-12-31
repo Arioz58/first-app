@@ -94,9 +94,8 @@ Reste (JavaScript, mineur) :
   couleur de la barre d'état à son OUVERTURE : la changer avant, jamais dedans.
 - [✓] Appel manqué pendant que l'onglet Appels est affiché : apparaît aussitôt (31/12, `saved.tsx`, code commun à l'iPhone).
 - [ ] Après un appel réduit, titre sous l'heure : NON reproduit le 31/12 (8 essais) ; rien changé, à signaler s'il revient.
-- [ ] Rechercher un message ANCIEN depuis la liste, app tout juste ouverte : la conversation s'ouvre ailleurs que sur lui, et le
-  fil est dans le désordre (31/12, 7 essais sur 7 ; déjà là avant les corrections du jour). iPhone à vérifier. Piste non
-  vérifiée : le chargement d'ouverture et celui du saut (`around`) se marchent dessus dans `chat/[id].tsx`.
+- [✓] Rechercher un message ANCIEN depuis la liste ouvrait la conversation ailleurs, fil dans le désordre (31/12, **iPhone aussi**).
+  Deux chargements concurrents : `openAtRef` fait ouvrir directement sur le message, `threadGenRef` écarte les pages d'un fil remplacé.
 À voir sur un VRAI téléphone : voix et vidéo réelles, notifications, caméra et scan d'un QR, connexion Nexa Web, position
 en arrière-plan, fluidité.
 
