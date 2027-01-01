@@ -11,7 +11,7 @@ import { useConnectionOffline } from '../../lib/connection';
 import { requestScrollToMessage } from '../../lib/chatNav';
 import { ROUND } from '../../lib/radius';
 import { TAB_BAR_CLEARANCE } from '../../lib/layout';
-import { getSocket } from '../../lib/socket';
+import { getSocket, retrySocket } from '../../lib/socket';
 import {
   bumpUnread,
   clearUnread,
@@ -1207,7 +1207,10 @@ export default function ConversationsScreen() {
                  * a rien à réessayer. Il s'efface seul au bout de `BACK_ONLINE_MS`.
                  */
                 disabled={banner === 'back'}
-                onPress={() => fetchConversations()}
+                onPress={() => {
+                  fetchConversations();
+                  retrySocket();
+                }}
               >
                 <Icon
                   name={banner === 'offline' ? 'cloud-offline-outline' : 'cloud-done-outline'}

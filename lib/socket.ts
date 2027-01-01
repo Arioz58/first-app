@@ -1,6 +1,6 @@
 import { AppState } from "react-native";
 import { io, Socket } from "socket.io-client";
-import { refreshAccessToken } from "./api";
+import { refreshAccessToken, refreshSession } from "./api";
 import { BASE_URL } from "./config";
 import { setConnectionOffline } from "./connection";
 import { getAccessToken } from "./storage";
@@ -20,6 +20,41 @@ const isTokenExpired = (token: string): boolean => {
 };
 
 let socket: Socket | null = null;
+/** Fermé par nous en arrière-plan : rien ne doit le rouvrir avant `resumeSocket`. */
+let paused = false;
+
+const RETRY_MIN_MS = 2000;
+const RETRY_MAX_MS = 30_000;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let retryDelay = RETRY_MIN_MS;
+
+const clearRetry = () => {
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+};
+
+/**
+ * Nouvel essai après un renouvellement NON ABOUTI (serveur en peine, trop de demandes).
+ *
+ * ⚠️ Rien d'autre ne s'en charge : socket.io abandonne après un refus d'authentification. Le
+ * direct restait coupé sans un mot, même une fois la liste revenue (01/01/2027). Délai doublé à
+ * chaque échec et légèrement tiré au sort : les téléphones ne doivent pas revenir tous ensemble
+ * sur un serveur qui se relève.
+ *
+ * ⚠️ `socket.active` : tant que socket.io retente lui-même (réseau coupé), on n'y ajoute rien.
+ */
+const scheduleRetry = () => {
+  if (retryTimer || !socket || socket.active || paused) return;
+  retryTimer = setTimeout(retrySocket, retryDelay * (0.75 + Math.random() / 2));
+  retryDelay = Math.min(retryDelay * 2, RETRY_MAX_MS);
+};
+
+/** Retente tout de suite (bouton « Réessayer »). Sans effet si la connexion vit ou se rétablit déjà. */
+export const retrySocket = () => {
+  clearRetry();
+  // Un jeton périmé est renouvelé par `connect_error`, comme à chaque tentative.
+  if (socket && !socket.active) socket.connect();
+};
 
 export const connectSocket = async (): Promise<Socket> => {
   // ⚠️ Réutiliser l'instance existante même déconnectée (app en arrière-plan, handshake en
@@ -44,6 +79,8 @@ export const connectSocket = async (): Promise<Socket> => {
 
   socket.on("connect", () => {
     console.log("[Socket] Connecté");
+    clearRetry();
+    retryDelay = RETRY_MIN_MS;
     setConnectionOffline(false);
     // ⚠️ À CHAQUE connexion : le serveur oublie l'état d'un socket fermé. Et une app
     // réveillée écran verrouillé (appel reçu par push VoIP) se connecte déjà en arrière-plan.
@@ -109,8 +146,10 @@ export const connectSocket = async (): Promise<Socket> => {
       setConnectionOffline(true);
       return;
     }
-    const fresh = await refreshAccessToken();
-    if (!fresh || !socket) {
+    const fresh = await refreshSession();
+    // Passée en arrière-plan pendant l'attente : la rouvrir couperait les notifications.
+    if (paused) return;
+    if (fresh.status !== "ok" || !socket) {
       /**
        * ⚠️ C'est ICI que la coupure devient réelle, et nulle part avant : le refus du
        * handshake sur jeton expiré est attendu, seul l'échec du renouvellement prouve qu'on
@@ -120,10 +159,12 @@ export const connectSocket = async (): Promise<Socket> => {
        * nouvelle tentative et qu'aucune ne parlerait jamais.
        */
       setConnectionOffline(true);
+      // `refused` = session fermée : retenter n'y changerait rien.
+      if (fresh.status === "unreachable") scheduleRetry();
       return;
     }
     console.log("[Socket] Jeton renouvelé, reconnexion");
-    socket.auth = { token: fresh, platform: "mobile" };
+    socket.auth = { token: fresh.token, platform: "mobile" };
     socket.connect();
   });
   socket.on("error", (err: { message: string }) =>
@@ -181,6 +222,8 @@ export const bindSocket = (
  * l'instance et ses écouteurs, que `resumeSocket` réutilise tels quels.
  */
 export const pauseSocket = () => {
+  paused = true;
+  clearRetry();
   socket?.disconnect();
 };
 
@@ -207,6 +250,9 @@ export const setSocketBackground = (value: boolean) => {
 
 /** Rouvre la connexion au retour au premier plan. */
 export const resumeSocket = async () => {
+  paused = false;
+  clearRetry();
+  retryDelay = RETRY_MIN_MS;
   if (!socket || socket.connected) return;
   try {
     // Le jeton d'accès (15 min) a pu expirer pendant la veille : on relit celui en cours,
@@ -238,6 +284,8 @@ export const resumeSocket = async () => {
 
 /** Déconnexion définitive (changement de compte) : l'instance est jetée. */
 export const disconnectSocket = () => {
+  clearRetry();
+  paused = false;
   socket?.disconnect();
   socket = null;
 };

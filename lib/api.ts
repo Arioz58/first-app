@@ -77,7 +77,7 @@ type RefreshResult =
 
 let refreshing: Promise<RefreshResult> | null = null;
 
-const refreshSession = async (): Promise<RefreshResult> => {
+export const refreshSession = async (): Promise<RefreshResult> => {
   if (refreshing) return refreshing;
 
   refreshing = (async () => {
