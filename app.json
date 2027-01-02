@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.berke.nexa2",
       "icon": "./assets/images/Nexa-icon-comp.icon",
       "infoPlist": {
@@ -28,7 +28,6 @@
         "UIBackgroundModes": [
           "audio",
           "fetch",
-          "location",
           "remote-notification"
         ]
       },
@@ -69,7 +68,9 @@
         "android.permission.READ_MEDIA_VIDEO",
         "android.permission.READ_MEDIA_AUDIO",
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE_LOCATION"
       ]
     },
     "web": {
@@ -131,11 +132,11 @@
         "expo-location",
         {
           "locationAlwaysAndWhenInUsePermission": "Nexa utilise votre position pour indiquer votre ville sur votre profil et partager votre position dans une conversation.",
-          "locationAlwaysPermission": "Nexa utilise votre position pour partager votre position en direct dans une conversation, même lorsque l'application est en arrière-plan.",
+          "locationAlwaysPermission": false,
           "locationWhenInUsePermission": "Nexa utilise votre position pour indiquer votre ville sur votre profil et partager votre position dans une conversation.",
-          "isIosBackgroundLocationEnabled": true,
-          "isAndroidBackgroundLocationEnabled": true,
-          "isAndroidForegroundServiceEnabled": true
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
         }
       ],
       [

@@ -17,7 +17,7 @@ import { apiRequest } from '../../lib/api';
 import type { CallType } from '../../lib/callEngine';
 import { formatLocation } from '../../lib/location';
 import { placeCall } from '../../lib/placeCall';
-import { showChoices } from '../../lib/choices';
+import { askReport } from '../../lib/report';
 
 type RelationStatus =
   | 'self'
@@ -110,19 +110,7 @@ export default function UserProfileScreen() {
       },
     ]);
 
-  const sendReport = (category: string) => {
-    apiRequest('/reports', { method: 'POST', body: { userId: id, category } })
-      .then(() => Alert.alert(t('moderation.report_done')))
-      .catch((e: any) => Alert.alert(t('error'), e.message));
-  };
-
-  const openReport = () => {
-    const cats = ['spam', 'impersonation', 'inappropriate', 'other'];
-    showChoices(t('moderation.report_category'), '', [
-      ...cats.map((c) => ({ text: t(`moderation.${c}`), onPress: () => sendReport(c) })),
-      { text: t('cancel'), style: 'cancel' as const },
-    ]);
-  };
+  const openReport = () => askReport(t, { userId: id });
 
   const confirmBlock = () => {
     Alert.alert(t('moderation.block_confirm'), '', [

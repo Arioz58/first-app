@@ -96,6 +96,9 @@ Reste (JavaScript, mineur) :
 - [ ] Après un appel réduit, titre sous l'heure : NON reproduit le 31/12 (8 essais) ; rien changé, à signaler s'il revient.
 - [✓] Rechercher un message ANCIEN depuis la liste ouvrait la conversation ailleurs, fil dans le désordre (31/12, **iPhone aussi**).
   Deux chargements concurrents : `openAtRef` fait ouvrir directement sur le message, `threadGenRef` écarte les pages d'un fil remplacé.
+**Position en direct (02/01/2027)** : plus de service permanent ni de permission d'arrière-plan, le partage s'arrête app fermée. À refaire plus tard (voir `todo`).
+**Signalement (02/01/2027)** : motifs affichés par la feuille de l'app (`showChoices`), non vérifié sur Android.
+
 À voir sur un VRAI téléphone : voix et vidéo réelles, notifications, caméra et scan d'un QR, connexion Nexa Web, position
 en arrière-plan, fluidité.
 

@@ -1,5 +1,4 @@
 import * as Location from 'expo-location';
-import * as TaskManager from 'expo-task-manager';
 import { useSyncExternalStore } from 'react';
 import { apiRequest } from './api';
 import { getSocket } from './socket';
@@ -9,13 +8,10 @@ import { currentPosition } from './location';
 /** Durées proposées, en secondes. Le serveur les borne de son côté. */
 export const LIVE_DURATIONS = [15 * 60, 60 * 60, 8 * 60 * 60] as const;
 
-export const LIVE_TASK = 'nexa-live-location';
-
 /**
  * Partages de MA position en cours : `conversationId` → échéance (ms epoch).
  *
- * Copie mémoire de ce que garde `storage` : l'app la lit à chaque rendu, la tâche de fond
- * relit le disque. Un seul suivi alimente toutes les conversations concernées — inutile de
+ * Copie mémoire de ce que garde `storage`. Un seul suivi alimente toutes les conversations concernées — inutile de
  * multiplier les capteurs.
  */
 let shares: Record<string, number> = {};
@@ -83,9 +79,7 @@ export const hydrateLiveShares = async () => {
 /**
  * Envoi d'un relevé à toutes les conversations concernées.
  *
- * ⚠️ En **HTTP** et non par socket : l'app ferme sa connexion en arrière-plan pour que le
- * serveur la sache hors ligne et lui envoie les notifications — or c'est précisément là que
- * la tâche s'exécute. Le serveur rediffuse ensuite aux autres membres.
+ * En HTTP et non par socket, que l'app ferme en arrière-plan. Le serveur rediffuse aux autres.
  *
  * Un 410 signifie que le partage est terminé côté serveur : on cesse d'émettre plutôt que
  * de réveiller le téléphone pour rien.
@@ -125,93 +119,38 @@ const publish = async (latitude: number, longitude: number) => {
   }
 };
 
-// La tâche doit être définie au chargement du module, avant que le système ne la déclenche.
-TaskManager.defineTask(LIVE_TASK, async ({ data, error }) => {
-  if (error || !data) return;
-  const { locations } = data as { locations: Location.LocationObject[] };
-  const last = locations?.[locations.length - 1];
-  if (!last) return;
-  await publish(last.coords.latitude, last.coords.longitude);
-});
+/**
+ * Suivi, tant que l'app est À L'ÉCRAN seulement.
+ *
+ * ⚠️ L'arrière-plan a été RETIRÉ de la première version publiée (02/01/2027) : Google exige un
+ * formulaire et une vidéo de démonstration, Apple une justification, et il n'a jamais été validé
+ * téléphone verrouillé. À refaire plus tard (voir `todo`) : l'ancienne version, avec sa tâche de
+ * fond, est dans git au commit ad1447c. `publish` passe déjà par HTTP, comme il le faudra.
+ */
+let watcher: Location.LocationSubscription | null = null;
 
-const isTracking = () => Location.hasStartedLocationUpdatesAsync(LIVE_TASK);
-
-// Suivi de secours, actif tant que l'app est à l'écran.
-let foregroundWatcher: Location.LocationSubscription | null = null;
-
-const stopForegroundWatcher = () => {
-  foregroundWatcher?.remove();
-  foregroundWatcher = null;
-};
-
-const startForegroundWatcher = async () => {
-  if (foregroundWatcher) return;
-  foregroundWatcher = await Location.watchPositionAsync(
+const ensureTracking = async () => {
+  ensureSweeper();
+  if (watcher) return;
+  watcher = await Location.watchPositionAsync(
+    // Une position toutes les ~15 s, et seulement au-delà de 25 m : suivre quelqu'un d'immobile
+    // au mètre près ne dit rien de plus.
     { accuracy: Location.Accuracy.Balanced, timeInterval: 15_000, distanceInterval: 25 },
     (position) => publish(position.coords.latitude, position.coords.longitude),
   );
 };
 
-/**
- * Met en route le suivi : tâche de fond si possible, sinon suivi de premier plan.
- *
- * ⚠️ Les deux, et pas seulement le premier : `startLocationUpdatesAsync` ÉCHOUE quand la
- * permission « Toujours » est refusée — et sur simulateur, les tâches de fond sont peu
- * fiables. S'en remettre à elle seule laissait le partage muet après sa position initiale,
- * sans le moindre signe. Le repli garantit qu'un partage émet toujours quelque chose tant
- * que l'app est ouverte.
- */
-const ensureTracking = async () => {
-  ensureSweeper();
-  if (await isTracking()) return;
-
-  try {
-    await startBackgroundTracking();
-    stopForegroundWatcher(); // la tâche prend le relais, un seul capteur suffit
-  } catch {
-    await startForegroundWatcher();
-  }
-};
-
-const startBackgroundTracking = async () => {
-  await Location.startLocationUpdatesAsync(LIVE_TASK, {
-    // Compromis batterie : une position toutes les ~15 s, et seulement au-delà de 25 m —
-    // suivre quelqu'un d'immobile au mètre près ne dit rien de plus. iOS reste libre de
-    // regrouper et différer les relevés, la fréquence demandée est un plafond.
-    accuracy: Location.Accuracy.Balanced,
-    timeInterval: 15_000,
-    distanceInterval: 25,
-    pausesUpdatesAutomatically: false,
-    activityType: Location.ActivityType.Other,
-    // Android : la notification permanente n'est pas une option, c'est la contrepartie
-    // imposée par le système pour suivre la position en arrière-plan. Autant qu'elle dise
-    // clairement ce qui se passe.
-    foregroundService: {
-      notificationTitle: 'Nexa',
-      notificationBody: 'Partage de votre position en cours',
-      notificationColor: '#1E40AF',
-    },
-  });
-};
-
 const stopTracking = async () => {
   stopSweeper();
-  stopForegroundWatcher();
-  if (await isTracking()) await Location.stopLocationUpdatesAsync(LIVE_TASK);
+  watcher?.remove();
+  watcher = null;
 };
 
 export type StartOutcome =
-  | { ok: true; background: boolean }
+  | { ok: true }
   | { ok: false; reason: 'denied'; canAskAgain: boolean };
 
-/**
- * Démarre le partage dans une conversation (ou en repousse l'échéance).
- *
- * La permission d'arrière-plan est demandée **après** celle de premier plan, jamais avant :
- * iOS refuse la seconde tant que la première n'est pas accordée. Un refus ne bloque rien —
- * le partage fonctionne alors tant que l'app est ouverte, et l'écran signale les positions
- * figées.
- */
+/** Démarre le partage dans une conversation (ou en repousse l'échéance). */
 export const startLiveShare = async (
   conversationId: string,
   durationSec: number,
@@ -220,12 +159,11 @@ export const startLiveShare = async (
   if (foreground.status !== 'granted') {
     return { ok: false, reason: 'denied', canAskAgain: foreground.canAskAgain };
   }
-  const background = await Location.requestBackgroundPermissionsAsync().catch(() => null);
 
   const position = await currentPosition();
 
   shares = { ...shares, [conversationId]: Date.now() + durationSec * 1000 };
-  // ⚠️ Attendu : `publish` relit la liste depuis le disque (la tâche de fond n'a que ça).
+  // ⚠️ Attendu : `publish` relit la liste depuis le disque.
   // Sans cette attente, un premier relevé rapide n'y trouvait aucune conversation à servir.
   await setLiveShares(shares);
 
@@ -238,11 +176,9 @@ export const startLiveShare = async (
     longitude: position.coords.longitude,
   });
 
-  // `ensureTracking` retombe déjà sur le premier plan si la tâche de fond est refusée ;
-  // un échec ici est donc réellement anormal et mérite de se voir dans les logs.
   await ensureTracking().catch((e) => console.warn('[live] suivi indisponible :', e));
   notify();
-  return { ok: true, background: background?.status === 'granted' };
+  return { ok: true };
 };
 
 export const stopLiveShare = async (conversationId: string) => {

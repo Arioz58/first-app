@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import BottomSheet from "./BottomSheet";
 import { Icon } from "./Icon";
+import { RulesLink } from "./PointsSheets";
 import { COUNTRIES } from "../lib/countries";
 import {
   formatIban,
@@ -346,6 +347,9 @@ export function RewardSheet({
         <Text className="text-xs text-gray-500 dark:text-zinc-400 mt-4">
           {t("rewards.privacy_note", { date: f.deadline })}
         </Text>
+        <View className="-mx-5">
+          <RulesLink onPress={onClose} />
+        </View>
 
         <TouchableOpacity
           onPress={submit}

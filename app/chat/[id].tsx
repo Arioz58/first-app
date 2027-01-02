@@ -125,6 +125,7 @@ import { UserAvatar } from '../../components/UserAvatar';
 import { BubbleGestureContext } from '../../lib/bubbleGesture';
 import { measureOnScreen } from '../../lib/measure';
 import { showChoices } from '../../lib/choices';
+import { askReport } from '../../lib/report';
 import { MessageText } from '../../components/MessageText';
 import { LinkPreviewCard, type LinkPreview } from '../../components/LinkPreviewCard';
 import { QuotedMessage, quoteSummary, type Quote } from '../../components/QuotedMessage';
@@ -2605,6 +2606,17 @@ export default function ChatScreen() {
   /** Bulle en échec touchée : on redonne la main à l'utilisateur. */
   const onFailedPress = useCallback(
     (clientIds: string[]) => {
+      const remove = {
+        text: t('chat.send_delete'),
+        style: 'destructive' as const,
+        onPress: () => clientIds.forEach((c) => removeFromOutbox(c)),
+      };
+      const cancel = { text: t('cancel'), style: 'cancel' as const };
+      // Mot interdit dans une discussion pas encore acceptée : réessayer donnerait le même refus.
+      if (outboxFor(id).some((i) => clientIds.includes(i.clientId) && i.failed === 'content_refused')) {
+        Alert.alert(t('chat.send_failed_title'), t('moderation.message_refused'), [remove, cancel]);
+        return;
+      }
       Alert.alert(t('chat.send_failed_title'), t('chat.send_failed_body'), [
         {
           text: t('chat.send_retry'),
@@ -2617,15 +2629,11 @@ export default function ChatScreen() {
             clientIds.forEach((c) => retryOutbox(c));
           },
         },
-        {
-          text: t('chat.send_delete'),
-          style: 'destructive',
-          onPress: () => clientIds.forEach((c) => removeFromOutbox(c)),
-        },
-        { text: t('cancel'), style: 'cancel' },
+        remove,
+        cancel,
       ]);
     },
-    [t],
+    [t, id],
   );
 
 
@@ -3746,20 +3754,13 @@ export default function ChatScreen() {
    * n'est pas anodin, autant que ce soit un choix conscient.
    */
   const askLiveDuration = () => {
-    showChoices(t('live.action'), t('live.duration_question'), [
+    // Le partage s'interrompt quand l'app quitte l'écran : dit ici, avant de choisir.
+    showChoices(t('live.action'), `${t('live.duration_question')}\n\n${t('live.foreground_only')}`, [
       ...LIVE_DURATIONS.map((seconds) => ({
         text: t(`live.duration_${seconds}`),
         onPress: async () => {
           const result = await startLiveShare(id, seconds);
-          // Permission « Toujours » refusée : le partage marche, mais s'interrompt dès que
-          // l'app quitte l'écran. Le dire tout de suite, plutôt que de laisser croire à un
-          // suivi continu qui figerait la position sans prévenir.
-          if (result.ok) {
-            if (!result.background) {
-              Alert.alert(t('live.foreground_only_title'), t('live.foreground_only'));
-            }
-            return;
-          }
+          if (result.ok) return;
           Alert.alert(
             t('location.error_title'),
             t('location.denied'),
@@ -4269,6 +4270,9 @@ export default function ChatScreen() {
         case 'select':
           setSelection([msg.id]);
           break;
+        case 'report':
+          askReport(t, { messageId });
+          break;
         case 'delete':
           confirmDelete(messageId);
           break;
@@ -4652,18 +4656,7 @@ export default function ChatScreen() {
   };
 
   const openReport = () => {
-    if (!otherUserId) return;
-    const cats = ['spam', 'impersonation', 'inappropriate', 'other'];
-    showChoices(t('moderation.report_category'), '', [
-      ...cats.map((c) => ({
-        text: t(`moderation.${c}`),
-        onPress: () =>
-          apiRequest('/reports', { method: 'POST', body: { userId: otherUserId, category: c } })
-            .then(() => Alert.alert(t('moderation.report_done')))
-            .catch((e: any) => Alert.alert(t('error'), e.message)),
-      })),
-      { text: t('cancel'), style: 'cancel' as const },
-    ]);
+    if (otherUserId) askReport(t, { userId: otherUserId });
   };
 
 

@@ -85,9 +85,12 @@
     "resend_in": "{{time}} içinde tekrar gönder",
     "code_valid_for": "Kod şu süre geçerli:",
     "confirm": "Onayla",
-    "consent": "{{link}} kabul ediyorum",
+    "consent": "{{terms}} ve {{privacy}} kabul ediyorum",
     "privacy_link": "gizlilik politikasını",
-    "referral_placeholder": "Davet kodu (isteğe bağlı)"
+    "referral_placeholder": "Davet kodu (isteğe bağlı)",
+    "terms_link": "Kullanım koşullarını",
+    "account_banned": "Bu hesap Nexa'dan çıkarıldı. Bu karara itiraz etmek için contact@nexatalk.io adresine yaz.",
+    "name_refused": "Bu isim yasaklı bir kelime içeriyor. Değiştirmek için geri dön."
   },
   "country_picker": {
     "title": "Ülke seçin",
@@ -388,7 +391,12 @@
     "impersonation": "Kimlik taklidi",
     "inappropriate": "Uygunsuz içerik",
     "other": "Diğer",
-    "report_done": "Şikayet gönderildi"
+    "report_done": "Şikayet gönderildi",
+    "report_done_body": "Teşekkürler. Nexa ekibi inceleyecek. Karşı tarafa bildirilmez.",
+    "report_failed": "Şikayet gönderilemedi. Daha sonra tekrar dene.",
+    "report_content_note": "Bu içerik Nexa ekibine iletilecek ve ekip onu okuyabilecek. Karşı tarafa bildirilmeyecek.",
+    "content_refused": "Bu metin yasaklı bir kelime içeriyor. Değiştirip tekrar dene.",
+    "message_refused": "Bu kişi sohbeti henüz kabul etmedi: hakaret içeren kelimeler iletilmez."
   },
   "stories": {
     "my_story": "Hikayem",
@@ -577,6 +585,47 @@
     "section_current": "Devam ediyor: {{month}}",
     "card_points": "Puanlarım"
   },
+  "points_rules": {
+    "title": "Nexa Puanları kuralları",
+    "see": "Tüm kuralları gör",
+    "terms": "Kullanım koşullarını oku",
+    "reward_line": "{{country}}: ilk {{count}} kişinin her biri {{amount}} alır",
+    "sections": [
+      {
+        "title": "Düzenleyen",
+        "body": "Nexa Puanları, uygulamayı tanıtmak için Nexa tarafından düzenlenen ticari bir kampanyadır. Apple ve Google bu kampanyanın düzenleyicisi veya sponsoru değildir ve kampanyayla hiçbir ilgileri yoktur."
+      },
+      {
+        "title": "Katılım",
+        "body": "Ücretsizdir ve tüm Nexa kullanıcılarına açıktır: hiçbir satın alma veya ödeme istenmez. Şansa yer yoktur, yalnızca puanlar sayılır."
+      },
+      {
+        "title": "Puan kazanma",
+        "body": "• Uygulamayı açmak: günde bir kez {{login}} puan.\n• Profilini tamamlamak (fotoğraf, biyografi ve şehir): yalnızca bir kez {{profile}} puan.\n• Arkadaş davet etmek: arkadaşın ilk {{window}} gün içinde Nexa'yı {{days}} farklı gün kullandığında ona {{referral}}, sana {{referral}} puan.\n\nGünde en fazla {{cap}} puan. Günler ve aylar Paris saatine göre hesaplanır."
+      },
+      {
+        "title": "Sıralama",
+        "body": "Her ay şehre ve ülkeye göre bir sıralama yapılır. Şehrin, sıralamaya katıldığın anda bulunduğun yerdir ve ay sonuna kadar geçerlidir. Puanlar eşitse o toplama ilk ulaşan kişi önde yer alır. Gizlilik ayarlarından istediğin zaman sıralamadan çıkabilirsin; bu durumda ödül alamazsın."
+      },
+      {
+        "title": "Ödüller",
+        "body": "Ay sonunda, aşağıdaki ülkelerin sıralamasında en üstte yer alanlar banka havalesiyle ödenen bir ödül alır:",
+        "rewards": true
+      },
+      {
+        "title": "Ödülünü alma",
+        "body": "Talebini, sonraki ayın 1'i ile 10'u arasında uygulamadan adın, soyadın, IBAN'ın ve ikamet ülkenle yap. Ayın 10'undan sonra ödül kaybedilir. Ödeme yapılmadan hesabını silersen de ödülü kaybedersin."
+      },
+      {
+        "title": "Hile",
+        "body": "Birden fazla hesap, sahte davetler veya manipülasyon: hesabın puanları sayılmaz ve ödül ödenmez."
+      },
+      {
+        "title": "Değişiklik ve iletişim",
+        "body": "Nexa bu kuralları değiştirebilir veya kampanyayı sona erdirebilir; kazanılmış ödüller geçerliliğini korur. Sorular için: contact@nexatalk.io."
+      }
+    ]
+  },
   "system": {
     "member_added": "{{by}}, {{who}} kişisini ekledi",
     "member_removed": "{{by}}, {{who}} kişisini çıkardı",
@@ -612,7 +661,9 @@
   },
   "about": {
     "version": "Sürüm",
-    "icons_credit": "Simgeler: Solar (480 Design)"
+    "icons_credit": "Simgeler: Solar (480 Design)",
+    "terms": "Kullanım koşulları",
+    "privacy": "Gizlilik politikası"
   },
   "share": {
     "message": "Beni Nexa'da ekle: {{name}} ({{phone}})",
@@ -690,8 +741,7 @@
     "people_count_plural": "{{count}} paylaşılan konum",
     "empty_short": "Paylaşılan konum yok",
     "you": "Siz",
-    "foreground_only_title": "Sınırlı paylaşım",
-    "foreground_only": "“Her zaman” izni olmadan, uygulamadan çıktığınız anda konumunuz paylaşılmayı durdurur. Bu izni Ayarlar’dan verebilirsiniz."
+    "foreground_only": "Konumun yalnızca Nexa ekranda açıkken paylaşılır."
   },
   "web_login": {
     "title": "Nexa Web",

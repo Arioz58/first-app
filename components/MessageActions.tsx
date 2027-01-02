@@ -51,6 +51,7 @@ export type MessageAction =
   | 'edit'
   | 'info'
   | 'select'
+  | 'report'
   | 'delete';
 
 type ActionDef = {
@@ -326,6 +327,9 @@ export const buildActions = (
       ? [{ key: 'info' as const, label: t('chat.message_info'), icon: 'information-circle-outline' as const }]
       : []),
     { key: 'select', label: t('chat.select'), icon: 'checkmark-circle-outline' },
+    ...(opts.isMine
+      ? []
+      : [{ key: 'report' as const, label: t('moderation.report'), icon: 'flag-outline' as const, destructive: true }]),
     ...(opts.canDelete
       ? [
           {

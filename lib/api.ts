@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { threadCacheKey, writeCache } from "./cache";
 import { requestClearThread } from "./chatNav";
 import { BASE_URL } from "./config";
@@ -216,8 +217,11 @@ export const apiRequest = async <T>(
     // Le code HTTP est attaché à l'erreur : certains appelants doivent distinguer un refus
     // métier d'une panne réseau (410 = partage de position terminé, par exemple), ce que
     // le seul message ne permet pas de faire sans se fier à son texte.
-    const error = new Error(data.message || "Erreur serveur") as Error & { status?: number };
+    // Filtre de contenu : les écrans affichent `message` tel quel, autant qu'il soit traduit ici.
+    const message = data.code === "CONTENT_REFUSED" ? i18n.t("moderation.content_refused") : data.message;
+    const error = new Error(message || "Erreur serveur") as Error & { status?: number; code?: string };
     error.status = res.status;
+    error.code = data.code;
     throw error;
   }
   return data;

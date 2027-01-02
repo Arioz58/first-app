@@ -33,6 +33,7 @@ import QrCode from '../../components/QrCode';
 import { toUploadableImage } from '../../lib/upload';
 import { fetchMyPoints } from '../../lib/points';
 import { MyPointsSheet } from '../../components/PointsSheets';
+import { PRIVACY_URL, TERMS_URL } from '../../lib/config';
 import { apiRequest } from '../../lib/api';
 import { signOut } from '../../lib/signOut';
 import { ROUND } from '../../lib/radius';
@@ -812,6 +813,16 @@ export default function ProfileScreen() {
       <BottomSheet visible={aboutVisible} onClose={() => setAboutVisible(false)}>
         <Text className="text-xl font-bold text-gray-900 dark:text-zinc-100 px-5 pt-1 pb-2">{t('sections.about')}</Text>
         <SettingRow icon="pricetag" label={t('about.version')} value={APP_VERSION} />
+        <SettingRow icon="document-text" label={t('about.terms')} onPress={() => Linking.openURL(TERMS_URL)} />
+        <SettingRow icon="shield-checkmark" label={t('about.privacy')} onPress={() => Linking.openURL(PRIVACY_URL)} />
+        <SettingRow
+          icon="trophy"
+          label={t('points_rules.title')}
+          onPress={() => {
+            setAboutVisible(false);
+            router.push('/points-rules' as any);
+          }}
+        />
         {/* Crédit OBLIGATOIRE : les icônes Solar sont sous licence CC BY 4.0, qui
             impose de citer l'auteur de façon visible. Ne pas retirer tant que
             ce jeu d'icônes est utilisé (voir components/icons/solar.tsx). */}

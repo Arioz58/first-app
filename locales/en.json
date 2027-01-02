@@ -85,9 +85,12 @@
     "resend_in": "Resend in {{time}}",
     "code_valid_for": "Code valid for",
     "confirm": "Confirm",
-    "consent": "I accept the {{link}}",
+    "consent": "I accept the {{terms}} and the {{privacy}}",
     "privacy_link": "privacy policy",
-    "referral_placeholder": "Referral code (optional)"
+    "referral_placeholder": "Referral code (optional)",
+    "terms_link": "terms of use",
+    "account_banned": "This account has been removed from Nexa. To appeal this decision, write to contact@nexatalk.io.",
+    "name_refused": "This name contains a forbidden word. Go back to change it."
   },
   "country_picker": {
     "title": "Choose a country",
@@ -388,7 +391,12 @@
     "impersonation": "Impersonation",
     "inappropriate": "Inappropriate content",
     "other": "Other",
-    "report_done": "Report sent"
+    "report_done": "Report sent",
+    "report_done_body": "Thank you. The Nexa team will review it. The other person is not notified.",
+    "report_failed": "The report could not be sent. Try again later.",
+    "report_content_note": "This content will be sent to the Nexa team, who will be able to read it. The other person will not be notified.",
+    "content_refused": "This text contains a forbidden word. Change it and try again.",
+    "message_refused": "This person hasn't accepted the conversation yet: abusive words are not delivered."
   },
   "stories": {
     "my_story": "My story",
@@ -577,6 +585,47 @@
     "section_current": "In progress: {{month}}",
     "card_points": "My points"
   },
+  "points_rules": {
+    "title": "Nexa Points rules",
+    "see": "See the full rules",
+    "terms": "Read the terms of use",
+    "reward_line": "{{country}}: the top {{count}} receive {{amount}} each",
+    "sections": [
+      {
+        "title": "Organiser",
+        "body": "Nexa Points is a promotional programme run by Nexa to make the app known. Apple and Google are neither organisers nor sponsors of this programme, and are not involved in it in any way."
+      },
+      {
+        "title": "Taking part",
+        "body": "It is free and open to every Nexa user: no purchase or payment is required. Chance plays no part, only points count."
+      },
+      {
+        "title": "Earning points",
+        "body": "• Opening the app: {{login}} points, once a day.\n• Completing your profile (photo, bio and city): {{profile}} points, once only.\n• Referring a friend: {{referral}} points for them and {{referral}} for you, once they have used Nexa on {{days}} different days within their first {{window}} days.\n\nMaximum {{cap}} points per day. Days and months follow Paris time."
+      },
+      {
+        "title": "Ranking",
+        "body": "A ranking is drawn up every month by city and by country. Your city is where you are when you join the ranking; it is kept until the end of the month. If points are tied, the first person to reach that total comes first. You can leave the ranking at any time in the privacy settings: you can then no longer receive a reward."
+      },
+      {
+        "title": "Rewards",
+        "body": "At the end of the month, the top users in the ranking of the following countries receive a reward, paid by bank transfer:",
+        "rewards": true
+      },
+      {
+        "title": "Receiving your reward",
+        "body": "Make your request in the app between the 1st and the 10th of the following month, with your first name, last name, IBAN and country of residence. After the 10th, the reward is lost. It is also lost if you delete your account before it is paid."
+      },
+      {
+        "title": "Fraud",
+        "body": "Multiple accounts, fake referrals or manipulation: the account's points no longer count and the reward is not paid."
+      },
+      {
+        "title": "Changes and contact",
+        "body": "Nexa may change these rules or end the programme; rewards already earned remain due. Any question: contact@nexatalk.io."
+      }
+    ]
+  },
   "system": {
     "member_added": "{{by}} added {{who}}",
     "member_removed": "{{by}} removed {{who}}",
@@ -612,7 +661,9 @@
   },
   "about": {
     "version": "Version",
-    "icons_credit": "Solar icons by 480 Design"
+    "icons_credit": "Solar icons by 480 Design",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy"
   },
   "share": {
     "message": "Add me on Nexa: {{name}} ({{phone}})",
@@ -690,8 +741,7 @@
     "people_count_plural": "{{count}} shared locations",
     "empty_short": "No shared location",
     "you": "You",
-    "foreground_only_title": "Limited sharing",
-    "foreground_only": "Without the \"Always\" permission, your location stops being shared as soon as you leave the app. You can grant it in Settings."
+    "foreground_only": "Your location is only shared while Nexa is open on your screen."
   },
   "web_login": {
     "title": "Nexa Web",

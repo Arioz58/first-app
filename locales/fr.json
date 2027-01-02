@@ -85,9 +85,12 @@
     "resend_in": "Renvoyer dans {{time}}",
     "code_valid_for": "Code valide pendant",
     "confirm": "Confirmer",
-    "consent": "J'accepte la {{link}}",
+    "consent": "J'accepte les {{terms}} et la {{privacy}}",
     "privacy_link": "politique de confidentialité",
-    "referral_placeholder": "Code de parrainage (facultatif)"
+    "referral_placeholder": "Code de parrainage (facultatif)",
+    "terms_link": "conditions d'utilisation",
+    "account_banned": "Ce compte a été exclu de Nexa. Pour contester cette décision, écris à contact@nexatalk.io.",
+    "name_refused": "Ce prénom contient un mot interdit. Reviens en arrière pour le changer."
   },
   "country_picker": {
     "title": "Choisir un pays",
@@ -388,7 +391,12 @@
     "impersonation": "Usurpation d'identité",
     "inappropriate": "Contenu inapproprié",
     "other": "Autre",
-    "report_done": "Signalement envoyé"
+    "report_done": "Signalement envoyé",
+    "report_done_body": "Merci. L'équipe Nexa va l'examiner. L'autre personne n'est pas prévenue.",
+    "report_failed": "Le signalement n'a pas pu être envoyé. Réessaie plus tard.",
+    "report_content_note": "Ce contenu sera transmis à l'équipe Nexa, qui pourra le lire. L'autre personne ne sera pas prévenue.",
+    "content_refused": "Ce texte contient un mot interdit. Modifie-le puis réessaie.",
+    "message_refused": "Cette personne n'a pas encore accepté la discussion : les mots injurieux ne sont pas transmis."
   },
   "stories": {
     "my_story": "Ma story",
@@ -577,6 +585,47 @@
     "section_current": "En cours : {{month}}",
     "card_points": "Mes points"
   },
+  "points_rules": {
+    "title": "Règlement Nexa Points",
+    "see": "Voir le règlement complet",
+    "terms": "Lire les conditions d'utilisation",
+    "reward_line": "{{country}} : les {{count}} premiers reçoivent {{amount}} chacun",
+    "sections": [
+      {
+        "title": "Organisateur",
+        "body": "Nexa Points est une opération commerciale organisée par Nexa pour faire connaître l'application. Apple et Google ne sont ni organisateurs ni partenaires de cette opération, et n'y participent d'aucune façon."
+      },
+      {
+        "title": "Participation",
+        "body": "Elle est gratuite et ouverte à tous les utilisateurs de Nexa : aucun achat ni aucun paiement n'est demandé. Le hasard n'intervient pas, seuls les points comptent."
+      },
+      {
+        "title": "Gagner des points",
+        "body": "• Ouvrir l'application : {{login}} points, une fois par jour.\n• Compléter son profil (photo, bio et ville) : {{profile}} points, une seule fois.\n• Parrainer un ami : {{referral}} points pour lui et {{referral}} pour toi, dès qu'il a utilisé Nexa {{days}} jours différents dans ses {{window}} premiers jours.\n\nMaximum {{cap}} points par jour. Les jours et les mois sont comptés à l'heure de Paris."
+      },
+      {
+        "title": "Classement",
+        "body": "Un classement est établi chaque mois par ville et par pays. Ta ville est celle où tu te trouves quand tu rejoins le classement ; elle est gardée jusqu'à la fin du mois. À égalité de points, la première personne arrivée à ce total passe devant. Tu peux quitter le classement à tout moment dans les réglages de confidentialité : tu ne peux alors plus recevoir de récompense."
+      },
+      {
+        "title": "Récompenses",
+        "body": "À la fin du mois, les premiers du classement des pays suivants reçoivent une récompense, versée par virement bancaire :",
+        "rewards": true
+      },
+      {
+        "title": "Recevoir sa récompense",
+        "body": "Fais ta demande dans l'application entre le 1er et le 10 du mois suivant, avec ton nom, ton prénom, ton IBAN et ton pays de résidence. Après le 10, la récompense est perdue. Elle l'est aussi si tu supprimes ton compte avant le versement."
+      },
+      {
+        "title": "Fraude",
+        "body": "Comptes multiples, faux parrainages ou manipulation : les points du compte ne comptent plus et la récompense n'est pas versée."
+      },
+      {
+        "title": "Modification et contact",
+        "body": "Nexa peut modifier ce règlement ou arrêter l'opération ; les récompenses déjà gagnées restent dues. Une question : contact@nexatalk.io."
+      }
+    ]
+  },
   "system": {
     "member_added": "{{by}} a ajouté {{who}}",
     "member_removed": "{{by}} a retiré {{who}}",
@@ -612,7 +661,9 @@
   },
   "about": {
     "version": "Version",
-    "icons_credit": "Icônes Solar par 480 Design"
+    "icons_credit": "Icônes Solar par 480 Design",
+    "terms": "Conditions d'utilisation",
+    "privacy": "Politique de confidentialité"
   },
   "share": {
     "message": "Ajoute-moi sur Nexa : {{name}} ({{phone}})",
@@ -690,8 +741,7 @@
     "people_count_plural": "{{count}} positions partagées",
     "empty_short": "Aucune position partagée",
     "you": "Vous",
-    "foreground_only_title": "Partage limité",
-    "foreground_only": "Sans l'autorisation « Toujours », votre position cesse d'être transmise dès que vous quittez l'application. Vous pouvez l'accorder dans les réglages."
+    "foreground_only": "Ta position n'est transmise que pendant que Nexa est ouvert à l'écran."
   },
   "web_login": {
     "title": "Nexa Web",

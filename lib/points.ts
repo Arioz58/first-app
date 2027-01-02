@@ -18,6 +18,9 @@ export type MyPoints = {
     referral_referee: number;
     dailyCap: number;
     referralActiveDays: number;
+    /** Absents d'un serveur d'avant le 02/01/2027. */
+    referralWindowDays?: number;
+    rewards?: { countryCode: string; winners: number; amountCents: number }[];
   };
   referralCode: string;
   referrals: { pending: number; validated: number };

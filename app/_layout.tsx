@@ -718,6 +718,10 @@ export default function RootLayout() {
         options={{ headerShown: false, animation: "slide_from_right" }}
       />
       <Stack.Screen
+        name="points-rules"
+        options={{ headerShown: false, animation: "slide_from_right" }}
+      />
+      <Stack.Screen
         name="archived"
         options={{ headerShown: false, animation: "slide_from_right" }}
       />

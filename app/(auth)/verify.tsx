@@ -18,7 +18,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiRequest } from "../../lib/api";
 import { ROUND } from "../../lib/radius";
-import { PRIVACY_POLICY_VERSION } from "../../lib/config";
+import { PRIVACY_POLICY_VERSION, TERMS_VERSION } from "../../lib/config";
 import { connectSocket } from "../../lib/socket";
 import { startSession } from "../../lib/session";
 import { BOOT_KEYS, hydrateCache } from "../../lib/cache";
@@ -173,11 +173,11 @@ export default function VerifyScreen() {
       // Mémoire locale du compte : sans elle, rien n'y serait écrit (`writeCache` exige un
       // propriétaire) avant le prochain lancement — conversations sans mémoire hors ligne.
       await hydrateCache(data.user.id, [...BOOT_KEYS]).catch(() => {});
-      // Nouveau compte : on enregistre le consentement à la politique de confidentialité.
+      // Nouveau compte : on enregistre l'accord aux conditions et à la politique de confidentialité.
       if (isNew === "1") {
         await apiRequest("/users/me/privacy-consent", {
           method: "POST",
-          body: { version: PRIVACY_POLICY_VERSION },
+          body: { version: PRIVACY_POLICY_VERSION, termsVersion: TERMS_VERSION },
         }).catch(() => {});
       }
       await connectSocket();
@@ -196,7 +196,13 @@ export default function VerifyScreen() {
       router.replace("/permissions");
     } catch (e: any) {
       // 429 = 5 essais ratés : le serveur a détruit le code, le bon ne passerait plus.
-      setError(t(e?.status === 429 ? "auth.too_many_attempts" : "auth.wrong_code"));
+      setError(
+        e?.code === "ACCOUNT_BANNED"
+          ? t("auth.account_banned")
+          : e?.code === "CONTENT_REFUSED"
+            ? t("auth.name_refused")
+            : t(e?.status === 429 ? "auth.too_many_attempts" : "auth.wrong_code"),
+      );
       setDigits(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
     } finally {

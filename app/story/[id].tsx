@@ -37,6 +37,7 @@ import { StoryBackground } from "../../components/StoryBackground";
 import { apiRequest } from "../../lib/api";
 import { CACHE_CONVERSATIONS, readCache } from "../../lib/cache";
 import { enqueue } from "../../lib/outbox";
+import { askReport } from "../../lib/report";
 import { STICKER_FONT_SIZE } from "../../lib/storyStickers";
 import { getUserId } from "../../lib/storage";
 import {
@@ -674,9 +675,20 @@ export default function StoryViewScreen() {
                 />
               </TouchableOpacity>
             )}
-            {isOwner && (
+            {isOwner ? (
               <TouchableOpacity onPress={confirmDelete}>
                 <Icon name="trash-outline" size={26} color="white" />
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={() => {
+                  pauseStory();
+                  askReport(t, { storyId: current.id }, resumeStory);
+                }}
+                hitSlop={8}
+                accessibilityLabel={t("moderation.report")}
+              >
+                <Icon name="flag-outline" size={24} color="white" />
               </TouchableOpacity>
             )}
             <TouchableOpacity onPress={() => router.back()}>

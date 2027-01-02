@@ -48,7 +48,9 @@ import { FileIcon as FileBold } from '@solar-icons/react-native/bold/file';
 import { FileTextIcon as FileTextBold } from '@solar-icons/react-native/bold/file-text';
 import { FileTextIcon as FileTextLinear } from '@solar-icons/react-native/linear/file-text';
 import { FilterIcon as FilterBold } from '@solar-icons/react-native/bold/filter';
+import { ShieldCheckIcon as ShieldCheckBold } from '@solar-icons/react-native/bold/shield-check';
 import { FlagIcon as FlagBold } from '@solar-icons/react-native/bold/flag';
+import { FlagIcon as FlagLinear } from '@solar-icons/react-native/linear/flag';
 import { FlashlightIcon as FlashlightLinear } from '@solar-icons/react-native/linear/flashlight';
 import { FlashlightOnIcon as FlashlightOnBold } from '@solar-icons/react-native/bold/flashlight-on';
 import { FolderOpenIcon as FolderOpenLinear } from '@solar-icons/react-native/linear/folder-open';
@@ -218,6 +220,7 @@ const ICONS: Partial<Record<IconName, Entry>> = {
   ban: ForbiddenCircleBold,
   'ban-outline': ForbiddenCircleLinear,
   flag: FlagBold,
+  'flag-outline': FlagLinear,
   pin: PinBold,
   'pin-outline': PinLinear,
   pricetag: TagBold,
@@ -286,6 +289,7 @@ const ICONS: Partial<Record<IconName, Entry>> = {
   'lock-closed-outline': LockLinear,
   'lock-open': LockUnlockedBold,
   'key-outline': KeyLinear,
+  'shield-checkmark': ShieldCheckBold,
   'shield-checkmark-outline': ShieldCheckLinear,
   'volume-high': VolumeLoudBold,
   'volume-medium': VolumeSmallBold,

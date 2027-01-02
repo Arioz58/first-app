@@ -1,5 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -55,6 +56,24 @@ function RuleRow({ icon, label, points, last }: { icon: string; label: string; p
       <Text className="flex-1 ml-3 text-base text-gray-800 dark:text-zinc-200">{label}</Text>
       <Text className="text-base font-bold text-nexa dark:text-blue-400">+{points}</Text>
     </View>
+  );
+}
+
+/** Vers le règlement complet. `onPress` ferme le tiroir : l'écran s'ouvrirait derrière lui. */
+export function RulesLink({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <TouchableOpacity
+      accessibilityRole="link"
+      className="px-5 pt-4"
+      onPress={() => {
+        onPress();
+        router.push('/points-rules' as any);
+      }}
+    >
+      <Text className="text-sm font-semibold text-nexa dark:text-blue-400">{t('points_rules.see')}</Text>
+    </TouchableOpacity>
   );
 }
 
@@ -169,6 +188,7 @@ export function HowToEarnSheet({ visible, onClose, me }: { visible: boolean; onC
       <View className="pt-1 pb-10">
         <SheetTitle>{t('community.how_title')}</SheetTitle>
         {me && <RulesList me={me} />}
+        <RulesLink onPress={onClose} />
       </View>
     </BottomSheet>
   );
